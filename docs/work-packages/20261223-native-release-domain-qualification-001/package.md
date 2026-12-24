@@ -1,5 +1,67 @@
 # Native release domain qualification
 
+## Active owner-authorized continuation, 2026-12-24 09:54Z
+
+Owner direction: **"rebudget additional time and continue"**. The executor adopts
+an additional eight-active-hour ceiling, 09:54:08Z–17:54:08Z on 2026-12-24,
+with 60-minute/two-unsuccessful-cycle reassessments and a four-hour feasibility
+checkpoint. This is an explicit new owner authorization; it does not erase the
+prior 458.213 charged minutes or change scientific acceptance. The idle interval
+between completed assignment and this instruction is not active execution.
+Concurrent work counts once; this continuation conservatively charges elapsed
+wall time without deducting command waits. Token and aggregate CPU usage remain
+UNOBSERVED. `continuation-01/execution-start.json` retains the separate ledger.
+
+**ACTIVE; whole release still HOLD.** Resume the same clean isolated checkout
+at evidence commit `3665cae89b79e88c0d17bfa26e7c52d64096f2a1`, whose production
+source is qualified `7c3e8f398a093997d49b6a0e991973d93459a165`. Prior actual
+refreeze-v1 CLI/worker failures and all passing protected evidence remain
+unchanged. No push, branch change or default activation. Legacy Direct remains
+default; C3 remains excluded; original A–F obligations and publication/remote
+reproduction prerequisites are unchanged.
+
+First correction target: canonical public representation, independent validation
+and atomic publication/restart custody for accepted resolved-litter phase history.
+Start with read-only solver/outcome/receipt/state/restart consumer and authority
+mapping. Amend canonical authority before contract-derived tests, retain genuine
+pre-implementation behavioral RED, then implement the minimum coherent correction.
+Do not remove the typed hold without complete replacement custody, fabricate gross
+phase transfers from endpoints, change physical equations or replay an accepted
+prefix. The existing shared RK4/controller and budgets remain canonical. Detailed
+write scope and operand lineage will be recorded after investigation and before
+production edits. Follow-on required gaps remain part of this same release goal.
+
+Selected checks retain touched invariants, A0/A1/A3, typed guard/rollback/restart
+negatives, independent owner water/energy/material reconstruction, authentic CLI
+and worker refreeze, protected workflows and runner pairs. A critical correction
+requires immediate full workspace regression on a frozen candidate, strict lint,
+format/docs, dependency policy and same-reviewer correctness/QA verification.
+Freeze independent scientific predicates before result-bearing runs. The initial
+run allowance is contract-derived RED/GREEN checks and one unchanged refreeze run
+per runner after candidate acceptance, plus the previously declared controls and
+restart/negative pairs; further diagnostic runs need a recorded purpose/bound.
+No TESTGATE or replacement authority engine, fallback solver, acceptance narrowing
+or performance campaign. Runtime remains nonblocking; original completed-OFE-day
+500/750/1500/2500 microsecond targets are unestablished. Prior ~19.6s refreeze costs
+are failing whole-run wall/user CPU costs, not kernel throughput.
+
+Storage preflight: root 8.152GB, /tmp 90.761GB, /workdir 0.739GB available; the
+unchanged qualification admission requires root 10GB and /tmp 110GB. No heavy
+qualification until reviewed capacity recovery. Inventory exact duplicated test
+executables with already retained live hash-identical copies, and root evidence
+redundancy/restorable custody; do not release unique evidence, source, binaries,
+pins or entire targets. Fresh manifest, live-use/lease checks and independent
+review must precede mutation. Read-only investigation can continue meanwhile.
+
+Assignments: existing Terra implementer `/root/lower_phase_complete` maps the
+publication correction (read-only initial 15-minute deliverable); Luna extractor
+`/root/domain_inventory` maps persisted/public schemas and validators (read-only
+10-minute deliverable). Neither is an independent reviewer. Reuse the original
+Sol correctness and Terra QA reviewers for acceptance and same-reviewer fixes.
+No nested delegation; one source writer when implementation is authorized.
+
+## Prior completed allowance and retained disposition
+
 Disposition, 2026-12-24 05:34Z: **INCOMPLETE / whole release HOLD**.
 Qualified source is local commit `7c3e8f398a093997d49b6a0e991973d93459a165`;
 solver SHA-256 `d35cf9cb66c12a3e1459c826555ca74ac1cd7ebc639729cd3268f57b2d88cd7b`.
@@ -28,7 +90,7 @@ section below records evidence, review, retention and final effort consumption.
 
 ## Commissioned execution and source
 
-INCOMPLETE / HOLD; no release or default-activation claim. Owner kickoff
+ACTIVE under the owner-authorized continuation above; no release or default-activation claim. Owner kickoff
 `/tmp/openwepp-release-domain-qualification.md` is incorporated here as the
 execution contract. Qualify the supported native domain across standalone CLI
 and supervised worker, through bounded corrections, two independent reviews,
@@ -2084,3 +2146,42 @@ reproduction or default change occurred. No running job needs collection.
 regression evidence are retained; original release-domain acceptance remains
 unmet. The next action above requires a new owner allowance and cannot be treated
 as a continuation with reset accounting.
+
+## Continuation preparation findings, 2026-12-24 10:02Z
+
+Static: the first publication hold occurs before a solver outcome, receipt,
+cover/history, cursor, owner or checkpoint mutation. The subsequent clock also
+rejects valid plateau/cold litter because ordinary `ground` requires wet litter
+to be warm and all-liquid, while R56 eligibility requires a warm start. The
+correction must cover typed public history and physical next-clock admission
+coherently. Existing physical state/checkpoint DTOs already represent litter ice;
+atomic restart is hour/day boundary, so intra-clock chart persistence is not
+inherently required. A new public daily grammar must not be confused with the
+already existing connected checkpoint V5.
+
+Rejected draft v1 gaps: excluded mixed initial plateau and exact lower endpoint,
+omitted a lower-only event grammar for plateau-initial clocks, left public wire
+version conditional, and described publication-only scope despite initial-phase
+admission. Sole implementer is revising the external draft; no production,
+contract or test changes yet. Lower litter caloric event is distinct from lower
+spatial snow volume; the extractor's conflated conclusion was rejected. Independent
+reviewers remain independent of authors/advisers.
+
+Intent is implementation plus independent numerical validation, not calibration.
+Current private phase component science_implementation_status=IMPLEMENTED;
+public history and next-clock extension=NOT_IMPLEMENTED pending adopted authority.
+For this custody/continuation increment with no new fitted parameters,
+calibration_evidence_status=NOT_APPLICABLE and identifiability_status=NOT_APPLICABLE;
+no empirical calibration or transferability claim follows modeled fixtures.
+Original broader science/calibration obligations are not discharged by this label.
+
+Fetched origin/main again: 819d90cea291a38659eff50022deb0d0ca3eed24, unchanged.
+Read-only storage inventory retains mount/device/free-space, pinned Nix state,
+tmp policy and cleanup journal under continuation-01/storage-inventory. Host-wide
+du is incomplete because protected service directories are unreadable; no live-use
+or cleanup permission is inferred from that partial inventory. Scope-A fresh
+manifest identifies 276 duplicate test binaries with two retained exact live
+copies; executable cleanup helper and independent review remain pending. Scope-B
+proposal concerns only two old receiver evidence trees, with full durable archive
+and verified restoration before any original retirement. Current protected-05
+and all binaries remain live. No cleanup or archive retirement has run.
