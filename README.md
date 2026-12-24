@@ -9,11 +9,24 @@ path forward and chose to continue development there.
 This repository is retained as a research archive. There is no active openWEPP
 release or default-activation plan.
 
+The work followed an earlier attempt to modernize the Fortran through
+kernelization. Both approaches were driven by a determination to resolve known
+defects, but became difficult to manage as coupled-model complexity and
+specification obligations grew. Parity twinning followed by defect correction
+provided the viable path forward in wepp-forest-rs.
+
+The earlier work accelerated that successor through development and testing
+methodologies, input/output modernization designs, and a corpus of scientific
+literature, provenance research, and test fixtures. See the
+[draft retrospective](docs/retrospective.md) for those contributions, the owner's
+account, and an agent assessment of the lessons.
+
 ## What is preserved
 
 - Rust simulation experiments, typed interfaces, and runner implementations.
 - Science contracts, literature references, and legacy-source provenance.
 - Numerical investigations, comparator results, and conservation checks.
+- Development and testing methodologies, input/output designs, and test fixtures.
 - Work-package records, including failed experiments and unresolved limitations.
 
 The work was explicitly **not a clean-room rewrite**. Legacy WEPP source and
