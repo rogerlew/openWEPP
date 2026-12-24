@@ -2410,3 +2410,30 @@ all43/raw/age/closure/mutation/atomicity tests precede frozen critical workspace
 regression and dual review. Original refreeze CLI/worker runs remain after candidate
 acceptance on unchanged original inputs; broader A–F remains open. About60.5
 charged minutes used; remaining roughly7h to17:54:08Z.
+
+### Implementation reassignment, 11:06Z
+
+After the released production gate, the prior writer returned an incomplete
+42-line type/variant shell without a compiling consumer. Root preserves that
+diff and assigns actual implementation to fresh Terra implementer
+`/root/r58_implementation`, sole source/test writer, with full adopted R58 scope
+and a first functional kernel/history/receipt milestone followed by V7 and
+authenticated restart custody. Root retains package and commit ownership.
+The new writer reproduced four compile errors in the inherited shell and is
+completing the actual joins; no GREEN or public acceptance is claimed.
+About72 charged minutes consumed; deadline remains17:54:08Z.
+
+Same independent QA approved exact remaining80-directory retirement with
+`finish_directories_v2.py` SHA75e1d1bf742258286b06d0ec38997eda9ac73aeb6023392bcbd04d85c3d42b39
+and fresh pinned remainder/control/failed-journal custody. Root launched this
+reviewed resume under the pinned heavy wrapper; original retirement remains
+failed/incomplete until successful terminal reconciliation. No archive, restored
+copy, source, protected current evidence or scientific content is released.
+
+Ran: exact80-directory resume exited0 in5.572s. Same QA terminal review
+`resume-directories-01/qa-result.md` verifies combined original/resume journals
+cover6230files and2544directories, all2088protected paths unchanged, both retained
+parent identities/link exceptions correct, and compressed archive/restored copy
+live. ScopeB retirement is complete through the two retained journals; the original
+failed invocation remains FAIL and is not relabeled. Content remains recoverable
+under package custody, not released.
