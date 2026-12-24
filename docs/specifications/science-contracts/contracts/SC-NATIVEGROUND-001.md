@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 55
+contract_version: 56
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state, bounded connected-native liquid-transfer receipt, warm-vapor support certificate]
 evidence_level: static
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 supersedes: []
 superseded_by: []
 ---
@@ -38,6 +38,15 @@ controller, forcing, or common-node RK4; qualification remains HOLD.
 Revision 55-A authorizes a test-only resolved-litter caloric-chart witness.
 It has no production call-path reachability and adopts no runtime solver,
 admission, guard, receipt, restart, or publication behavior.
+
+Revision 56 authorizes the bounded canonical internal resolved-litter
+component below: cold one-volume snow with initially warm, free litter,
+one directed warm-to-plateau litter event, and plateau continuation.
+It retains the existing RK4 algorithm, actual forcing and prepared optical
+operators. It authorizes no public phase-history projection or restart
+schema. Newly admitted history returns a typed publication hold before
+owner or publication commit. Component qualification and release
+qualification remain separate.
 
 ## Authority anchors
 
@@ -3675,17 +3684,279 @@ event priority, localization, admission, or publication behavior.
 |---|---|---|---|
 | `INV-NATIVEGROUND-055` | A test-only witness shares the resolved classical RK4 tableau, calls the canonical litter inverse at each stage, retains independent physical energy, and closes total/litter-liquid/litter-ice phase inventories. | Revision 55-A `[DIRECT][Static]` | Reject nonfinite, tangent, outgoing, cap, boundary, or custody-invalid proposal without witness mutation. |
 
+## Revision 56. Internal resolved-litter warm-to-plateau component
+
+[INFERENCE][Static] This amendment supersedes only the blanket resolved-litter phase exclusion for the internal component defined here. It composes the existing canonical litter inverse, actual `stage_rates`, resolved snow/ground operators and classical RK4 step-doubling algorithm. It introduces no alternative numerical solver, optical response, fitted physical rate, fixture-dependent admission or failure fallback.
+
+### Scope and physical ownership
+
+The admitted physical regime is ordinary `GenericCold`, one-volume snow, with its existing density, forcing, cover, material, optical, thermal and custody guards. Snow remains strictly cold and resolved throughout this component: `Hs<0` and `S/f>1`. Soil retains its existing ten fixed-water, thawed layers. Litter initially satisfies `0<M<B`, `I=0`, and `Hl>Lf*M`, where `B` is its existing capacity. Rain, new material ingress, capacity activity and snow drainage are absent. All other existing admission guards remain binding.
+
+The component advances through at most one litter warm-to-plateau event and then through positive-duration plateau time when clock support remains. An event exactly at the clock endpoint has zero continuation. It does not admit the litter `Hl=0` event, return to the warm branch, a snow isothermal event, suspension, common-node continuation, two-volume transport, drainage, capacity activation or frozen soil. An unsupported competing boundary yields the typed hold defined below.
+
+The physical snow regime and numerical coordinate are distinct state. `Segment::Cold` must remain cold when the numerical coordinate changes. In particular, `Segment::Warming` and its prescribed snow-enthalpy trajectory must not be used to localize a litter event.
+
+The only coordinates admitted here are:
+
+1. Physical time before the litter event.
+2. The directed warm-litter caloric coordinate for that event.
+3. Physical time after the event, with explicit plateau branch ownership.
+
+The `g=Hl` chart remains test-only revision-55-A authority; this revision does not admit it into production.
+
+All stages use the existing actual-forcing prepared thermal and solar responses on their existing supported material domains. A source, temperature or material outside those domains is a typed failure. This amendment does not widen optical support.
+
+### State, rates and directional ledgers
+
+At every stage reconstruct the actual litter state using the canonical `litter_inverse` and set all of `total_water`, `liquid`, `ice`, `enthalpy` and `temperature`. Do not retain `liquid=total_water` after entering the plateau.
+
+For signed inward vapor rates on the tile-horizontal basis, define
+
+\[
+q_l=-(1-f)E_l,\qquad q_i=-(1-f)E_i,\qquad
+a=q_l+q_i+D,\qquad b=q_l+D,
+\]
+
+and
+
+\[
+P=R_l+S_l-Q_{\rm contact}-G_0+
+q_lh_{v,l}+q_ih_{v,i}+L_fD.
+\]
+
+Here `R_l` is the sum of actual resolved litter shortwave and longwave receivers, `S_l` is signed inward sensible heat, `Q_contact` is positive from litter to snow, and `G0` is positive from litter to the first soil layer. The existing donor-specific `hv_l` and `hv_i` from `stage_rates` apply independently to the two phases. `D=0` throughout this revision’s admitted component.
+
+The state equations are `dM/dt=a` and `dHl/dt=P`. Neither the snow radiation term nor a mass share of total absorption may replace the litter receiver.
+
+The signed conversion from litter ice to liquid is
+
+\[
+r=\begin{cases}
+q_i,&\text{incoming warm branch},\\
+P/L_f-b,&\text{plateau branch}.
+\end{cases}
+\]
+
+Integrate `max(r,0)` as gross litter melt and `max(-r,0)` as gross litter freeze. These are phase-inventory operands; `Lf*melt` and `Lf*freeze` are not additional energy sources.
+
+The existing private `Ledger` fields retain their meanings:
+
+| Existing field | Meaning retained |
+|---|---|
+| `water[0]` | Signed cold-snow ice vapor |
+| `water[1]`, `water[2]` | Snow condensation and drainage; zero in this component |
+| `water[3]`, `water[4]` | Gross litter liquid-vapor input and output |
+| `litter_condensation_energy`, `litter_evaporation_energy` | Corresponding liquid-vapor energies |
+| `snow[0..4]`, `litter[0..4]` | Separate shortwave, longwave, sensible and net vapor energies |
+| `contact`, `faces[0..10]` | Signed contact and ten downward soil-face integrals |
+| `frost`, `sublimation`, `vapor_in`, `vapor_out` | Existing gross snow-vapor operands |
+| `age_days` | Increment of mean snow age, in **days** |
+
+Extend the private integrated state with gross litter ice-vapor input/output mass, their separate energy integrals, and gross litter melt/freeze. These fields participate in every RK addition, coarse/fine comparison, endpoint reconstruction and closure check. They cannot be reconstructed by subtracting final stores.
+
+For each phase `p`, input mass is `max(q_p,0)` and output mass is `max(-q_p,0)`. Attach `h_v,p` to the selected mass direction. Energy direction follows mass direction; it must not be classified by taking the positive or negative part of the energy alone. `litter[3]` contains the net sum of both phase energies, while all four directional energy integrals remain separately available.
+
+Snow mean age retains
+
+\[
+da_s/dt=1/86400-Fa_s/S,
+\]
+
+where `F` is gross frost input. It is not an age moment and has no mass factor in its units. Rebasing uses actual accepted age and must not add the prior increment twice.
+
+
+### Canonical tableau and immutable acceptance
+
+All three coordinates use the shared associated generic `Clock::rk4_tableau` primitive used by `Clock::rk4`, with its classical weights. The common physical reconstruction and rate evaluation remain shared; coordinate selection only supplies the chain rule and branch ownership.
+
+Every coarse proposal and both sequential half proposals start from their appropriate immutable accepted state. A successful first half of an ultimately rejected pair is not an accepted prefix. All owner states, ledgers, elapsed time, event history, counters describing accepted events and publication custody remain unchanged on rejection.
+
+Validate every RK stage before evaluating physical rates outside its admitted branch. Also validate the full weighted candidate and both half-step weighted candidates before accepting them. Stage validity alone does not establish weighted-candidate validity.
+
+These checks include finite state and rates, positive mass and free capacity, caloric branch, all soil and donor guards, snow phase and suspension boundaries, optical support, original clock support and applicable physical step caps. No invalid full tableau may be evaluated and subsequently repaired.
+
+A stage or weighted candidate that touches or crosses a boundary is a **boundary suspicion**, not an accepted event. It may select this algorithm’s bounded localization or refinement response; it cannot mint an event time, transfer, phase-history receipt or owner mutation.
+
+The existing physical CFL and `225/256 s` ordinary cap apply to every stage through `dt/dcoordinate`. Existing minimum progress, representability, rejection limit and growth rules remain binding. Cap or finite error-estimate failure halves the same proposal. Nonfinite physical operands and invalid ownership/domain remain hard typed failures. A coordinate switch does not reset the rejection streak; only an accepted physical advance resets it under the existing controller rule. Counts accumulate across the complete clock.
+
+
+### Directed litter event and competing boundaries
+
+On the incoming warm branch define
+
+\[
+g=H_l-L_fM,\qquad \dot g=P-L_fa.
+\]
+
+The event is eligible for this localizer only from an accepted state with finite `g>0`, finite `dot_g<0`, and all other admitted physical predicates satisfied. A tangent, reverse or nonfinite derivative does not authorize division, an absolute-value replacement, an epsilon derivative or another solver.
+
+A time-coordinate proposal encountering the litter boundary is discarded in full. Localization starts from its immutable accepted left prefix `(g_a,t_a,state_a,ledger_a)`. On the event chart,
+
+\[
+g(x)=g_a(1-x),\quad 0\le x\le1,\qquad
+dt/dx=-g_a/\dot g.
+\]
+
+Reconstruct `Hl=Lf*M+g(x)` and call the canonical litter inverse. Advance time, snow mass/enthalpy/age, soil enthalpies, every directional receipt and an independent physical litter-power integral with the same chain rule.
+
+Require finite positive `dt/dx` and strictly negative incoming `dot_g` at every evaluated chart stage and checked candidate. Loss of direction or monotonic support returns a typed unsupported-component result at the last accepted prefix; it cannot dispatch a fallback.
+
+For a proposal ending at `x=1`, its final stage uses the incoming warm one-sided limit at `Tl=Tf`, `W=M`, `I=0`, with warm conversion `r=q_i`. The same rule applies to either half proposal ending there. It does not use plateau conversion at the incoming endpoint.
+
+The accepted event is the successful fine endpoint satisfying the complete error, state and closure predicates. Its litter enthalpy is the caloric chart value `Lf*M`; its independently integrated physical energy remains retained and checked. Do not overwrite that integral, add an unreported heat correction, clamp a residual, or reconstruct the receipt from the projected state.
+
+The event history explicitly selects the outgoing plateau branch. Floating-point residual sign must not select that branch. Before positive-duration continuation, evaluate the plateau one-sided rates and require `P-Lf*a<0`, so the trajectory enters `Hl<Lf*M`; otherwise return a typed unsupported-component result. Plateau continuation uses physical time, the canonical inverse, and `r=P/Lf-b`. Require `0<Hl<Lf*M` at every positive-time stage and weighted candidate. The shared initial point is the explicitly owned boundary `Hl=Lf*M`.
+
+The existing boundary order remains `(clock, phase, suspension, capacity, drainage, receipt)` **only for equal certified event times**. The litter phase event joins the phase class. This revision does not authorize resolving a simultaneous litter phase event with snow phase or suspension; such a tie is a typed unsupported competing boundary.
+
+Evaluate boundary predicates before selecting a boundary response; source-code test order does not establish chronology. Any suspected competing boundary in a proposal invalidates that proposal. Refinement may establish an admitted prefix, but it does not convert the rejected trial into an actual competing event. If the first event cannot be certified within this component’s supported path, return a typed hold without publishing an event claim.
+
+A litter event is accepted as first only when the accepted numerical prefix and chart remain inside all competing physical supports and the event is within the original clock. Stagewise directional checks establish the required numerical chart support; the independent refinement and reference obligations below remain necessary and are not replaced by a claim of continuous analytical monotonicity.
+
+No stage evaluates beyond the original clock or an imposed test observation horizon. A chart proposal exceeding that support is discarded. It may be refined within the same canonical controller; if the litter endpoint cannot be certified before the limiting clock, return the bounded component hold instead of extrapolating through the clock.
+
+A certified event at the clock endpoint retains the incoming event state and zero continuation. An unresolved near-tie is not rounded into equality using `1e-6 s`; it remains a typed hold. An event/clock tie cannot manufacture positive-duration post-event history.
+
+
+### Nonrenewable adaptive allocation and physical closure
+
+For each coarse-versus-two-half comparison, let `dx` be that proposal’s positive width in its current normalized coordinate. Let `h_coarse` and `h_fine` be its independently integrated positive elapsed increments, with `h_fine` the sum of both half increments. Use
+
+\[
+w=\min(dx,\ h_{\rm coarse}/1800,\ h_{\rm fine}/1800).
+\]
+
+Use the original enclosing 1800-second clock throughout. Do not substitute the remaining clock, a new segment duration or the event-localizer duration in this denominator.
+
+Require finite positive `w`. Compare proposal **increments**, not differences of large cumulative owner energies. Every integrated mass coordinate uses `w*1e-9 kg m^-2`; every integrated energy coordinate uses `w*1e-6 J m^-2`; mean-age increment uses `w*1e-9 day`; elapsed increment uses `w*1e-6 s`. All newly added directional and phase coordinates participate. There is no absolute, relative, roundoff or minimum-allocation floor.
+
+Accepted physical supports are disjoint. Their allocations remain charged to the original clock; event localization, accepted-prefix rebasing, the plateau transition and observation boundaries do not renew them. Rejected probes and independent verification replays contribute no accepted state or ledger. The existing stronger agreement test for step growth uses the same allocation divided by 32.
+
+The independent event/subdivision/production-reference timestamp criterion remains the separate absolute `1e-6 s` predicate, measured from the original clock start. It is not an additional per-leg allowance. No assertion that adaptive estimates rigorously bound total true error, or that these two criteria sum to at most `1e-6 s`, follows from this amendment.
+
+Retain independent physical litter energy alongside the chart-owned state throughout localization and continuation. After the event, physical time advances from the accepted caloric endpoint, while the complete original-clock physical-energy ledger remains unchanged and independently reconstructible. Preserve any chart-versus-integral discrepancy for closure; do not erase it by rebasing.
+
+For the incoming prefix, post-event interval and their complete sum, reconstruct:
+
+\[
+\Delta M = L_{\rm in}-L_{\rm out}+I_{\rm in}-I_{\rm out}+D,
+\]
+
+\[
+\Delta W = L_{\rm in}-L_{\rm out}+D+M_{\rm melt}-M_{\rm freeze},
+\]
+
+\[
+\Delta I = I_{\rm in}-I_{\rm out}-M_{\rm melt}+M_{\rm freeze},
+\]
+
+\[
+\Delta H_l =
+Q_{SW,l}+Q_{LW,l}+Q_{sens,l}
++H_{v,l,\rm in}-H_{v,l,\rm out}
++H_{v,i,\rm in}-H_{v,i,\rm out}
++L_fD-Q_{\rm contact}-G_0.
+\]
+
+Reconstruct snow mass and enthalpy from its separate vapor, radiation, sensible and contact operands; reconstruct all ten soil energies from adjacent faces with zero bottom flux. Check each owner and the whole column at the existing absolute `1e-9 kg m^-2` and `1e-6 J m^-2` limits. These checks supplement, rather than replace or loosen, adaptive agreement.
+
+
+### Private history and typed publication hold
+
+Retain a private accepted-component result containing:
+
+- Original clock/run/owner/forcing and prepared-response identity.
+- Original prestate and initial mean age.
+- Actual accepted elapsed time and cumulative physical ledger.
+- Physical snow segment, numerical coordinate and explicit litter branch.
+- Whether the new phase boundary has been accepted.
+- The accepted event’s elapsed time, pre/event/post owner states, and disjoint prefix/post-event ledgers.
+- All directional liquid/ice vapor mass and energy, gross litter melt/freeze, snow history, contact and ten soil-face operands.
+- Independent physical-energy reconstruction and caloric-projection residuals.
+
+This is private component evidence, not a new public receipt or restart schema. History remains present even if a later implementation returns to an all-liquid endpoint; endpoint phase alone cannot establish that an old public outcome can represent the trajectory.
+
+The existing `GenericColdOutcome::Cold`, `Phase` and `CommonNode` variants, `generic_occupied_receipt`, and `generic_phase_receipt` do not establish public custody for this new resolved-litter history. Before constructing an existing public outcome or receipt, or mutating ground, snow, cover/history, cursor, sink or publication state, a path carrying newly admitted phase history must return
+
+`NativeGroundError::Unsupported("resolved litter phase publication custody")`.
+
+The hold also applies to an exact-end litter phase event and any nonzero newly admitted litter ice-vapor or gross phase operand. It cannot be bypassed by dropping fields, netting directions, using a warm final state, assigning existing V2/V3/V4 meanings to absent operands, selecting an older solver, or publishing a partial clock.
+
+A private internal evaluator may return the complete component result for qualified inspection and testing. That success is not ordinary-run completion, public schema qualification, restart support or release acceptance.
+
+
+### Qualification obligations
+
+Freeze the complete test input, actual parameter column, initial snow age, raw and production optical identities, comparison coordinate schema and predicates before the production comparison. Fixture constants select no production branch.
+
+The retained v6 reference is a derived component witness, separate from the unchanged ordinary refreeze input. Its two predeclared physical-time reference arms and endpoint refinement remain immutable. The test observation is the event followed by 900 seconds, provided that endpoint lies within the original clock. The value 900 seconds is a test observation only; production continuation uses the actual requested clock support.
+
+Compare production against both retained reference arms at the event and observation endpoint, with all 43 owner/operand coordinates:
+
+| Indices | Quantity |
+|---|---|
+| 0, 1 | Snow tile mass and enthalpy |
+| 2, 3 | Litter total mass and enthalpy |
+| 4–13 | Ten soil enthalpies |
+| 14, 15 | Gross snow vapor mass in/out |
+| 16, 17 | Gross litter liquid-vapor mass in/out |
+| 18, 19 | Gross litter ice-vapor mass in/out |
+| 20, 21 | Snow vapor energy in/out |
+| 22, 23 | Litter liquid-vapor energy in/out |
+| 24, 25 | Litter ice-vapor energy in/out |
+| 26, 27 | Snow and litter longwave energy |
+| 28, 29 | Snow and litter sensible energy |
+| 30 | Litter-to-snow contact energy |
+| 31–40 | Ten downward soil-face energy integrals |
+| 41, 42 | Gross litter melt and freeze |
+
+Mass coordinates use absolute `1e-9 kg m^-2`; energy coordinates use absolute `1e-6 J m^-2`; event and observation timestamps use absolute `1e-6 s`. The zero shortwave operands in this witness must also be checked explicitly. Require prefix, post-event and whole-interval independent owner closure, positive accepted post-event litter freeze, surviving supported cold snow, and zero incoming warm-branch gross freeze.
+
+The reference’s zero gross frost input permits the independent age check `age0+t/86400`. Freeze `age0` before the production measurement, verify zero frost in the compared production history, and compare mean age at both the event and observation endpoints using absolute `1e-9 day`. Nonzero frost invalidates this analytical shortcut; it must not be silently ignored.
+
+Required contract-derived tests include stage and weighted-candidate crossings; tangent/reverse/nonfinite derivatives; immutable rejected coarse and half proposals; all added ledger coordinates; allocation across an accepted event rebase; one-sided incoming and outgoing phase ownership; exact-end and unsupported competing boundaries; independent physical-energy closure; and atomic publication rejection including exact-end history. Negative controls must demonstrate rejection of omitted ice vapor, phase operands, a soil face, a renewed budget and attempted old-outcome publication.
+
+Preserve all predeclared optical qualifications, physical closures and comparison limits. A comparison failure does not authorize changing the reference input, comparison schema, optical model or tolerances after observing the result.
+
+This component does not satisfy the ordinary refreeze acceptance, positive accepted in-clock common-node freezing requirement, common-node persistence, cold two-volume remapping, full ordinary completion, default activation or release qualification. Those obligations remain open.
+
+### Nonzero actual-stage qualification vectors
+
+The retained v6 trajectory has zero litter ice-vapor input/output mass and energy and zero gross litter melt. Its 43-coordinate comparison alone cannot qualify these nonzero operands. Freeze the following two additional interior-plateau stage vectors before execution. They are internal stage/ledger witnesses, not initial-plateau production admission or ordinary propagated states; the original v6 reference remains unchanged.
+
+Both vectors retain v6's authenticated parameter column, original soil water, boundary geometry, pressure and wind, and qualified raw/prepared optical assets. Use cover `0.04`, tile snow mass `0.24 kg m^-2`, snow temperature `270 K`, density `100 kg m^-3`, initial age `0 day`; litter total mass `1.8`, liquid and ice each `0.9 kg m^-2`, temperature `273.15 K`, enthalpy `333600*0.9 J m^-2`, and depth `0.03 m`. All ten soil temperatures are `273.25 K` with their actual wet capacities and conductivities. No rain or material ingress is present. Both use downward longwave `200 W m^-2` and all four shortwave groups zero.
+
+- Vector D: air `269 K`, specific humidity `0 kg kg^-1`.
+- Vector C: air `290 K`, specific humidity `0.01 kg kg^-1`.
+
+Independently reconstruct phase availability: `phi_l=phi_i=0.5`, `theta_l=1/3`, `theta_i=1/4`, `A_l=0.25`, and `A_i=(1-cos(pi/4))/2`. With canonical saturation humidity and actual neutral conductance, D has `E_l=rho*g*0.5*A_l*qs_l>0` and `E_i=rho*g*0.5*A_i*qs_i>0`. C has `E_l=rho*g*0.5*(qs_l-0.01)<0` and `E_i=rho*g*0.5*(qs_i-0.01)<0`. Verify the saturation inequalities independently, including that humidity `0.01` is below air saturation at `290 K`.
+
+Use `q_l=-0.96*E_l`, `q_i=-0.96*E_i`. D must retain positive ice-vapor output with donor enthalpy `hv(Tf)`; C must retain positive ice-vapor input with donor enthalpy `hv(290 K)`. Preserve each liquid direction separately. Energy direction follows the corresponding mass direction.
+
+Reconstruct actual raw-basis snow/litter longwave, contact and all soil faces. With `k_l=0.1+0.03*W/(1000*d_l)`, use `Q_contact=2*f*(T_l-T_s)/[(6/100)/k_s+d_l/k_l]` and `G0=(T_l-T_soil0)/(d_l/k_l+dz0/k0)`. Initial internal soil faces and bottom flux are zero. Reconstruct `P=litter_LW+litter_sensible-Q_contact-G0+q_l*hv_l+q_i*hv_i`, then `r=P/Lf-q_l`. C must independently satisfy `r>0`, positive gross melt and zero gross freeze. Actual prepared production rates must agree with these independent raw-operator operands.
+
+Compare complete production stage operands against independent reconstruction using dimensional support `h=0.001 s`: mass-rate differences times `h` must be at most `1e-9 kg m^-2`, and energy-rate differences times `h` at most `1e-6 J m^-2`. Require the strict prescribed signs separately. These scaled rates are stage probes, not an Euler trajectory or accepted interval.
+
+Exercise nonzero comparison indices `18/19/24/25/41` through ledger addition/agreement and omission/swapping negative controls. Reconstruct `dW/dt=q_l+r`, `dI/dt=q_i-r`, and physical energy without an additional latent source. Existing RK and independent owner-closure tests remain required. Failed preparation, signs or comparisons remain failures; no input retuning is authorized. These stage vectors do not substitute for ordinary propagation or phase-event acceptance.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-056` | One canonical resolved RK4 component carries complete own-phase litter history through one directed warm-to-plateau event under strictly cold one-volume snow, with immutable acceptance, original-clock adaptive allocation, independent owner closure and explicit publication custody. | Canonical litter inverse and own-phase rates; revisions 40/45/55-A; retained independent v6 component reference with scope-limited execution evidence | Typed physical/numerical failure or unsupported-component hold; newly admitted phase history cannot enter existing public outcomes or commit owners/publication. |
+
+
 ## Change log
 
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-21 | 54 | Narrowly superseded revision-45/46 warm fixed-mass/active-vapor support with variable-mass prefix and analytic scaled-Jacobian certificate; all other regimes and controller authority retained. |
 | 2026-12-23 | 55-A | Added test-only resolved-litter caloric-chart witness authority and mechanical shared-tableau exposure; no production reachability or runtime behavior adopted. |
+| 2026-12-24 | 56 | Added bounded internal Cold/time resolved-litter warm-to-plateau composition with the existing RK4, complete private directional/phase history, original-clock adaptive allocation and typed publication hold; broader qualification remains open. |
 
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `NATIVEGROUND-RESOLVED-LITTER-PHASE-COMPONENT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-056` | `dual-independent-review-required` | Internal one-event cold-snow/litter component and atomic publication hold only; no new public receipt/restart schema or ordinary/release qualification. |
 | `NATIVEGROUND-RESOLVED-LITTER-CHART-TEST` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-055` | `dual-independent-review-complete` | Active contract binding for private provider-parametric tableau exposure and cfg(test) chart witness only; no production call path, solver activation, or runtime qualification. |
 | `NATIVEGROUND-WARM-VAPOR-SUPPORT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-054` | `dual-independent-review-required` | Narrow snow-free FREE all-liquid variable-mass warm-vapor support and formula regressions only; runtime qualification remains pending. |
 | `NATIVEGROUND-V3-MATERIAL-RECEIVER` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-050` | `dual-independent-review-complete` | Native-only T/P/N split, matched external mass/enthalpy receiver, wet/geometry custody and V3 restart namespace; Dual-reviewed static authority; runtime qualification and default activation remain HOLD. |

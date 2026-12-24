@@ -894,3 +894,58 @@ snapshots are byte-identical including intentional malformed symlinks; all
 three retained exact binaries still match custody hashes. The original and
 same-reviewer responses are retained in storage-candidates-01/cleanup-review.txt.
 No additional cleanup is authorized by this disposition.
+
+
+### Phase56 canonical adoption and red/green intent, 00:36Z
+
+Both original independent reviewers accepted v4 authority/design after all
+correctness findings were fixed; exact responses remain in phase56-draft-01.
+Root adopts the reviewed complete amendment SHA256
+`68fc6d2391b04d0a6c320db9f8f40f88cb1a2311091bfc0f3ef9a523ef3acb3e`
+into SC-NATIVEGROUND-001 revision56 and its lifecycle registry before tests or
+production edits. Root mechanically assembled v4 from the fullv3 text and the
+science adviser's frozen D/C paragraph after the author repeatedly returned
+partial scaffolds; all such rework is charged to this package. Static acceptance
+is limited to this private component and test plan, never public admission.
+
+Frozen primary comparison: unchanged v6 source/result, both arms and all43
+coordinates at event and900s post-event, mass1e-9/energy1e-6/time1e-6 absolute;
+zero shortwave explicit; initial age0days, both endpoints1e-9day under verified
+zero production frost. Frozen nonzero stage probes D/C retain v6 parameters,
+water/geometry/optics/pressure/wind, snow.24/cover.04/270K/density100, mixed
+litterM1.8/W=I=.9/Tf/H=333600*.9/depth.03, allsoil273.25, no rain/ingress,
+LW200/SW0. D air269/q0; C air290/q.01. Independent raw rates/signs/donorenergy,
+physical energy and phase inventory reconstruction use h=.001s only for
+dimensional comparison (mass1e-9/energy1e-6), never an Euler trajectory. No
+retuning, initial-plateau production admission or ordinary propagation claim.
+
+Detailed author owns solver.rs and necessary private test submodule only,
+following nearest instructions and canonical dependencies. First add real
+contract-derived positive component/history tests and record failed execution
+before implementing the absent behavior. Then extend the existing canonical
+Clock/RK4 controller, actual rates/optics and complete private ledgers/history;
+no duplicate adaptive solver or fallback. Keep plateau as explicit litter
+branch under physical time, separate from physical Segment::Cold. Existing
+outcomes/receipts must reject newly admitted history before mutations with
+exact typed publication-custody hold. Preserve all old protected arithmetic.
+Run focused behavior/guard tests and strict crate lint, then immediate full
+critical regression and affected protected workflows on frozen source. Root
+owns integration, full checks, reviews and disposition. About159 minutes are
+charged; eight-hour ceiling remains05:57Z, no waits excluded or allowance reset.
+
+
+Ran: adopted authority pre-implementation checks PASS:34 binding-exposure rows,
+unit-compliance lint, and A0 admission against08a8f20af (science surfaces0 at
+this authority-only point). Raw adoption-schema.log/adoption-admission.log are
+retained under phase56-draft-01. Later Rust changes require affected admission
+again; this is not a gate for unimplemented source.
+
+Root prepared a composition-only independent D/C stage exporter under
+phase56-stage-probes-01, SHA256
+`b85c0aca8adb52673b98ae8e10f87839b253306fcc6b45293ab25838a46ebd67`.
+It calls unchanged hash-pinned v6 prepare/RHS and raw thermal basis with only
+the canonical frozen stage state and D/C atmosphere replacements. Inputs and
+strict sign predicates precede its run; QA readiness review is pending. It
+exports stage rates, not a trajectory or a new reference algorithm. Actual
+production comparison, separate analytic checks, ledger negatives and owner
+closures remain implementation acceptance obligations.
