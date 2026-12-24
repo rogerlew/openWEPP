@@ -1,0 +1,9 @@
+# Frozen lower-phase reference v4
+
+Preparation only until independent review and root execution authorization. Actual immutable diagnostic clock owner, all ten soil M/H and parameters; no production-prefix/trial seed or synthetic seed. Before retained-module imports/RHS, pin owner extraction, identical local frozen copy, raw diagnostic stderr, extractor, result/build record/binary and source-before/after; match selected runtime request fields to raw capture and source packet27 (source3600s, captured1800s half-clock). Retained executable modules and V1/V2 thermal assets retain exact pins.
+
+One execute retains two complete .5/.25 arms, original rtol/atol/endpoint controls, upper and lower events, exactly1.0s cold tail within1800s, all43 coordinates and warm/plateau/cold/whole closure. Actual trajectory enforces zero frost at every evaluated RHS/candidate and endpoint; ages use actual initial age+t/86400 and compare at1e-9day. Existing mass1e-9/energy1e-6/time1e-6 predicates unchanged. No ordinary/refreeze/publication/restart/release acceptance follows.
+
+Two derived stage-only cold vectors use actual owner with litterH=-1000J/m2, D269K/q0 and C290K/q.01. Their snow frost may be nonzero; no aging/trajectory claim applies. Strict ice-vapor direction and zero gross phase are checked after raw stages are written. The .001s support is dimensional comparison metadata only.
+
+Intrinsic solver/domain, endpoint and within-arm closure guards remain in force during calculation. Failure retains hashes, completed arms, partial endpoint records and last evaluated TRIAL in a create-only failure artifact; it cannot produce a complete failed arm. Each successfully completed arm is written immediately. Raw complete arms/stages precede cross-arm/stage-result validation. Before/after transitive hashes are recorded even on execution failure. Every output is create-only; failures remain nonzero. No RHS is constructed/evaluated by --prepare.

@@ -1,22 +1,24 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 03:28Z: whole release HOLD. Frozen production
+Current checkpoint, 2026-12-24 03:51Z: whole release HOLD. Frozen production
 `cab702f64898625a20b999835588cb35bc57961a` passed all30 selected qualification
-commands, full3234/42skipped, protected workflows and all four actual worker
-restart/replay pairs. The unchanged ordinary refreeze-v1 FAILS through both CLI
-and worker on day2 with NG-E-003 `resolved litter caloric branch`; the diagnostic now identifies a rejected plateau trial crossing the excluded
-lower Hl=0 boundary; no accepted lower event has been established. Source/input/binary identities
-were unchanged. These regression passes do not establish ordinary refreeze or
-the original A–F release acceptance. Private phase-history publication/restart,
-original1800s physical exact-event evidence, coldtwo-volume/generalcover and
-snow/frozen watershed obligations remain OPEN. Legacy Direct remains default;
-no publication or remote reproduction occurred.
-About331minutes are conservatively charged from21:57Z, concurrency counted once,
-no pure waits excluded; ceiling05:57Z, about149minutes remain. Next: complete
-and independently review an actual-initial-clock two-event reference and bounded
-authority amendment before any numerical extension. First reference scaffolds
-were incomplete and rejected; no new physical reference run or authority adoption
-has occurred. Preparation checkpoint03:45Z remains unchanged.
+commands, full3234/42skipped, protected workflows and four worker restart/replay
+pairs. The unchanged ordinary refreeze-v1 still FAILS through CLI and worker on
+day2 with NG-E-003 `resolved litter caloric branch`. Diagnostic evidence locates
+a rejected lower Hl=0 crossing, not an accepted lower event. Revision57 authority
+is adopted at7ccba85b1; production remains unchanged and unqualified for it.
+Current committed head7f36bb59dd423b78f36800055413db4d92129e28 freezes the reviewed
+reference protocol. First v4 execution failed before RHS on the separately pinned
+V2 thermal asset's loader identity. No scientific trajectory resulted. A minimal
+v5 loader correction follows the retained low-reference loader with strict hash
+checking and finally-restoration; input, physics and acceptance are unchanged.
+About354minutes are conservatively charged from21:57Z, concurrency counted once,
+no pure waits excluded; ceiling05:57Z, about126minutes remain. Next: one corrected
+reference execution after independent review, then numerical GO only on verified
+reference PASS. Original A–F, ordinary refreeze, private-history public/restart,
+original1800s physical exact-event, coldtwo-volume/generalcover and snow/frozen
+watershed obligations remain OPEN. Legacy Direct remains default; no publication
+or remote reproduction occurred. Full regression/control time remains reserved.
 Runtime is nonblocking. Recovered500/750/1500/2500 microsecond completed OFE-day
 targets remain unestablished. Current failing refreeze CLI19.340s wall/19.314s
 user and worker19.424s wall/19.376s user are whole-run costs, not kernel budgets.
@@ -1690,3 +1692,37 @@ concreteboundednextaction, not anotherdesign/searchcycle. About349mincharged,
 131minremain until05:57Z. Productionimplementer isread-onlyprepared; numerical
 GO requiresreferencePASS and rawexecutionverification. Full45min+review/control
 reruns remain reserved; A–F/ordinary/publichistory/exact1800 acceptance unchanged.
+
+03:51Z v4 execution retained as FAIL before RHS in durable
+reference-lower-phase-v4-run-01: exit1,1.826655669s wall,3.619255s user,
+.355877s system. V1 strict loader correctly rejected the V2 hash; no predicate or
+physics result exists. v5 producer b8f5ed47c95a8f718b3095b3f03ee3376c00f83e200f8b25663b50f5cedad64a
+only loads high under V1 identity and low under the already pinned V2 identity,
+restoring expected hash in finally, as retained may_low_reference.py does.
+Same Sol reviewer static PASS for one corrected execution; QA pending. All v4
+failure/custody/source artifacts remain retained; no retry converts it to PASS.
+
+03:51Z corrected v5 reference Ran PASS:2.904513322s wall,4.697322s user,
+.352506s system; producer/source/input custody unchanged. Result SHA
+acda162ce68af32dedef82069ede383155e7750f47815a76619a2fc16b2ca95e.
+Two resolution arms retain upper14.9690622202s,lower101.086513879s and exactly
+1s cold continuation, all43 coordinates and warm/plateau/cold/whole closures;
+separate dry/humid cold stage vectors retain ice out/in and zero fictitious
+melt/freeze. Raw evidence is copied unchanged under artifacts/reference-lower-phase-v5.
+Both reviewers are verifying executed evidence before production GO; no ordinary
+refreeze/publication/exact1800 or full-domain acceptance follows this component.
+
+03:53Z both same independent reviewers verified the actual v5 reference PASS.
+Sol independently checked event refinement (~1.1e-13s), all43 endpoint tolerances,
+interval/whole closure (largest energy residual~6.34e-8J/m2), all-liquid upper,
+all-ice lower, coldH~-546.94J/m2, zero fictitious cold freeze, surviving cold snow,
+zero actual frost/ages and directional D/Cstage receipts. QA verified both raw
+arms/stages,22transitive custody paths, copied result hash and retainedv4FAIL.
+This releases only the r57 private-component implementation target. Terra
+lower_phase_implementation has GO on solver.rs only, namedREDtests first, same
+canonical controller/RK4 and unchangedguards/budgets/physics, thenfocusedchecks;
+30min checkpoint~04:23Z, no publicjoin and no whole-domainclaim. Root owns
+fixtures/package/integration/fullchecks. About356mincharged,124remain; reviews,
+45minfull and protected/authentic reruns remain reserved. Storage10GBroot
+admission is retained; exacttwooldreceiver-tree relocation proposal is being
+prepared read-only, with independent review required before any retirement.
