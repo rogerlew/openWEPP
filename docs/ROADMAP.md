@@ -1,4 +1,9 @@
-# openWEPP Engine Roadmap
+# Historical openWEPP Engine Roadmap
+
+> **Archived 2026-12-24.** The owner ended openWEPP development in favor of
+> [wepp-forest-rs](https://github.com/wepp-in-the-woods/wepp-forest-rs).
+> The plans below are historical, not an active execution queue. Release-domain
+> qualification ended incomplete; see the [archive closure](work-packages/20261223-native-release-domain-qualification-001/package.md#archive-closure).
 
 ## Native ground cutover
 

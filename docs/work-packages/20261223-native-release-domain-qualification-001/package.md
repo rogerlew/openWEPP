@@ -1,5 +1,70 @@
 # Native release domain qualification
 
+## Archive closure
+
+**CLOSED — ABANDONED by owner decision, 2026-12-24.** The owner ended openWEPP
+as an active development project and designated it a research archive, having
+concluded that [wepp-forest-rs](https://github.com/wepp-in-the-woods/wepp-forest-rs)
+is viable. This disposition supersedes every continuation, next-action and
+prospective execution authorization recorded below. No research or qualification
+work is scheduled to resume. Closure is administrative, not acceptance PASS.
+
+The last qualified component source is local `aeb13a846eb406b2e4c59277c1a6650cb77af44c`:
+full workspace3257 passed/42existing skips, default stack, source-stable1736.064s;
+doctests PASS3.636s. Formatting, strict workspace Clippy, selected authority/
+anti-evasion and dependency checks passed as recorded below. These results do not
+qualify the original release domain. The chrono advisory exception is unchanged.
+
+The unchanged original CLI and supervised-worker refreeze runs still fail on day2
+with `NG-E-003 resolved litter competing boundary`. Both independently reviewed
+diagnostic replays and the frozen one-shot clock54 state capture are retained.
+The capture passed its data-only schema/custody checks; all temporary instrumentation
+was restored exactly. The accepted in-memory clock-entry state remains distinct
+from the rejected545.388s trial and from a committed public/restart checkpoint.
+OriginalA–F obligations remain unmet, including common-node refreeze, wider forcing/
+cover/hydraulics, genuine publicV7 day/fresh restart and broader snow watershed
+qualification. C3 remains excluded. Legacy Direct remains the default.
+
+The independent clock54 reference adaptation is an **UNEXECUTED, UNQUALIFIED DRAFT**.
+Only static syntax preparation was reported; no prepare, control, RHS, trajectory
+or paired-reference command was run. Its remaining gaps include final source/
+schema/dependency reviews and per-arm/failure output custody. The recorder review
+and method review do not establish producer acceptance. The owner cancelled this
+work before execution; no further method, contract or solver work is authorized.
+
+Preserved source/evidence are LOCAL unless a historical record explicitly names
+verified publication. The isolated checkout is
+`/home/roger/openWEPP-release-domain-20261223`; unrelated dirty
+`/workdir/openWEPP` remains untouched. Primary continuation evidence is
+`/home/roger/.cache/openwepp/release-domain-20261223/continuation-01`;
+external patch/protocol drafts are in
+`/workdir/.cache/openwepp/release-domain-v7-drafts-20261224`.
+The executed capture retains its exact355840912-byte executable under
+`suspension-state-capture-run-01/bin/5676c951923613af1d6d564ee163ccd49157b7976bda3c96a596bf7e9b33f54a`,
+raw logs, actual input, executed source/validator/driver and exact restoration.
+Full02 and diagnostic02 executables remain in the durable retained directories
+recorded below; original failed results are preserved. The unexecuted reference
+producer is in `continuation-01/clock54-reference-draft-01`, not a validated tool.
+
+Retention owner is the project principal/archive custodian. Preserve the package
+Nix pin `release-domain-20261223`, local source, inputs, binaries and evidence for
+historical recovery. Release them only through an explicitly authorized archive
+curation/retention decision with verified recovery; this closure performs no
+cache deletion or environment-pin release. Release publication and fresh remote
+reproduction were NOT RUN because acceptance did not pass. No GitHub repository
+archive setting, remote push or default activation is claimed.
+
+The owner stop was observed at17:41:42Z,467.567 additional elapsed minutes after
+09:54:08Z, with no wait deduction; the prior458.213minutes remain separate.
+Subsequent work is limited to this requested archive closeout and README revision,
+with final accounting recorded below. The eight-hour research allowance is not
+renewed and the owner stop takes precedence over its remaining time.
+
+The README now presents the archive and successor link; the previous README is
+preserved as `RESEARCH.md`. The roadmap, work locator and root agent guide explicitly
+prevent stale plans from being interpreted as active authorization. All remaining
+sections below are chronological historical evidence, not current instructions.
+
 ## Active owner-authorized continuation, 2026-12-24 09:54Z
 
 Owner direction: **"rebudget additional time and continue"**. The executor adopts
@@ -12,7 +77,7 @@ Concurrent work counts once; this continuation conservatively charges elapsed
 wall time without deducting command waits. Token and aggregate CPU usage remain
 UNOBSERVED. `continuation-01/execution-start.json` retains the separate ledger.
 
-**ACTIVE; whole release still HOLD.** The continuation started at evidence
+**Historical continuation; now CLOSED — ABANDONED (see archive closure).** The continuation started at evidence
 commit `3665cae89b79e88c0d17bfa26e7c52d64096f2a1`, with qualified production
 `7c3e8f398a093997d49b6a0e991973d93459a165`. The R58 kernel increment derives from
 `327cfe0ccd214ecfbd1d4fef85610895a7ae001e`; owner-history source was preserved
@@ -42,7 +107,9 @@ Its release build passes; actual unchanged refreeze CLI/worker both fail day2 wi
 `resolved litter competing boundary`. Public full01 is FAIL3256/1/42skips,
 solely the old unknown-wrapper test treating now-supported version3 as unknown.
 The reviewed test-only correction passes focused/strict/authority checks and is
-preserved with this record; fresh full02 is next. Genuine V7 day, fresh restart and
+preserved at aeb13a846eb406b2e4c59277c1a6650cb77af44c. Fresh full02 now passes
+3257 tests/42 existing skips with explicit default stack; doctests pass, source
+stable and clean. Genuine V7 day, fresh restart and
 original A–F release qualification remain open. Legacy Direct remains default.
 
 Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
@@ -3560,3 +3627,230 @@ commit, run fresh full02/default stack and dependent doctests without edits, the
 obtain same-reviewer terminal verification. Full01 and all earlier failures stay
 retained. No publication/default activation is justified; deadline remains
 17:54:08Z, with concurrent wall time charged once and no wait deduction.
+
+
+### Seven-hour reassessment, custody correction and full02 PASS, 17:16Z
+
+The 16:54:30Z reassessment charges420.369 additional minutes,59.631 remaining;
+receipt external suspension drafts/reassessment-seven-hour.json. No wait deduction
+or renewed allowance. Current deadline remains17:54:08Z. The concrete next action
+was complete full02 and preserve actual clock-entry data if independently admitted,
+not expand physics without a frozen independent producer. OriginalA–F HOLD remains.
+
+Corrected public candidate aeb13a846eb406b2e4c59277c1a6650cb77af44c now Ran full02
+PASS3257/42existing skips across225binaries, command1736.063676s and test1672.645s;
+explicit RUST_MIN_STACK=null,16threads, clean source-stable. Dependent workspace
+doctests PASS3.635545s, same clean source. Primary receipts continuation-01/
+v7-public-full-02 and v7-public-docs-02. Earlier failed full01 remains FAIL.
+Original Sol static reconciliation finds only the20-line reviewed unknown-wrapper
+test change versus657, with unchanged reviewed publicV7 production source.
+Terminal same-reviewer evidence verification is pending; component PASS cannot
+clear authentic publicV7/refreeze/fresh restart or whole release acceptance.
+
+Custody correction: QA rejected deferring live durable diagnostic02 retention.
+Full02 had just launched when this finding arrived; the exact a2d04edec6c9242e7c3b51694dee2a41c7beaefa6f5ee0a51c99a1b5852ad9ff
+355695712-byte0755 binary was promptly copied/rehashed to
+/home/roger/.cache/openwepp/retained-release-domain-v7-diagnostic-02/ under its hash.
+This is a recorded ordering deviation, not retroactive pre-launch acceptance.
+Original QA independently verified custody, source recovery and correction. The
+full02 preflight had passed its unchanged root10GB/tmp110GB floor before copying;
+subsequent root free space fell below10GB, so any future full admission needs new
+capacity recovery. No threshold was relaxed. Full02 candidate runner is retained
+at /home/roger/.cache/openwepp/retained-release-domain-v7-public-full02/
+f277426ddebf77775fc93e1ea3a373b73f34cad4e1df00870f81700e6bdc3592,
+364515704bytes0755, independently rehashed by QA. Both directories include custody.
+Retention owner is this package executor/principal until the remaining diagnosis,
+release qualification and reproduction obligations close. No pin release/cleanup.
+
+Corrected UNADOPTED suspension proposal87d91b6d85265248e920fa0ffb0dd6c045bc63ab2c69ccdb4fb8b8c7a5d06938
+passes original Sol's two fix checks: clock54 entry is accepted IN-MEMORY within
+uncommitted day2, never a committed checkpoint; contact uses canonical caloric
+Hl+Hs, with separately integrated physical H solely an independent closure witness.
+Reference feasibility READMEf6a2691befcd9691deabda8e801d8196d6a6be1d66997d73b70275da52c94d73
+correctly distinguishes a fresh t=0 independent calculation from the production
+localizer's required accepted internal prefix. Existing43-coordinate reference
+contains ice/liquid/vapor/soil/physical-caloric machinery, but its hard-bound old
+trajectory and event sequence are not an executable reviewed clock54 producer.
+No new reference or production composition is admitted or claimed.
+
+### Prospective one-run state capture, 17:16Z
+
+Implementation intent: after both original reviewers admit the corrected observer
+and frozen validator/launcher, temporarily apply ONLY the three diagnostic files
+against exactaeb. Capture complete actual pre-clock54 owner/request/endpoint,
+source/run/clock identities, raw and allocated radiation, assets and rejected-stage
+trace from unchanged original input685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959.
+This is one actual replay, not a reference/event/transition/public/restart test.
+It captures no accepted within-clock prefix/controller history; those remain
+required for any future production-localizer qualification. The exact preexisting
+outer day failure and day1-present/day2-absent assertions remain mandatory.
+
+External suspension-state-capture-01 holds base/work/patch and prior rejected
+versions. The initial run_capture.sh is REJECTED and never executed: wrong cwd,
+unsafe executable selection and missing restoration. Initial validators were
+rejected before measurement for missing schema, all-hour selection, numeric/null
+mismatches and incomplete radiation binding. These are preparation failures;
+none is an actual capture or permission to loosen acceptance.
+
+Current prospective patcha833dcd83294e63a305b28e9ee73ea9fb7d2af56f831e47a17e2e9064747360a;
+validator5902b5bff7fecca0240bc2192cb4a37904f5772ce3b479c6b321055657543c26,
+identical external validate_capture.py and continuation-01/validate-suspension-capture-02.py;
+root driver e55e9983a237435d36876c43c55603fa392bf7e3565eb4c33ae47b8911a3f0c2;
+command02 cbde37b8ac804fb03bfb34b1c4524dcedca15ff4619c42b862e38701b66daad1.
+The literal launcher verifies wrapper05c8fb98de70c6f62bd11d6b3172712e0709f825ef2373f2db66ee6b1a09fdd7
+bytes before execution. Host-heavy lease spans apply/build/replay/restoration.
+Build JSON identifies exactly one test executable; the driver durably copies and
+rehashes it BEFORE invoking that exact binary via libtest --exact --nocapture.
+Libtest is selected for this single trace capture, not substituted for full02.
+Raw stdout/stderr, input bytes, all source/command hashes and failures are retained.
+Closed schemas require numeric types, valid nullability, exact assets, cover cursor,
+unique matching radiation hour/index and exact allocation/forcing/clock bindings.
+The previously observed trial545.388s is only a repeated rejected-stage identity,
+never an accepted physical event target. Any mismatch fails this data capture.
+
+This focused single-binary capture has a prospective1GBroot/2GBtmp admission,
+including its roughly356MB durable executable and small logs, independently of
+unchanged10GB/110GB full-campaign floors. No full rerun is planned after exact
+three-file restoration; full02 evidence applies to restoredaeb production/test
+source. Final restoration requires original full binary diff/package intent,
+HEAD, no staged/untracked changes and input rehash; otherwise FAIL. The sole
+permitted live documentation difference is this maintained intent. No physics,
+SC authority, runtimedefault, acceptance predicate or originalinput change.
+
+Both original reviewers now admit exactcommand02 for the single diagnostic only.
+Sol fix verification db6c6a74939311d10969c0675774589c46063471fcb6b0e07b1a0a87c52788ab
+closes the capture operands/schema findings; original QA independently verifies
+allocation binding and literal launcher. Both accept full02/docs prerequisites.
+Proceed with one capture, retain all failures, restore before further work.
+
+
+### Actual clock54 state captured and restored, 17:22Z
+
+Ran the frozen one-shot command02: PASS_DIAGNOSTIC_DATA_ONLY277.328576s total;
+build16.914661s; actual unchanged-input replay258.653382s; validator0.031588s.
+The exact1test passed the original Unsupported competing-boundary outer day error,
+lane/day0/1 and complete NG-E-003 detail, day1 publication and no day2 publication.
+No second replay or post-result predicate adjustment occurred. Primary evidence:
+/home/roger/.cache/openwepp/release-domain-20261223/continuation-01/
+suspension-state-capture-run-01, including raw stdout/stderr, input, source snapshots,
+executed patch/driver/validator, build/replay/validation receipts and restoration.
+
+Exact executed binary5676c951923613af1d6d564ee163ccd49157b7976bda3c96a596bf7e9b33f54a,
+355840912bytes0755, is live in that run's bin/ under its digest. It was copied and
+rehash-verified before execution, with compiler artifact and ownership/release
+condition in binary-custody.json. The executed driver held the proven ancestor
+host-heavy lease throughout mutation, build, replay and restoration.
+
+Validator5902 accepted28radiation source rows with exactly one matched clock54
+at clockindex0. Raw checkpoint JSONdbaef34f4af29b769b4a11ac5950f5fb40ea10fced9d834a357a44256cf1d6bc;
+request700e3bcca3541aa3526828a6c4ddfb2732c2e33a996a4e33841a544e2ba06476;
+matchedradiation0b0a3694fd4f084f97ef97a8b8d40d8ef0af6cd269c827d5438db0d9945fe328.
+Captured actual accepted IN-MEMORY clock-entry owner within UNCOMMITTED day2:
+litterM=I=0.14405903373251985kg/m²,W=0,H=-13657.273639635328J/m²,
+T=268.4462532957855K, capacity_state=free. Snow areaM=0.019489576993680844kg/m²,
+H=-299.610813471646J/m², age0.32911912776218105day; sealedcoverf=0.019367890952278866.
+Clock54/run20240501/tile0/provider0/interval1108/proposal1109,97200–99000s,
+null endpoint and both daylight masksfalse; all SW0,LW223.1W/m²,Tair273.5K,
+q0.0025763040625000006. Full soil/parameter/source/receipt/asset custody is in
+validation.stdout, not reconstructed from these selected displayed quantities.
+This establishes cold all-ice initial litter, previously unknown from trace flags.
+It does not establish accepted within-clock prefix, suspension event time or state,
+contact projection/common-node continuation, public V7 delivery or trusted restart.
+The same545.388066s rejected trial is observed; it remains a trial, not an event.
+
+All three files restored exactaeb; whole original package-intent binarydiff hash
+ad73f6af729415144ca75f7cdcd8f957950bcffa72cad39411b4fb150677a24b agrees before/after;
+HEAD/input match, staged/untracked empty. Only subsequent maintained documentation
+changes remain. Prior full02/docs/strict/authority evidence therefore applies to
+unchanged restored production/test source, not to the temporary observer delta.
+Original QA terminal capture review suspension-state-capture-qa-01.md independently
+verifies exact executable/input/validator/capture/restoration and bounded PASS.
+Original correctness terminal verification is pending; originalA–F/release HOLD
+is unchanged. No successful model transition or originalrefreeze is claimed.
+
+A bounded static science-advisor reassessment now uses this actual state to assess
+whether the existing independent reference can be adapted coherently within the
+remaining allowance. It may identify a next checkpoint, not author/run a producer,
+change authority, integrate physics or qualify its own advice. A missing reviewed
+one-sided endpoint/refinement method remains BLOCKED, never an implicit reference.
+
+
+### Bounded independent-reference preparation, 17:26Z
+
+Both original reviewers now accept actual capture data-only and exact restoration;
+Sol terminal report392151d23602d274e18cb0d2b68495fa70f1f0ff56b34fcb740728d29b068c13.
+The static advisor finds runtime not the principal blocker: prior full1800 reference
+pair measured18.915316s wall/20.546429s user CPU. Remaining gaps are the old hard-bound
+clock52 preparation, forced warm/upper/lower/cold sequence and strict S/f>1 RHS/
+optical endpoint interface. A cold-t0→one-sided S=f diagnostic is technically
+plausible, conditional on a separately frozen method and both original reviews.
+
+Principal authorizes PREPARATION ONLY in continuation-01/clock54-reference-draft-01:
+a complete actual captured-input adapter to the established43coordinate independent
+RHS, with actual parameters/soilwater/forcing/owners/age and fresh zero t0integrals;
+no recycled old state or accepted production-prefix claim. Bind the original input,
+validated raw capture and transitive helper/assets before a producer can run.
+A new implementer prepares the adapter while the independent science adviser
+finishes the endpoint-composition recommendation. ZERO numerical/RHS/trajectory
+runs are admitted by this paragraph. Any later reference pair needs complete
+source/method/refinement/stopping predicates, run allowance and two independent
+reviews frozen before measurement. Originaldeadline17:54:08Z is not reset. If that
+cannot be achieved, retain preparation and NOTRUN; do not spend the allowance on
+unreviewed integration or weaken scientific/reference acceptance.
+
+
+Principal selects for PREPARATION the retained native_b_phase_oracle find_endpoint
+composition: affine coordinate q0=Hs,q1=f-S, unchanged other41coordinates;
+derivative dq0=dHs,dq1=-dS (no additive f), with corresponding mass/energy tolerance
+permutation. Reuse guarded physical-time DOP853 and retained coupled trapezoidal
+one-sided endpoint/half-tail reconstruction; no new production solver. The only
+new endpoint interface is the admitted low thermal response polynomial's analytic
+one-sided mathematical m=1 limit, never an ordinary m<=1 exchange or epsilon sample.
+Ordinary RHS remains S/f>1, and competing Hl=0/Hs=0/clock/capacity/soil/receipt/support
+failures remain typed stops. This is a diagnostic-only independent reference
+composition; R58's production suspension/common-node/publication holds remain
+operative. Read R45/R57 boundary/ledger requirements; no authority amendment or
+production transition is adopted. Exact producer/pair controls and both reviews
+must still precede any numerical execution. No reference time is inferred from
+the rejected545.388s trial, and no post-contact continuation is included.
+
+Original Sol prospective-method review requires dimensional explicitness: define
+covered_threshold_kg_m2=1kg/m² and Sstar=f*covered_threshold_kg_m2; q1=Sstar−S,
+inverseS=Sstar−q1. The earlier f−S shorthand is superseded by this unit-correct
+expression, numeric values unchanged. Code/controls/protocol must all carry this
+explicit threshold. Root preserved prior advisor bytes and corrected the external
+protocol before any numerical execution; same-reviewer verification is pending.
+
+
+### Final archive disposition and accounting
+
+Owner direction to abandon openWEPP and retain it as a research archive supersedes
+all preceding prospective work. The explicit successor link is
+https://github.com/wepp-in-the-woods/wepp-forest-rs. CLOSED—ABANDONED is the final
+package disposition; failed and unmet acceptance criteria are not converted to PASS.
+Original Sol and QA reviewers independently approved this documentation-only
+archive closure without reopening the cancelled objectives.
+
+At 2026-12-24T17:44:42.338354+00:00, the additional continuation records
+467.567 minutes through the observed owner stop
+plus 3.006 minutes of requested administrative
+closeout, 470.572 elapsed minutes total.
+Prior458.213minutes remain separate; concurrent wall time counted once and no waits
+deducted. Final metadata is continuation-01/archive-closeout.json. No numerical
+work followed the owner stop. Token and aggregate CPU usage remain UNOBSERVED.
+
+The unexecuted reference producer is preserved with SHAd33f5d3d32aee5b868ba7ce34e3396f9217ad599f414ee115bfbed87ddc7cbd3;
+its draft pins.json SHAb127ca306a8f370e5da64afc276defa87747cf923083da9edbd3e2c0837ec441
+is not a claim of complete transitive review. The prepare/control/pair output
+paths are absent. Pinned environment import inspection only established Python3.12.14,
+NumPy2.5.2 and SciPy1.16.3 availability; it did not execute a reference. The initial
+stdin-fed environment inspection returned without executing the payload; the
+file-based invocation produced the retained environment receipt. No fallback or
+scientific result is inferred from that initial shell exit.
+
+Documentation checks: git diff --check PASS; new README local links resolve;
+RESEARCH.md preserves the previous README body with an archival title/banner.
+No executable or science-contract source changed in closeout, so no additional
+heavy tests were run. The local documentation commit is bound to tested aeb13a8;
+the full suite was not rerun on that later documentation-only commit. No remote
+push, hosting-service archive setting, binary release or default activation.

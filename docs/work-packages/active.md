@@ -1,16 +1,14 @@
-# Current work locator
+# Archived work locator
 
-Status authority for new or resumed work is the named package record. This
-reset-era locator overrides older queue text in the historical catalog; it does
-not rewrite historical outcomes. Start with the
-[native release-domain qualification](20261223-native-release-domain-qualification-001/package.md)
-and [roadmap](../ROADMAP.md#functional-model-recovery). Dependency holds in older
-delivery rows describe their historical delivery; the dependency-clearance row
-gives the current dependency disposition.
+**No active execution queue.** On 2026-12-24 the owner ended openWEPP development
+and designated this repository a research archive, with development continuing in
+[wepp-forest-rs](https://github.com/wepp-in-the-woods/wepp-forest-rs).
+The table preserves historical entrypoints and outcomes. It does not authorize
+resuming unfinished work. See the [final archive closure](20261223-native-release-domain-qualification-001/package.md#archive-closure).
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Native release domain | [execution record](20261223-native-release-domain-qualification-001/package.md) | ACTIVE under owner-authorized additional eight hours, 2026-12-24 09:54–17:54Z; prior 458.213 minutes retained separately. Continue public phase-history/restart correction from reviewed local 3665cae89. Original A–F acceptance remains HOLD; no publication or activation. |
+| Native release domain | [archive closure](20261223-native-release-domain-qualification-001/package.md#archive-closure) | CLOSED — ABANDONED by owner decision, 2026-12-24. Original A–F acceptance remains incomplete. No release publication, remote reproduction or default activation. |
 | Dependency clearance | [published delivery](20261221-dependency-release-001/package.md) | COMPLETE within eight hours. Nine findings resolved; owner waived only chrono RUSTSEC-2026-0543. Source b0e7cb817 published and independently remote-reproduced. Legacy Direct remains default. |
 | Native watershed handoff | [qualified delivery](20261221-native-watershed-handoff-001/package.md#production-merge-and-fresh-checkout) | COMPLETE under the renewed owner budget. Source 8984c3567 merged via 9c6351d9c and reproduced from a fresh checkout. The two-day liquid event reached the public outlet. Legacy defaults and ten dependency holds remain. |
 | Connected native hillslope | [qualified delivery](20261220-native-connected-hillslope-001/package.md) | COMPLETE within the commissioned eight-hour ceiling. Source f52da890e merged via e3aad2baf and reproduced from a fresh checkout. Dependency/default adoption holds remain open. |

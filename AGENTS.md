@@ -1,6 +1,16 @@
 # AGENTS.md
 > Coding agent guide for openWEPP.
 
+## Research archive status
+- Owner decision, 2026-12-24: active openWEPP development has ended; this repository
+  is a research archive. Development continues in
+  [wepp-forest-rs](https://github.com/wepp-in-the-woods/wepp-forest-rs).
+- Archive maintenance and preservation are the current scope. Do not resume
+  historical packages, experiments, roadmap work, release qualification or default
+  activation without a new explicit owner instruction reopening that work.
+- Historical autonomy and execution guidance below does not reopen cancelled work.
+  Preserve failed results, evidence limits, provenance and unrelated changes.
+
 ## Authorship
 **This document and all AGENTS.md documents are maintained by GitHub Copilot / Codex / Claude Code, which retain full authorship rights for all AGENTS.md content revisions. Agents may author and revise AGENTS.md documents when and where they see fit.** Revisions must preserve applicable user direction, package scope, review expectations, and higher-precedence governance.
 
