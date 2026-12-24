@@ -60,6 +60,38 @@ publication correction (read-only initial 15-minute deliverable); Luna extractor
 Sol correctness and Terra QA reviewers for acceptance and same-reviewer fixes.
 No nested delegation; one source writer when implementation is authorized.
 
+## Continuation checkpoint, 2026-12-24 10:19Z
+
+Ran: Scope A recovered 98,762,838,016 allocated bytes by deleting only 276
+manifest-bound duplicate test binaries whose two exact live copies remain retained.
+The independently approved executor completed with protected inventory unchanged;
+QA verified execution. `/tmp` free became 189,523,419,136 bytes. Source, current
+binaries, Nix pins and protected evidence were preserved. Evidence is in
+`continuation-01/storage-recovery-01/cleanup-run-01/result.json`.
+
+Static: Scope B archives only two historical receiver evidence trees, retaining
+all exact scientific inputs/outputs/logs in durable compressed recovery. The first
+helper was rejected before execution for archive-name collisions and inadequate
+restoration/capacity safety. Replacement v2 was reviewed, corrected for sibling
+hashes, parent-directory durability and final source/lease checks, and received same-reviewer prepare approval. The exact helper then completed
+archive creation and no-overwrite restoration (exit 0); retirement has not run. Retain current
+protected-lower-phase-05 live. Full qualification still requires root 10GB and
+/tmp 110GB; thresholds are unchanged.
+
+Static: Sol rejected SC58 draft v3 before adoption: existing daily V5/V6 wire
+collision, missing V4/48-clock/SC47 custody, wrong sensible sign/face mapping,
+residual summation ambiguity and incomplete checkpoint lineage. Terra author is
+preparing v4 against actual consumers; no canonical or production edits occurred.
+Sol also held full-clock reference execution until exact 1800-second landing,
+producer/schema/pins, complete interval outputs and named stage controls are frozen.
+Root prepared protocol v2; the unchanged earlier +1-second reference is retained.
+Review: `continuation-01/review-sc58-correctness-01.md`. Draft v4 and the prepared
+full-clock producer are now under both independent reviews. Root inspection identified
+remaining possible tag coexistence/schema and protocol-enforcement gaps for reviewers.
+These preparation corrections
+do not change original A–F acceptance or the eight-hour deadline. About 25 charged
+minutes of this continuation elapsed; no budget reset or pure-wait deduction.
+
 ## Prior completed allowance and retained disposition
 
 Disposition, 2026-12-24 05:34Z: **INCOMPLETE / whole release HOLD**.
@@ -2185,3 +2217,77 @@ copies; executable cleanup helper and independent review remain pending. Scope-B
 proposal concerns only two old receiver evidence trees, with full durable archive
 and verified restoration before any original retirement. Current protected-05
 and all binaries remain live. No cleanup or archive retirement has run.
+
+### Scope B recovery evidence, continuation
+
+Ran: helper `84336d5f4cd8e9ba67d9253b844ae5e5d17ce38577342d3267b9e6e01f9a5ef3`
+completed prepare under the actual heavy lease; session35691 exit0 was collected.
+The exact two historical receiver trees (2,127,542,756 raw bytes) are retained in
+`continuation-01/storage-recovery-01/scope-b-v2/scope-b-v2.tar.gz` (87,257,569 bytes;
+SHA256 `ea75283fe1fde9214f57a40dadc5e83c371b6995177c981bc246c690bb09f148`).
+Decompressed tar SHA256 is
+`0f84d7c6a73752f9af4e9e83142401336ebfc556c934c95c68229165d429908c`.
+All manifest files were restored without overwrite to fresh
+`/tmp/openwepp-release-domain-scope-b-restore-v2` with exact bytes/modes/mtime,
+source and protected sibling hashes rechecked before proof. The durable archive,
+manifest, recovery.json and helper are the recovery route, retained by this
+package until historical reproduction obligations end; the /tmp restore is only
+a verification copy. Root parents remain live with explicit identity and
+permitted metadata changes recorded in `root-parent-retention.json`. Same QA
+reviewer must verify recovery and retirement readiness before originals retire.
+Root available after archive is8,020,217,856 bytes; /tmp187,366,707,200. Qualification
+remains blocked on root capacity. No science bytes or original files released.
+
+### Preparation reassessment after two rejected draft corrections, 10:26Z
+
+No production correction or scientific run has occurred in this continuation.
+Two corrected external drafts remained blocked by source-incompatible public
+format assumptions; repeating the same outline assignment was not productive.
+Principal took ownership of exact schema/restart authority and wrote v5 from
+actual ColdClockV2/V4, shared energy reducer and supplied-V2 wrapper definitions.
+It retains existing phase/common clocks in a V7 day, removes duplicate receipt
+and terminal summaries, specifies top-plus-nine internal face pairs, and binds
+thermal history through endpoint snow and hourly hydraulic bridges to daily
+final state. New restart wrapper is precisely schema supplied-native-v2-restart
+version3 with prior V1 fields plus sink_version7; generic transaction and native
+physical checkpoint encodings stay unchanged. Correctness review is active.
+The separate reference author is correcting both reviewers' concrete schema,
+custody, early-failure, stage-time and numeric discrepancy findings; no RHS run
+is authorized yet. This is a supported new action within the same allowance,
+not repetition, acceptance weakening or budget reset. About32 charged minutes
+are consumed; deadline remains17:54:08Z.
+
+### Revision58 canonical adoption and implementation intent, 10:30Z
+
+Static: correctness reviewer /root/release_correctness accepted final external
+draft v7 SHA1730524abd5415bf645db107d8d383c22438960d7a8889b6c0d8c867da3b8aae
+in review-sc58-correctness-03.md after verifying every accepted fix; independent
+QA /root/release_qa accepted the same draft in review-sc58-qa-02.md. Root adopts
+that exact design into canonical SC-NATIVEGROUND-001 Revision58, with normal
+front matter, invariant/BEI, supersession, change-log and gap lifecycle updates.
+This is static unpromoted authority, not runtime acceptance. Scope includes
+solver/resolved/native-ground typed history and pre-iteration admission, the one
+shared native_energy_v4 typed/raw reducer, Direct frame/publication/executor,
+native daily output and runner publication/runfile/restart consumers plus derived
+tests. Exact paths are those in the new BEI; root and crates/AGENTS apply.
+
+Contract-derived existing-API RED precedes production edits: original complete
+clock publication and physical initial plateau/cold admission assertions must
+fail behaviorally on current production. New positive history/alias/age/restart
+checks follow the adopted contract; no compile-only RED. Independent full-clock
+reference remains separately blocked until its coherent producer/schema/pins
+receive both reviews and execute. Required selected critical full workspace,
+lint/fmt/docs, A0/A1/A3, constitutive/consumer/anti-evasion/dependency checks,
+protected controls and exact-source authentic CLI/worker pairs remain unchanged.
+No new output is publishable until all history, endpoint/hourly bridge, owner
+energy and authenticated restart custody is implemented and independently verified.
+Readiness: science implementation=PENDING; calibration evidence=NOT_APPLICABLE
+for this custody correction (no new fit); empirical validation=NOT_ESTABLISHED;
+identifiability=UNCHANGED. Numerical reference role remains DIAGNOSTIC_ONLY.
+
+Ran after adoption: strict SC binding exposure PASS (36 rows), SC unit compliance
+PASS, A0 admission PASS (48 contracts, zero changed production science surfaces,
+base2106cd4f4; authority digest
+b226075823b49c484f330e5a6538bcbf54a629a1a648cb9bec3aa46f85e823b8),
+and git diff --check PASS. Production remains unchanged from7c3. These are
+contract-admission checks, not execution or behavioral acceptance.

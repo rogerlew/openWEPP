@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 56
+contract_version: 58
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state, bounded connected-native liquid-transfer receipt, warm-vapor support certificate]
 evidence_level: static
@@ -51,6 +51,11 @@ operators. It authorizes no public phase-history projection or restart
 schema. Newly admitted history returns a typed publication hold before
 owner or publication commit. Component qualification and release
 qualification remain separate.
+
+Revision58 narrowly supersedes Revision56/57's public-history hold and
+warm/all-liquid entrance restriction under the complete history, owner accounting
+and restart obligations below. Other private-component restrictions remain.
+Static adoption does not establish implementation or release qualification.
 
 ## Authority anchors
 
@@ -4121,6 +4126,312 @@ two-volume qualification.
 | `INV-NATIVEGROUND-057` | A qualified private evaluator may carry the Revision-56 plateau prefix through one directed lower `Hl=0` event and bounded cold continuation using the same canonical controller/RK4, three disjoint ledgers and independent owner closure. | Canonical litter inverse/general phase laws; Revision 56; actual rejected lower trial is diagnostic-only `[INFERENCE][Static]` | Typed hold for every unsupported/tie/return/boundary/publication condition; no commit, public history, restart, or qualification claim. |
 
 
+## Revision 58. Accepted litter-phase history and physical continuation
+
+[DIRECT][Static] Adopted after independent correctness and QA review on
+2026-12-24. This is unpromoted authority; implementation, reference execution,
+public/restart qualification and original release acceptance remain separate
+obligations in the release-domain package.
+
+### Scope and authority
+
+Supersede only Revision56/57's public-history hold and warm/all-liquid entrance
+restriction for their existing separate-litter physical regime. Preserve their
+forcing, prepared optics, one-volume cold snow, ten thawed fixed-water soils,
+free litter with 0<M<B, zero rain/drainage/ingress, 1800-second clock support,
+225/256-second cap, shared canonical RK4/tableau, refinement and rejection budget.
+No equation, tolerance, controller or fallback is added. Canonical litter inverse,
+general phase-rate laws, REF-NG-005 and Revision47 owner accounting remain authority;
+legacy migration provenance remains baseline dac3c950d8b16cc73774bf5ce2e7e11f80baac70.
+Upper Hl=Lf*M and lower Hl=0 are litter caloric events, not snow events.
+
+The new litter-phase clock still rejects return/thaw, snow-phase, suspension,
+common-node, capacity, soil-phase, drainage and competing/tie boundaries outside
+its qualified regime. This restriction does NOT remove previously supported
+cold_v2, phase_v3 or common_node_v4 clocks elsewhere in the same day. Their
+existing acceptance, typed guards and exact record meanings remain unchanged.
+Original release A–F, common-node surviving-snow refreeze, exact-1800 physical
+witness and broader-domain obligations remain open until separately evidenced.
+Legacy Direct default and C3 exclusions remain unchanged.
+
+### Physical admission and invariant
+
+After ordinary state/cache/forcing/identity/snow admission and before iteration,
+select one physical state using existing canonical inverse and valid Free capacity:
+
+* warm: I=0,W=M,T>Tf,H>Lf*M;
+* plateau: T=Tf,0<H<Lf*M,W=H/Lf,I=M-W;
+* upper boundary: T=Tf,H=Lf*M,W=M,I=0; finite one-sided Dg=P-Lf*Mdot<0 enters plateau;
+* lower boundary: T=Tf,H=0,W=0,I=M; finite one-sided P<0 enters cold;
+* cold: T<Tf,H<0,W=0,I=M.
+
+Canonical owned boundaries are exact identities, never tolerance snaps. Continuous
+cache/inverse validation retains existing dimensional tolerances; no new bitwise
+inverse fixed-point requirement. Nonfinite/invalid input uses existing Numerical
+or Invalid precedence; nonclosure uses Conservation. Valid unsupported direction,
+tangency, competing surface or return uses Unsupported. Initial selection creates
+no event. Every admitted row uses the same canonical controller, not a retry,
+history selector or error fallback. Warm/no-event clocks retain old outcomes.
+
+INV-NATIVEGROUND-058: accepted new litter-phase clocks preserve full directional
+history, disjoint owner ledgers, raw-to-receipt equality and atomic public/restart
+custody; each subsequent clock selects from committed physical state through the
+same canonical controller, without fabricated history or carried chart offsets.
+
+### Closed history grammar
+
+Require a history whenever a clock enters a new upper/lower litter event OR
+starts on plateau/upper/lower/cold, including zero-event clocks. All objects below
+are closed, all fields required, finite numbers only; unknown/missing/duplicate
+keys fail before publication. Define ClockIdentity by the existing canonical
+{tile,provider,ordinal,exact_start_seconds,exact_end_seconds} type.
+
+LitterPhaseHistoryV1 = {initial_regime,final_regime,events,intervals,whole}.
+Initial regime is one of warm,plateau,upper_boundary,lower_boundary,cold. Final
+regime is warm,plateau,cold. Event = {kind,elapsed_s,state}; kind is upper or lower.
+Interval = {phase,start_elapsed_s,end_elapsed_s,start_state,end_state,raw,assertions};
+phase is warm,plateau,cold. Whole = {start_state,end_state,raw,assertions}.
+No duplicate event_s, absolute timestamp, ordinary_receipt or continuation object.
+
+Elapsed time is measured from ClockIdentity.exact_start_seconds; the clock's exact
+end-start is 1800 seconds. Events are finite and strictly ordered inside (0,1800],
+never fabricated at elapsed0. Allowed sequences: warm []/[upper]/[upper,lower];
+plateau or upper_boundary []/[lower]; lower_boundary or cold []. Interval phases
+follow that sequence, with exactly events.len()+1 intervals, starting at0 and ending
+at1800. Adjacent times and owned snapshots join exactly as copied custody. Each
+event state equals both adjoining snapshots. At an event at1800 the final interval
+has zero width and exactly zero raw integrals; it is retained, not advanced or
+omitted. Other intervals have positive support. Whole endpoints equal first/last
+interval endpoints. An initial boundary selects its outgoing phase without an event.
+
+OwnerSnapshot = {
+ litter:{total_kg_m2,liquid_kg_m2,ice_kg_m2,caloric_enthalpy_j_m2,
+         physical_enthalpy_j_m2,temperature_k,capacity_state},
+ snow:{mass_kg_m2,enthalpy_j_m2,temperature_k,age_days},
+ soil:[{total_water_kg_m2,enthalpy_j_m2,temperature_k,liquid_kg_m2,ice_kg_m2};10]
+}.
+Capacity_state uses the existing Free encoding, not a new material state. Soil
+phase values are inverse witnesses validated by existing soil authority. State
+stores are endpoints, never inferred exchange operands. At lower, Hcal=0 and
+retain delta_lower=-Hphys; subsequent in-clock Hcal=Hphys+delta_lower. Each NEW
+atomic clock starts Hphys=committed Hcal and offset0. Prior discrepancies remain
+immutable audit history; no offset is persisted, reapplied or silently discarded
+from its original history. Existing per-owner projection-residual checks apply.
+
+Raw = {
+ snow_frost_in_kg_m2,snow_sublimation_out_kg_m2,
+ snow_vapor_energy_in_j_m2,snow_vapor_energy_out_j_m2,
+ litter_liquid_vapor_in_kg_m2,litter_liquid_vapor_out_kg_m2,
+ litter_liquid_vapor_energy_in_j_m2,litter_liquid_vapor_energy_out_j_m2,
+ litter_ice_vapor_in_kg_m2,litter_ice_vapor_out_kg_m2,
+ litter_ice_vapor_energy_in_j_m2,litter_ice_vapor_energy_out_j_m2,
+ litter_gross_melt_kg_m2,litter_gross_freeze_kg_m2,
+ snow_sw_j_m2,snow_lw_j_m2,snow_sensible_in_j_m2,
+ litter_sw_j_m2,litter_lw_j_m2,litter_sensible_in_j_m2,
+ litter_to_snow_j_m2,soil_faces_down_j_m2:[number;10],snow_age_increment_days
+}.
+Mass/energy terms are tile-area integrals, kg/m2 or J/m2; the signed
+snow_age_increment_days is the canonical stagewise integral in days of
+1/86400 - frost_rate*age/snow_mass. It is never inferred from total frost or
+endpoint age. All existing finite/positive snow-domain guards remain. For energy, SW/LW/sensible are signed
+inward owner energy, contact is signed litter-to-snow, faces signed downward.
+Directional mass and gross phase are nonnegative. Directional vapor energies retain the canonical vapor-specific-enthalpy law
+and its existing domain/positivity checks; no sign, normalization or guard is
+changed. SW/LW/sensible/contact/face integrals remain signed as defined above. Preserve both directions and gross melt/freeze,
+including explicit zeros. Whole raw is the componentwise interval fold in order.
+No endpoint deltas, residuals or scales are physical raw operands.
+
+Assertions = {snow_mass_kg_m2,litter_mass_kg_m2,litter_liquid_kg_m2,
+ litter_ice_kg_m2,soil_water_kg_m2:[number;10],column_water_kg_m2,
+ snow_energy_j_m2,litter_physical_energy_j_m2,soil_energy_j_m2:[number;10],
+ column_energy_j_m2,litter_caloric_projection_j_m2,snow_age_days}.
+Independently recompute every assertion for EACH interval and for whole endpoints
+plus whole raw. Never sum residual assertions to establish whole closure. Snow
+mass is deltaM-frost+sublimation; litter total is deltaM-liquid_in+liquid_out-
+ice_in+ice_out; liquid is deltaW-liquid_in+liquid_out-melt+freeze; ice is
+deltaI-ice_in+ice_out+melt-freeze. Each fixed soil water delta is zero; column is
+the full independent owner sum against external directional mass. Snow energy is
+deltaH-SW-LW-sensible-vapor_in+vapor_out-contact. Litter physical energy is
+deltaHphys-SW-LW-sensible-liquid_energy_in+liquid_energy_out-ice_energy_in+
+ice_energy_out+contact+face0. Soil i energy is deltaHi-face_i+face_(i+1), with
+bottom face10=0. Column energy uses all physical endpoint energies and external
+raw energies, never cancellations of admitted residuals. Caloric projection is
+Hcal-Hphys at the interval end; its lineage includes the retained lower offset.
+Snow-age assertion is endpoint age difference minus raw snow_age_increment_days;
+require it independently per interval and whole, with existing 1e-9 day limit.
+Existing 1e-9 kg/m2 and 1e-6 J/m2 component limits remain; existing independent
+scale-aware hourly/daily rules remain rather than being replaced by these limits.
+
+### One receipt and one energy reducer
+
+The existing ground record is the public ordinary receipt carrier. Map raw once
+through NativeGroundLedger/NativeGroundReceipt; no second ordinary_receipt field.
+Liquid/ice vapor in/out masses map to ledger liquid_in/out and ice_in/out;
+corresponding energies map to liquid_energy_in/out and ice_energy_in/out.
+vapor_energy_in = liquid_energy_in+ice_energy_in and likewise out. Gross melt
+and freeze map to ledger melt/freeze. Rain, drain and inward snow-drain aliases
+are exactly zero for this new clock; soil melt/freeze arrays have exactly ten
+zeros, capacity_contacts empty. q_sw=litter_sw; q_lw=litter_lw;
+sensible=-litter_sensible_in; snow_contact_out=litter_to_snow.
+For F=soil_faces_down[10]: top_conduction=top_litter_debit=F[0],
+top_soil_credit=-F[0]; internal_conduction=internal_owner_debits=F[1..10]
+(length9), internal_receiver_credits=-F[1..10] (length9). Preserve these aliases
+even zero. Accepted-step diagnostics retain controller counts, not invented
+physical operands. Energy ownership is SeparateLitter; warm_zero_ice_witness is
+false for a phase history. Snow report fields fold the corresponding snow raw
+terms; its age delta equals whole.raw.snow_age_increment_days and its final age
+equals history.start snow age plus that increment within the existing age
+tolerance. Endpoint-receipt aging remains subsequent custody under the old rule.
+
+Extend the existing shared native_energy_v4 and native_energy_v4_typed reducer
+for this tag. All separate snow/litter/ten-soil balances, existing hourly hydraulic
+bridges, and daily balances remain mandatory. For a new clock the reducer consumes
+raw history, checks each interval and whole, and checks equality to every ground
+receipt alias. Do not implement a parallel V7 conservation algorithm. Existing
+common-node clocks retain existing owner epochs and transfers. V7 allows an empty
+ownership_transfers array if no common clock exists; otherwise its exact ordered
+transfers are those required by unchanged common-node records. Accounting scope
+and record shapes remain EnergyAccountingV4. Existing V4 minimum-transfer rule
+remains unchanged for V4 output.
+
+### Exact daily V7 wire extension
+
+Versions5/6 are occupied vegetated grammars. New version7 has schema
+openwepp.native-daily-sink and the actual V4 root keys:
+{schema,version,sink_id,binding,identity,requests,rain_receipts,initial_state,
+ final_state,authoritative,diagnostics,residuals,plant_free,cold_snow,
+ common_node_continuation,energy_accounting,litter_phase_continuation}.
+All inherited field schemas are exactly the canonical V4 definitions, including
+MaterialResidualsV4 and the required SC47 energy_accounting, except these explicit
+V7 changes: version=7; common_node_continuation is null iff no common_node_v4
+clock exists, otherwise the unchanged validated V4 summary; cold_snow.clocks uses
+the union below; litter_phase_continuation={clock_ids:[ClockIdentity;1..48]}.
+The latter IDs are exactly the new litter-phase clock identities, in day order,
+without duplicates. No terminal state is duplicated in that summary. The V3-only
+phase_continuation root is not added: as in V4, phase_v3 custody is contained in
+its unchanged clock records. No inherited root fields are dropped.
+
+cold_snow retains exactly {control,raw_basis_sha256,initial_snow,final_snow,
+initial_cover,final_cover,clocks,snow_residuals,combined_residuals}. There are
+exactly48 ordered clocks for24 requests/rain_receipts and24 hourly diagnostics.
+Clock k ordinal=48*day_ordinal+k, same tile/provider, contiguous 1800-second
+supports; records2h and2h+1 precede the existing hourly bridge h. Retain existing
+source-bound start/end, request, thermal, cover proposal and solar custody checks.
+
+ClockRecordV7 is one of the exact unchanged V4 union bodies cold_v2/cold,
+phase_v3/phase, common_node_v4/common_node, OR
+{kind:"litter_phase_v7",litter_phase: LitterPhaseClockV7}.
+LitterPhaseClockV7 has exactly all fields of the current canonical ColdClockV2
+payload plus phase_history:LitterPhaseHistoryV1:
+{identity,request_interval_id,thermal_interval_id,cover_proposal_id,pre_snow,
+ post_snow,pre_cover,post_cover,endpoint_receipt,ground,snow,radiation,phase_history}.
+Inherited ground, snow, radiation, cover and endpoint receipt have the existing
+closed V2/V4 render grammars and units. The snow report represents the whole
+thermal interval; raw history independently authenticates its fields. No new
+physical result is inferred from poststate alone.
+
+The history's pre owner equals clock thermal prestate. Its post ground equals
+clock thermal poststate. Its post snow is the thermal survivor BEFORE the existing
+sealed right-endpoint snow receipt. Validate and apply that receipt in its existing
+order, then cover completion, to obtain post_snow/post_cover. Do not equate a
+pre-endpoint thermal survivor to a post-receipt snow owner. Between each pair of
+clocks and its successor, retain the existing hourly hydraulic/material bridge;
+daily final_state is the post-bridge owner, not blindly the final thermal state.
+Initial/final cold_snow owners and cover retain the existing first/last joins.
+
+Select V7 iff at least one new history clock exists. Otherwise existing V1--V6
+renderers/output bytes remain unchanged. All old versions reject the new tag;
+V7 rejects missing history, mismatched tags, hidden common/phase clocks, unsupported
+new-clock domains, cross-version bodies and altered alias/owner joins. Mixed old
+and new tags are explicitly admitted with all existing old-tag validation.
+
+### Atomic commit and exact restart wire authority
+
+propose_generic_cold_hour remains atomic across both clocks. History, reports,
+receipts, endpoint snow, cover, ground and next cursor validate before handoff;
+any failure in either clock leaves live owner and publication bytes unchanged.
+Public day publication retains existing atomic sink/manifest/transaction ordering.
+No partially accepted phase history is persisted.
+
+The existing generic publication transaction and day-manifest formats remain
+byte-identical: their authenticated hashes bind the new sink bytes. The native
+consumer physical checkpoint encoding remains unchanged; it already stores litter
+M/W/I/H/T, snow, cover and cursor. No numerical coordinate, partial integral or
+chart offset enters a checkpoint.
+
+Allocate version3 of schema openwepp.supplied-native-v2-restart (distinct from
+vegetated checkpoint schemas). Its closed fields are exactly current
+DirectSuppliedNativeV2CheckpointV1Dto fields plus sink_version and the retained
+Revision49 common-node custody fields:
+{schema,version:3,run_id,hillslope_id,lane_id,binding,runfile_sha256,supplied_sha256,
+ committed_day_ordinal,committed_day_interval_id,next_clock_ordinal,
+ committed_sink_sha256,committed_day_manifest_sha256,supplied_receipt_ids,
+ consumer_checkpoint,plant_water_stress_bits,static_references,optical_assets,
+ sink_version:7,v4_basis,common_node,event_clock_ids,clock_cursor}.
+clock_cursor is u64 and equals next_clock_ordinal. If the committed V7 day has
+common_node_v4 clocks, v4_basis:BasisV4, common_node:CommonNodeStateV4 and
+event_clock_ids:[ClockIdentity;1..48] retain exactly Revision49/current wrapper
+version2 meanings, including fresh comparison against the authenticated V7 sink.
+If no common clock exists, v4_basis and common_node are explicitly null and
+event_clock_ids is an empty array; mixed null/nonempty metadata fails closed.
+These fields are history custody, not present physical state. Revision49 custody
+is preserved for mixed days; the new history does not supersede it. Old wrapper versions1/2
+and meanings remain unchanged and cannot assert V7. Version3 is required iff the
+committed sink is V7. Current old readers reject this version, not silently
+interpret it as an old wrapper. Whole transaction checkpoint hash authenticates
+these exact bytes before parsing/installing them.
+
+The runner constructs a transient DirectSuppliedNativeV2ExpectedV7 only AFTER
+raw sink/manifest/transaction hash authentication and parameter/source-bound V7
+validation. Witness fields: sink_sha256, committed_day_ordinal,
+committed_day_interval_id, next_clock_ordinal, terminal_ground (V7 final_state),
+terminal_snow (cold_snow.final_snow), terminal_cover (cold_snow.final_cover),
+litter_clock_ids (validated litter_phase_continuation.clock_ids), and v4_basis,
+common_node, event_clock_ids, clock_cursor under the same conditional rules as
+the wrapper. Compare all four Revision49 fields to the wrapper exactly before
+installation, using existing canonical custody equality. These are fresh
+trusted projections, never checkpoint-selected values or new persisted state.
+
+Before any solver call or owner installation: requalify fresh source and existing
+optical/hydraulic inputs; authenticate checkpoint/sink/manifest against transaction;
+validate V7's complete history, old tags, 48 chronology joins, receipt aliases,
+SC47 owner accounting and hourly bridges; require witness digest/day/cursor/IDs to
+match source/context; validate candidate consumer checkpoint; compare its actual
+terminal ground/snow/cover and next identity against the trusted witness; compare
+all existing bindings/receipt IDs/static references/stress and expected next source
+clock; only then install atomically. Copied persisted scalar witnesses compare
+exactly using existing bit-preserving custody checks after domain validation;
+recomputed inverse/closure quantities retain canonical dimensional tolerances.
+No event is replayed or recreated to authorize installation. Completed/final-only
+recovery validates the same lineage without authorizing an extra solve.
+
+### Delivery obligations and lifecycle
+
+Before production, add contract-derived behavioral RED through existing APIs for
+first-clock publication hold and valid initial plateau/cold refusal. Missing-type
+compile errors are not RED. Retained actual refreeze failures on production7c3
+are genuine pre-implementation R58 evidence; prior R57 retrospective RED stays
+labeled. Freeze independent full-clock producer/schema/pins before measurement.
+
+Required positives: complete two-event, lower-only, zero-event plateau/cold,
+one-sided initial upper/lower, legitimate clock-end event with zero-width suffix,
+all raw fields including zero SW and age, per-interval/whole independent closure,
+next-clock state, mixed old/new clock tags and zero/nonzero owner transfers.
+Required negatives: invalid inverse/cache, tangency/return/competing boundaries,
+new-tag in old grammar, missing/reordered/duplicate/foreign/history and non48 day,
+every sign/face/vapor/age alias, altered age increment or endpoint age,
+residual-as-operand, missing accounting, wrong terminal
+or bridge, hash/source/cursor/replay mismatch, failed second-half atomic rollback.
+Use actual fresh-process restart/uninterrupted equality and both runners for new
+positive cases; independently reconstruct public owner operands. Full workspace
+critical regression, strict lint/fmt, applicable A0/A1/A3 and anti-evasion checks,
+consumer checks, protected workflows and both independent reviews remain required.
+
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-058` | Accepted separate-litter phase clocks retain complete directional history, snow-age integrals, disjoint owner closure, lossless receipt aliases and atomic V7/restart custody; subsequent clocks select committed physical state through the same canonical controller. | Revisions 56/57, canonical litter inverse/general phase laws, REF-NG-005 and Revision47/49 custody; dual-reviewed `[DIRECT][Static]` authority. | Existing typed Invalid/Numerical/Conservation/Unsupported guards before owner, cursor, public or restart mutation; runtime qualification remains HOLD. |
+
 ## Change log
 
 | Date | Version | Change |
@@ -4129,12 +4440,14 @@ two-volume qualification.
 | 2026-12-23 | 55-A | Added test-only resolved-litter caloric-chart witness authority and mechanical shared-tableau exposure; no production reachability or runtime behavior adopted. |
 | 2026-12-24 | 56 | Added bounded internal Cold/time resolved-litter warm-to-plateau composition with the existing RK4, complete private directional/phase history, original-clock adaptive allocation and typed publication hold; broader qualification remains open. |
 | 2026-12-24 | 56-A | Clarified entry only on a named litter-boundary suspicion within the existing cold-time controller; preserved existing snow-first dispatch, prefix arithmetic and original-clock custody. |
+| 2026-12-24 | 58 | Adopts complete public litter-phase history, physical next-clock admission, V7 mixed-tag owner accounting and authenticated version3 supplied-V2 restart custody; implementation/runtime qualification remains HOLD. |
 | 2026-12-24 | 57 | Defines bounded lower litter plateau-to-cold continuation with retained dual-event private history and unchanged public hold; implementation and qualification remain open. |
 
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `NATIVEGROUND-RESOLVED-LITTER-PUBLIC-PHASE-HISTORY-V7` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4.rs`; `crates/openwepp-hillslope-orchestrator/src/native_energy_v4_typed.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-output/src/native_daily_sink.rs`; `crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs`; `crates/openwepp-runner/src/hillslope/supplied_native_publication.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-058` | `dual-independent-review-required` | Dual-reviewed static Revision58 authority; implementation, public/restart and release qualification remain HOLD. |
 | `NATIVEGROUND-RESOLVED-LITTER-PHASE-COMPONENT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-056` | `dual-independent-review-required` | Internal one-event cold-snow/litter component and atomic publication hold only; no new public receipt/restart schema or ordinary/release qualification. |
 | `NATIVEGROUND-RESOLVED-LITTER-LOWER-COMPONENT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-057` | `dual-independent-review-required` | Private lower event/cold continuation only; existing public outcomes, restart and ordinary/release qualification remain HOLD. |
 | `NATIVEGROUND-RESOLVED-LITTER-CHART-TEST` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-055` | `dual-independent-review-complete` | Active contract binding for private provider-parametric tableau exposure and cfg(test) chart witness only; no production call path, solver activation, or runtime qualification. |
@@ -4185,7 +4498,9 @@ spatial two-volume remapping, wider forcing/cover, or default activation.
 Those unresolved release obligations remain `QUALIFICATION_MISSING,
 NON_PROMOTABLE` until separately satisfied.
 
-Revision 57 remains private-component authority. The frozen actual-initial-clock
+Revision58 public-history authority is adopted but implementation and
+qualification remain HOLD. Revision57 retains private-component authority outside
+that explicit supersession. The frozen actual-initial-clock
 two-event `.5`/`.25` independent reference has executed. Private implementation
 and its validation disposition are recorded in the
 [release-domain package](../../../work-packages/20261223-native-release-domain-qualification-001/package.md).
