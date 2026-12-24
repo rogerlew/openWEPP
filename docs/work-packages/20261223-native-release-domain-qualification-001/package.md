@@ -1561,3 +1561,15 @@ accepted state, retry or output publication. Retain base+patch and binary/input
 identities; the diagnostic is not a production acceptance run. Review the
 observation patch before execution; then decide a bounded correction from the
 actual evidence. No new scientific acceptance or clock allowance is granted.
+
+03:19Z diagnostic preparation: author returned two incomplete observation drafts;
+root completed the small patch, removing stale/defaulted thread-local context and
+separating outer accepted prefix from per-probe trial left. Same Sol reviewer
+statically PASSed patch45748bec57db8e1e4b015e8a4e7d83a6263cfdc0ac0a2600122e89756e04cb31:
+no rates/guards/state/acceptance/RK4order/error changed; all formatting/Debug are
+feature-gated and fields suffice to classify the failing predicate. Feature
+compile and single reproduction are not yet run. This diagnostic source is not
+a new production qualification or waiver of original exact1800 evidence.
+`caloric-diagnostic-01` retains patch/build driver and will retain full before/
+after source inventories, feature set, build log, archived diagnostic binary,
+unchanged qualified archived binaries, and actual unchanged-input run evidence.
