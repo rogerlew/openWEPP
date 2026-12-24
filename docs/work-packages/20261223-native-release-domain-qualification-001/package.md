@@ -1,12 +1,12 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 00:05Z: whole release HOLD. Kernel/worker source
+Current checkpoint, 2026-12-24 00:30Z: whole release HOLD. Kernel/worker source
 875a236464f176fe8f099eae05d1329baf91d45b passed all30 selected qualification
 commands, protected workflows and four actual worker restart/replay pairs.
 The independent v6 derived phase-reference pair also passes, but production
 resolved-litter phase admission, ordinary refreeze and cold two-volume/remapping
 remain open. Legacy Direct remains default; no publication or remote
-reproduction has occurred. About128 minutes are conservatively charged from
+reproduction has occurred. About153 minutes are conservatively charged from
 21:57Z, concurrent work counted once, no pure waits excluded; the unchanged
 eight-hour ceiling is05:57Z. Runtime remains non-blocking by this assignment.
 The recovered500/750/1500/2500 microsecond completed-OFE-day targets remain
@@ -808,3 +808,89 @@ still needs exact stat/hash/recovery verification before any cleanup proposal.
 The active Cargo target is excluded from selection. Required release binaries,
 inputs/results, isolated source and package Nix pin remain retained under the
 executor's ownership until recovery/reproduction obligations end.
+
+Storage proposal,00:15Z (not executed): fresh accurate lstat/hash inventory
+storage-candidates-01 identifies exactly414 regular, single-link executable
+copies named native-test-binary in the two completed qualification scratch
+roots. All were stable across hashing; they form three exact byte groups.
+The source helper supplied_native_runfile.rs native_argv copies current_exe
+for each isolated test directory. This proves generated test-executable role,
+not disposability of neighboring HBP/checkpoint/JSON evidence.
+Candidate manifest SHA256
+c53d02a598fcf0dae250cdc4cbf41155fb380cf5ba2e9a0830666bf193fdaf2d.
+Root preserved one verified live exact binary per group, total1,077,602,112
+bytes, at /workdir/.cache/openwepp/retained/release-domain-20261223-test-binaries.
+Binary custody binds each hash, source/destination stat and release condition;
+these exact bytes remain available to restore any selected historical test
+path with its recorded mode/mtime. This is raw live custody, not a cold archive.
+The old/current qualification runs are complete and their raw results/source
+identities remain retained. The executor releases the redundant per-test
+live-path obligation only after independent cleanup review: exact-byte recovery
+may replace live custody of those414 copies. All other scratch files, all
+scientific outputs/inputs, source and the entire Cargo target remain protected.
+The proposed manifest-bound script verifies actual ancestor-held host flock
+and PID/start identity, fresh candidate stat/hash, active users, durable copies,
+fsynced intent/deletion journal and protected-file metadata/content before and
+after. No deletion has occurred. This proposal cannot authorize another path
+or reuse of the manifest after identity drift. Retain the three live binaries
+under the package executor until recovery/reproduction obligations end and an
+explicit release decision is recorded.
+
+
+### Storage execution and Phase56 review, 00:30Z
+
+Same QA reviewer approved the exact manifest-bound cleanup and verified fixes
+for durable output custody and complete read-only process inspection. The
+initial stdin preflight did not execute its Python body and is not evidence;
+the second failed closed on inaccessible systemd process links. A hash-pinned,
+read-only privileged reader then verified zero active users/denials under the
+actual host-heavy lease. Mutations remain unprivileged. Execution identity
+records the exact qualified Nix Python interpreter and reader bytes.
+
+Cleanup run-01 failed before creating a journal or deleting a file because
+intentional negative-fixture symlinks were rejected by protected inventory.
+The earlier inventory agent's no-symlink claim was incorrect; fresh no-follow
+inventory finds36 protected links. The same reviewer approved recording each
+link's lstat identity and literal target without traversal, while selected
+files and all selected ancestors continue rejecting symlinks. Run-02 uses a
+fresh unchanged414-path manifest, exact reviewed helper SHA256
+`e6f6c3fe2350c88109a10da28f9670847d0ce0a18df5dd0525cf2c084839db95`,
+and a distinct durable output directory. It is executing; no completion claim
+yet. Failed logs, protected links, three live exact binaries, all scientific
+artifacts and Cargo target remain retained. Actual deletion journal and final
+protected-content equality will determine completion, not estimated free space.
+
+Phase56 authority v3 applies to contract55 without production changes. The
+same independent QA reviewer found no authority/design blocker, explicitly
+limited to the proposed text and test plan. Correctness review is pending;
+canonical adoption and red/green implementation have not occurred. The original
+implementation author is preparing read-only integration details meanwhile.
+This is153 minutes total charged, including all rework, cleanup and delegation;
+no pure waits excluded, no ceiling renewal. Whole A–F acceptance remains HOLD.
+
+
+Ran: cleanup-run-02 completed exit0 at00:30:24Z. All414 reviewed duplicate
+executables were deleted,148,711,489,536 allocated bytes released, and complete
+protected before/after inventories compare equal. Result reports194,721,710,080
+bytes free on /tmp, above the110GB next-full threshold. Actual fsynced journal,
+preflight, snapshots and result remain under storage-candidates-01/cleanup-run-02;
+three exact live executables and all36 protected symlinks remain held. Same QA
+reviewer is checking executed evidence; cleanup success does not qualify physics.
+
+Static: correctness reviewer Sol HOLD on Phase56-v3 readiness. Accepted findings:
+v6 ice-vapor coordinates18/19/24/25 and gross melt41 are all zero, so the43-value
+comparison cannot qualify their nonzero integration/sign/donor custody; add
+frozen actual-stage-rate nonzero vectors and negative controls. Also align
+exact-end scope with zero plateau continuation, specify age tolerance1e-9 day
+at event and observation, update lifecycle registry, and name the actual
+associated Clock::rk4_tableau (not a free function). QA's earlier static PASS
+covered the proposal only and does not override these findings. The original
+author is preparing a v4 external patch/design; canonical source is unchanged.
+
+
+Static and Ran: same QA reviewer independently verified cleanup-run-02 PASS:
+414 journal intent/delete pairs match approved path/hash/inode; protected
+snapshots are byte-identical including intentional malformed symlinks; all
+three retained exact binaries still match custody hashes. The original and
+same-reviewer responses are retained in storage-candidates-01/cleanup-review.txt.
+No additional cleanup is authorized by this disposition.
