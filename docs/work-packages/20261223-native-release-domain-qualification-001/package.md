@@ -21,8 +21,9 @@ patch. Full01 on5decc failed9 runner tests (8stack overflows and1dependent abort
 receipt failure); that result remains FAIL. Recorded correction validation now
 passes25tests covering all9 failures plus R58 controls, strict workspaceClippy,
 formatting and doctests, with default stack settings and stable source. Both
-original reviewers report no static blocker in review04/QA03. Full02 remains
-required before increment acceptance.
+original reviewers report no static blocker in review04/QA03. Full02 on clean
+cafa13cfaec790646ed1ec8bbcc6f6e8d1a68463 now PASS3248/42existing skips,
+source-stable,1712.764s wall; same-reviewer result verification is underway.
 
 PublicV7/shared accounting and authenticated restart remain unimplemented. The
 sole implementer may now draft source patches ONLY in external
@@ -2813,3 +2814,79 @@ checkout is unexecuted preparation and cannot claim current publicV7 success.
 OriginalQA has verified scope02 cleanup execution (qa-result.md): exact120
 intent/deletion pairs, no selected survivors, protected content and durable
 failed-full01 executable unchanged. No broader cache release is authorized.
+
+### Full02 PASS and public-accounting preparation,13:41Z
+
+Ran: `continuation-01/r58-kernel-full-02` completed exit0 on clean
+cafa13cfaec790646ed1ec8bbcc6f6e8d1a68463, unchanged before/after:3248passed,
+42existing skips,1712.763966s command wall (1647.366s test execution),
+11597.732243s aggregate child user CPU and495.678624s system CPU. Full02 did not
+save an environment receipt, so its stack-setting claim is UNVERIFIED; the
+focused PASS25 explicitly records RUST_MIN_STACK null and all nine cases.
+Full01 remains FAIL; its corrected nine failures were covered by the
+recorded focused25 and this complete run. OriginalQA verifies the full02 receipt
+against QA03/review04. This is internal kernel/transport evidence, not publicV7
+or originalA–F qualification.
+
+Static: originalSol checked REDv3 canonical history, actual clock identity and
+inherited ground/snow shape. REDv4 adds its missing typed ownership/age assertions
+and labels the abbreviated internal reducer projection honestly. Preserve
+red-v1/v2 as rejected/unrun, v3 plus incrementalv4 as the test-only candidate;
+none has executed. After bounded increment verification, root applies only
+red-v3.patch then red-v4.patch and runs the existing validate_thermal_record test
+through the pinned environment/record-focused.py. Expected behavioral failure is
+the unsupported litter_phase_v7 tag, never compilation failure or malformed
+history. Freeze exact test diff and retain actual first result.
+
+Root rejected unrun productionstage01 for successful acceptance without complete
+conservation/history checks; stage02 is a safe hold, not implementation. After the
+writer twice returned without implementation despite remaining time, root ended
+its write assignment and assigned sole external draft ownership to
+`/root/v7_decoder_complete`. New stages03–05 and mutation tests remain UNRUN and
+under correction; no production patch has entered the checkout. Required fixes
+include exact event/state/endpoint joins, all aliases and zero obligations,
+finite independent assertions, projection lineage, old V4 transfer rejection,
+and negative tests. Public renderer/strict reader/restart remain outstanding.
+
+Adopted static science advice from `/root/r58_witness_advice`, retained in
+`continuation-01/r58-caloric-book-advice-01.md`: existing Books/SystemBook use
+actual committed caloric endpoints and original physical receipt operands;
+independently validate interval/whole physical-history closure and projection
+assertions within the same reducer. Projection is a discrepancy, never heat,
+external energy, scale, new epoch/transfer or carried offset. Each new clock
+starts Hphys=Hcal; ordinary exact joins and unchanged caloric bounds remain.
+This follows SC47 and R58 without authority amendment. The adviser cannot serve
+as an independent reviewer of this work. Same original reviewers retain those
+roles. No release predicate, old-version grammar or tolerance is relaxed.
+
+OriginalQA accepted full02 source/result binding in r58-kernel-qa-04.md and
+identified the environment evidence limit above; no rerun requested. Root
+applied only the reviewed REDv3 and incrementalv4 test patches to cafa, with
+production unchanged. Its actual execution remains pending below. Later
+negative-test-v5 draft was rejected UNRUN because its insertion targeted an
+unrelated constructor rather than the intended test; writer is correcting it.
+
+At13:41Z approximately227additional charged minutes are consumed,253remain;
+deadline17:54:08Z and four-hour reassessment13:54:08Z unchanged. Prior458.213
+minutes remain separate; no waits deducted. OriginalA–F, publication and remote
+reproduction remain HOLD; Legacy Direct remains default and C3 stays excluded.
+
+### Actual V7 behavioral RED,13:45Z
+
+Ran: v7-red-01 compiled no test and exited101 on a test-only enum namespace
+error. It is preserved as FAIL and supplies no behavioral RED. Root corrected
+that one reference to crate::NativeGroundEnergyOwnership; no production change.
+Ran: v7-red-02 compiled and ran exactly one test, failing at the intended shared
+thermal-reducer acceptance assertion after actual GenericCold history and typed
+receipt/report checks succeeded. Exit100,14.043876s wall, source-stable;
+1001unselected tests are not release skips. Its saved environment records
+RUST_MIN_STACK null. This is the genuine pre-implementation behavioral RED for
+the absent litter_phase_v7 tag. It does not establish public daily/restart
+coverage. Preserve test source and package record locally before production.
+
+OriginalSol updated review04 to ACCEPT the bounded kernel boxing increment
+after full02, with the same explicit full02 environment-evidence limit as QA04.
+No broader release qualification follows. V7 production remains draft-only;
+root rejected another added raw snow-age key/tautological projection because
+the inherited public snow report has exactly eight flux fields. Actual typed
+age/count/ownership checks belong at the typed seam, not new wire keys.

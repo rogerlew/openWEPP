@@ -5075,6 +5075,7 @@ mod tests {
         PrecipitationCaloricResult, PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
     };
     use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+    use serde_json::{Value, json};
     use sha2::{Digest, Sha256};
 
     const ORIGINAL_CLI_DIRECTORY: &str = concat!(
@@ -9771,6 +9772,347 @@ println!(
                 );
             }
         }
+    }
+
+    /// Canonical R58 owner snapshot for the shared thermal-reducer RED.  This
+    /// is audit history, not the ordinary ground state: both caloric and
+    /// physical litter coordinates remain explicit.
+    fn phase58_owner_snapshot_value(snapshot: &super::LitterPhaseOwnerSnapshot) -> Value {
+        json!({
+            "litter": {
+                "total_kg_m2": snapshot.litter.total_kg_m2,
+                "liquid_kg_m2": snapshot.litter.liquid_kg_m2,
+                "ice_kg_m2": snapshot.litter.ice_kg_m2,
+                "caloric_enthalpy_j_m2": snapshot.litter.caloric_enthalpy_j_m2,
+                "physical_enthalpy_j_m2": snapshot.litter.physical_enthalpy_j_m2,
+                "temperature_k": snapshot.litter.temperature_k,
+                "capacity_state": match snapshot.litter.capacity_state {
+                    NativeGroundCapacityState::Free => "Free",
+                    NativeGroundCapacityState::CapacityActive => "CapacityActive",
+                },
+            },
+            "snow": {
+                "mass_kg_m2": snapshot.snow.mass_kg_m2,
+                "enthalpy_j_m2": snapshot.snow.enthalpy_j_m2,
+                "temperature_k": snapshot.snow.temperature_k,
+                "age_days": snapshot.snow.age_days,
+            },
+            "soil": snapshot.soil.iter().map(|soil| json!({
+                "enthalpy_j_m2": soil.enthalpy_j_m2,
+                "total_water_kg_m2": soil.total_water_kg_m2,
+                "temperature_k": soil.temperature_k,
+                "liquid_kg_m2": soil.liquid_kg_m2,
+                "ice_kg_m2": soil.ice_kg_m2,
+            })).collect::<Vec<_>>(),
+        })
+    }
+
+    /// Existing ordinary ground grammar, retaining caloric H. Physical H is
+    /// history-only and must never replace the committed ordinary coordinate.
+    fn phase58_ground_state_value(snapshot: &super::LitterPhaseOwnerSnapshot) -> Value {
+        json!({
+            "litter": {
+                "enthalpy_j_m2": snapshot.litter.caloric_enthalpy_j_m2,
+                "total_water_kg_m2": snapshot.litter.total_kg_m2,
+                "liquid_kg_m2": snapshot.litter.liquid_kg_m2,
+                "ice_kg_m2": snapshot.litter.ice_kg_m2,
+                "temperature_k": snapshot.litter.temperature_k,
+                "capacity_state": match snapshot.litter.capacity_state {
+                    NativeGroundCapacityState::Free => "Free",
+                    NativeGroundCapacityState::CapacityActive => "CapacityActive",
+                },
+            },
+            "soil": snapshot.soil.iter().map(|soil| json!({
+                "enthalpy_j_m2": soil.enthalpy_j_m2,
+                "total_water_kg_m2": soil.total_water_kg_m2,
+                "temperature_k": soil.temperature_k,
+                "liquid_kg_m2": soil.liquid_kg_m2,
+                "ice_kg_m2": soil.ice_kg_m2,
+            })).collect::<Vec<_>>(),
+        })
+    }
+
+    /// The existing ground receipt carrier holds all R58 aliases exactly once.
+    fn phase58_reducer_ground_value(
+        start: &super::LitterPhaseOwnerSnapshot,
+        end: &super::LitterPhaseOwnerSnapshot,
+        receipt: &super::super::NativeGroundReceipt,
+    ) -> Value {
+        let ledger = &receipt.ledger;
+        json!({
+            "pre_state": phase58_ground_state_value(start),
+            "post_state": phase58_ground_state_value(end),
+            "ledger": {
+                "liquid_in_kg_m2": ledger.liquid_in,
+                "liquid_out_kg_m2": ledger.liquid_out,
+                "ice_in_kg_m2": ledger.ice_in,
+                "ice_out_kg_m2": ledger.ice_out,
+                "rain_mass_in_kg_m2": ledger.rain_mass_in,
+                "drain_mass_out_kg_m2": ledger.drain_mass_out,
+                "litter_melt_kg_m2": ledger.melt,
+                "litter_freeze_kg_m2": ledger.freeze,
+                "q_sw_j_m2": receipt.q_sw,
+                "q_lw_j_m2": receipt.q_lw,
+                "sensible_j_m2": receipt.sensible,
+                "liquid_energy_in_j_m2": ledger.liquid_energy_in,
+                "liquid_energy_out_j_m2": ledger.liquid_energy_out,
+                "ice_energy_in_j_m2": ledger.ice_energy_in,
+                "ice_energy_out_j_m2": ledger.ice_energy_out,
+                "rain_energy_in_j_m2": ledger.rain_energy_in,
+                "drain_energy_out_j_m2": ledger.drain_energy_out,
+                "vapor_energy_in_j_m2": ledger.vapor_energy_in,
+                "vapor_energy_out_j_m2": ledger.vapor_energy_out,
+            },
+            "top_litter_debit_j_m2": receipt.top_litter_debit,
+            "top_soil_credit_j_m2": receipt.top_soil_credit,
+            "internal_owner_debits_j_m2": receipt.internal_owner_debits,
+            "internal_receiver_credits_j_m2": receipt.internal_receiver_credits,
+            "snow_contact_out_j_m2": receipt.snow_contact_out,
+            "soil_melt_kg_m2": receipt.soil_melt,
+            "soil_freeze_kg_m2": receipt.soil_freeze,
+        })
+    }
+
+    fn phase58_raw_value(raw: &[f64; 43], snow_sw_j_m2: f64, litter_sw_j_m2: f64, age: f64) -> Value {
+        json!({
+            "snow_frost_in_kg_m2": raw[14],
+            "snow_sublimation_out_kg_m2": raw[15],
+            "snow_vapor_energy_in_j_m2": raw[20],
+            "snow_vapor_energy_out_j_m2": raw[21],
+            "litter_liquid_vapor_in_kg_m2": raw[16],
+            "litter_liquid_vapor_out_kg_m2": raw[17],
+            "litter_liquid_vapor_energy_in_j_m2": raw[22],
+            "litter_liquid_vapor_energy_out_j_m2": raw[23],
+            "litter_ice_vapor_in_kg_m2": raw[18],
+            "litter_ice_vapor_out_kg_m2": raw[19],
+            "litter_ice_vapor_energy_in_j_m2": raw[24],
+            "litter_ice_vapor_energy_out_j_m2": raw[25],
+            "litter_gross_melt_kg_m2": raw[41],
+            "litter_gross_freeze_kg_m2": raw[42],
+            "snow_sw_j_m2": snow_sw_j_m2,
+            "snow_lw_j_m2": raw[26],
+            "snow_sensible_in_j_m2": raw[28],
+            "litter_sw_j_m2": litter_sw_j_m2,
+            "litter_lw_j_m2": raw[27],
+            "litter_sensible_in_j_m2": raw[29],
+            "litter_to_snow_j_m2": raw[30],
+            "soil_faces_down_j_m2": &raw[31..41],
+            "snow_age_increment_days": age,
+        })
+    }
+
+    fn phase58_assertions_value(assertions: &super::LitterPhaseAssertions) -> Value {
+        json!({
+            "snow_mass_kg_m2": assertions.snow_mass_residual_kg_m2,
+            "litter_mass_kg_m2": assertions.litter_mass_residual_kg_m2,
+            "litter_liquid_kg_m2": assertions.litter_liquid_residual_kg_m2,
+            "litter_ice_kg_m2": assertions.litter_ice_residual_kg_m2,
+            "soil_water_kg_m2": assertions.soil_water_residual_kg_m2,
+            "column_water_kg_m2": assertions.column_water_residual_kg_m2,
+            "snow_energy_j_m2": assertions.snow_energy_residual_j_m2,
+            "litter_physical_energy_j_m2": assertions.litter_physical_energy_residual_j_m2,
+            "soil_energy_j_m2": assertions.soil_energy_residual_j_m2,
+            "column_energy_j_m2": assertions.column_energy_residual_j_m2,
+            "litter_caloric_projection_j_m2": assertions.litter_caloric_projection_j_m2,
+            "snow_age_days": assertions.snow_age_residual_days,
+        })
+    }
+
+    fn phase58_regime_name(regime: super::LitterPhaseRegime) -> &'static str {
+        match regime {
+            super::LitterPhaseRegime::Warm => "warm",
+            super::LitterPhaseRegime::Plateau => "plateau",
+            super::LitterPhaseRegime::UpperBoundary => "upper_boundary",
+            super::LitterPhaseRegime::LowerBoundary => "lower_boundary",
+            super::LitterPhaseRegime::Cold => "cold",
+        }
+    }
+
+    /// Behavioral RED for the shared thermal reducer only. This is one actual
+    /// accepted R58 clock; it deliberately makes no 48-clock daily or public
+    /// V7-body claim. The internal reducer projection abbreviates outer and
+    /// snow custody, while retaining every history/receipt/report exchange.
+    #[test]
+    #[allow(
+        clippy::float_cmp,
+        clippy::too_many_lines,
+        reason = "The one-clock RED binds exact frozen owner aliases before the shared V7 mapper exists."
+    )]
+    fn phase58_actual_history_is_admitted_by_shared_thermal_reducer_red() {
+        let (owner, interval, snow, fraction) = phase58_actual_generic_fixture();
+        let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
+            fraction,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("actual longwave");
+        let solar = crate::native_ground::resolved::raw_optics::ColdSolarPrepared::continuous_actual_shortwave(
+            fraction,
+            [0.; 4],
+            None,
+        )
+        .expect("actual zero shortwave");
+        let accepted = super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
+            .expect("accepted R58 GenericCold outcome");
+        let super::GenericColdOutcome::LitterPhaseV7(history) = &accepted.3 else {
+            panic!("actual fixture must retain R58 history");
+        };
+        let receipt = super::super::NativeGroundConsumer::generic_litter_phase_receipt(history);
+        let report = super::super::NativeGroundConsumer::generic_litter_phase_report(history)
+            .expect("production report projection");
+        let whole = &history.history.whole;
+        let raw = &whole.raw;
+        assert_eq!(
+            receipt.energy_ownership,
+            crate::NativeGroundEnergyOwnership::SeparateLitter
+        );
+        assert_eq!(receipt.q_sw, whole.litter_sw_j_m2);
+        assert_eq!(receipt.q_lw, raw[27]);
+        assert_eq!(receipt.sensible, -raw[29]);
+        assert_eq!(receipt.snow_contact_out, raw[30]);
+        assert_eq!(receipt.ledger.liquid_in, raw[16]);
+        assert_eq!(receipt.ledger.liquid_out, raw[17]);
+        assert_eq!(receipt.ledger.ice_in, raw[18]);
+        assert_eq!(receipt.ledger.ice_out, raw[19]);
+        assert_eq!(receipt.ledger.vapor_energy_in, raw[22] + raw[24]);
+        assert_eq!(receipt.ledger.vapor_energy_out, raw[23] + raw[25]);
+        assert_eq!(receipt.ledger.melt, raw[41]);
+        assert_eq!(receipt.ledger.freeze, raw[42]);
+        assert_eq!(receipt.top_conduction, raw[31]);
+        assert_eq!(receipt.top_litter_debit, raw[31]);
+        assert_eq!(receipt.top_soil_credit, -raw[31]);
+        assert_eq!(receipt.internal_conduction.as_slice(), &raw[32..41]);
+        assert_eq!(receipt.internal_owner_debits.as_slice(), &raw[32..41]);
+        assert_eq!(
+            receipt.internal_receiver_credits,
+            raw[32..41].iter().map(|value| -value).collect::<Vec<_>>(),
+        );
+        assert_eq!(report.frost.as_kg_m2(), raw[14]);
+        assert_eq!(report.sublimation.as_kg_m2(), raw[15]);
+        assert_eq!(report.snow_lw.as_j_m2(), raw[26]);
+        assert_eq!(report.litter_to_snow.as_j_m2(), raw[30]);
+        assert_eq!(report.age_days, whole.end_state.snow.age_days);
+        assert!(
+            (report.age_days - whole.start_state.snow.age_days
+                - whole.snow_age_increment_days)
+                .abs()
+                <= 1e-9,
+            "reported age preserves the whole raw age integral"
+        );
+        assert_eq!(report.accepted_pairs, history.history.accepted_pairs);
+        assert_eq!(report.rejected_pairs, history.history.rejected_pairs);
+        assert_eq!(receipt.ledger.rain_mass_in, 0.);
+        assert_eq!(receipt.ledger.rain_energy_in, 0.);
+        assert_eq!(receipt.ledger.drain_mass_out, 0.);
+        assert_eq!(receipt.ledger.drain_energy_out, 0.);
+        assert_eq!(receipt.ledger.inward_snow_drain_mass, 0.);
+        assert_eq!(receipt.ledger.inward_snow_drain_energy, 0.);
+        assert!(receipt.soil_melt.iter().all(|value| *value == 0.));
+        assert!(receipt.soil_freeze.iter().all(|value| *value == 0.));
+        assert!(receipt.capacity_contacts.is_empty());
+        assert!(!receipt.warm_zero_ice_witness);
+
+        // The fixture supplies the actual interval start/duration; this
+        // reducer-only identity has no daily-continuation implication.
+        assert_eq!(interval.start_time_s.to_bits(), f64::from(93_600_u32).to_bits());
+        assert_eq!(interval.duration_s.to_bits(), 1800_f64.to_bits());
+        let events = [
+            ("upper", history.event.as_ref()),
+            ("lower", history.lower_event.as_ref()),
+        ]
+        .into_iter()
+        .filter_map(|(kind, event)| {
+            event.map(|(elapsed_s, _)| {
+                let (_, state) = history
+                    .history
+                    .snapshots
+                    .iter()
+                    .find(|(time_s, _)| time_s.to_bits() == elapsed_s.to_bits())
+                    .expect("event snapshot retained by accepted history");
+                json!({
+                    "kind": kind,
+                    "elapsed_s": elapsed_s,
+                    "state": phase58_owner_snapshot_value(state),
+                })
+            })
+        })
+        .collect::<Vec<_>>();
+        let record = json!({
+            "kind": "litter_phase_v7",
+            "litter_phase": {
+                "identity": {
+                    "tile": 0_u64,
+                    "provider": 0_u64,
+                    "ordinal": 52_u64,
+                    "exact_start_seconds": 93_600_u64,
+                    "exact_end_seconds": 95_400_u64,
+                },
+                "ground": phase58_reducer_ground_value(
+                    &whole.start_state,
+                    &whole.end_state,
+                    &receipt,
+                ),
+                "pre_snow": {
+                    "mass_kg_m2": whole.start_state.snow.mass_kg_m2,
+                    "enthalpy_j_m2": whole.start_state.snow.enthalpy_j_m2,
+                },
+                "post_snow": {
+                    "mass_kg_m2": whole.end_state.snow.mass_kg_m2,
+                    "enthalpy_j_m2": whole.end_state.snow.enthalpy_j_m2,
+                },
+                "endpoint_receipt": Value::Null,
+                "snow": {
+                    "frost_kg_m2": report.frost.as_kg_m2(),
+                    "sublimation_kg_m2": report.sublimation.as_kg_m2(),
+                    "vapor_in_j_m2": report.vapor_in.as_j_m2(),
+                    "vapor_out_j_m2": report.vapor_out.as_j_m2(),
+                    "sw_j_m2": report.snow_sw.as_j_m2(),
+                    "lw_j_m2": report.snow_lw.as_j_m2(),
+                    "sensible_in_j_m2": report.snow_sensible.as_j_m2(),
+                    "contact_in_j_m2": report.litter_to_snow.as_j_m2(),
+                },
+                "phase_history": {
+                    "initial_regime": phase58_regime_name(history.history.initial_regime),
+                    "final_regime": phase58_regime_name(history.history.final_regime),
+                    "events": events,
+                    "intervals": history.history.intervals.iter().enumerate().map(|(index, part)| {
+                        let phase = phase58_regime_name(part.regime);
+                        assert!(matches!(phase, "warm" | "plateau" | "cold"));
+                        let (_, start_state) = &history.history.snapshots[index];
+                        let (_, end_state) = &history.history.snapshots[index + 1];
+                        json!({
+                            "phase": phase,
+                            "start_elapsed_s": part.start_elapsed_s,
+                            "end_elapsed_s": part.end_elapsed_s,
+                            "start_state": phase58_owner_snapshot_value(start_state),
+                            "end_state": phase58_owner_snapshot_value(end_state),
+                            "raw": phase58_raw_value(
+                                &part.raw,
+                                part.snow_sw_j_m2,
+                                part.litter_sw_j_m2,
+                                part.snow_age_increment_days,
+                            ),
+                            "assertions": phase58_assertions_value(&part.assertions),
+                        })
+                    }).collect::<Vec<_>>(),
+                    "whole": {
+                        "start_state": phase58_owner_snapshot_value(&whole.start_state),
+                        "end_state": phase58_owner_snapshot_value(&whole.end_state),
+                        "raw": phase58_raw_value(
+                            &whole.raw,
+                            whole.snow_sw_j_m2,
+                            whole.litter_sw_j_m2,
+                            whole.snow_age_increment_days,
+                        ),
+                        "assertions": phase58_assertions_value(&whole.assertions),
+                    },
+                },
+            },
+        });
+
+        assert!(
+            crate::native_energy_v4::validate_thermal_record(&record).is_ok(),
+            "V7 shared thermal reducer must accept the complete one-clock R58 history"
+        );
     }
 
     /// Contract-derived R58 admission RED.  These are valid persisted
