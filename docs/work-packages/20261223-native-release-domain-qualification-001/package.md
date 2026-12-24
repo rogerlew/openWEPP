@@ -2387,3 +2387,26 @@ or API blocker. Prior author owns no further source writes. Root releases
 production edits only after actual targeted RED, with one source writer and
 same independent reviewers. This reallocation keeps kernel and end-to-end public
 custody under one coherent implementer, rather than repeated test-draft fixes.
+
+### Actual pre-implementation RED and production write gate, 10:54Z
+
+Ran on clean test-only afcd832f0: pinned heavy nextest selected all three phase58
+tests, compiled successfully in5.35s, and failed all three behaviorally in11.128s
+(nextest exit100). Actual full-clock fails with Unsupported("resolved litter phase
+publication custody"); valid initial cold and plateau each fail with
+Unsupported("resolved litter phase"). Prior state/inverse/cache and prepared
+optics assertions passed. Before/after source and solver SHA match exactly.
+Raw command/log/start/end/exit/source identities: continuation-01/r58-red-01.
+This is genuine chronological R58 RED, not compile failure or retrospective
+reproduction. It establishes intended missing behavior, not scientific success.
+
+Root releases the coherent production correction to /root/phase_chart_implementation
+under adopted Revision58 and the declared complete typed history, one controller/
+reducer, V7 mixed-tag public/readback and version3 supplied-V2 restart scope.
+Author owns source/tests only; root owns package/commits. Preserve unsupported
+physics guards and old no-history bytes; no temporary math, acceptance retuning
+or removing publication custody without its full replacement. Focused checks and
+all43/raw/age/closure/mutation/atomicity tests precede frozen critical workspace
+regression and dual review. Original refreeze CLI/worker runs remain after candidate
+acceptance on unchanged original inputs; broader A–F remains open. About60.5
+charged minutes used; remaining roughly7h to17:54:08Z.
