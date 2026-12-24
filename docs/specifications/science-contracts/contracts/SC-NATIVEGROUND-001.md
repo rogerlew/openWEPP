@@ -42,6 +42,10 @@ admission, guard, receipt, restart, or publication behavior.
 Revision 56 authorizes the bounded canonical internal resolved-litter
 component below: cold one-volume snow with initially warm, free litter,
 one directed warm-to-plateau litter event, and plateau continuation.
+
+Revision 57 extends only Revision56's lower-litter exclusion for the bounded
+internal component below and retains public-history HOLD. Implementation and
+scientific qualification remain separate obligations.
 It retains the existing RK4 algorithm, actual forcing and prepared optical
 operators. It authorizes no public phase-history projection or restart
 schema. Newly admitted history returns a typed publication hold before
@@ -3984,6 +3988,137 @@ Exercise nonzero comparison indices `18/19/24/25/41` through ledger addition/agr
 |---|---|---|---|
 | `INV-NATIVEGROUND-056` | One canonical resolved RK4 component carries complete own-phase litter history through one directed warm-to-plateau event under strictly cold one-volume snow, with immutable acceptance, original-clock adaptive allocation, independent owner closure and explicit publication custody. | Canonical litter inverse and own-phase rates; revisions 40/45/55-A; retained independent v6 component reference with scope-limited execution evidence | Typed physical/numerical failure or unsupported-component hold; newly admitted phase history cannot enter existing public outcomes or commit owners/publication. |
 
+## Revision 57. Bounded plateau-to-cold lower-litter component
+
+[INFERENCE][Static] This amendment supersedes **only** Revision 56's
+exclusion of the lower litter `Hl=0` event, and only for the component below.
+All Revision 56 entry, one-volume cold-snow, ten thawed fixed-water soils,
+no-rain/no-ingress/no-drainage/no-capacity conditions remain binding.  It adds
+no optical, forcing, surrogate, fallback, common-node, two-volume, public,
+restart, or ordinary-run authority.
+
+### Entry, frame, and branch ownership
+
+Enter only after Revision 56 has accepted its upper warm-to-plateau event and
+then an immutable accepted **plateau** prefix has finite
+`0 < Hl_a < Lf*M_a`, `W_a=Hl_a/Lf`, `I_a=M_a-W_a`, `Tl_a=Tf`, all retained
+owner/ledger closure predicates, and a named lower-boundary suspicion.  The
+prefix is not an endpoint projection: retain its actual elapsed clock time,
+all snow/soil/litter state, accepted history, physical-energy integral, and
+complete cumulative receipt ledger.  Let `P_a` be the physical litter power
+at that accepted prefix.  The lower chart is eligible only if `P_a` is finite
+and strictly negative.
+
+The sole new coordinate is `g=Hl`, owned by the lower chart from that
+immutable plateau prefix.  With `anchor=Hl_a`, use
+
+```
+g(x) = anchor*(1-x), 0 <= x <= 1
+dt/dx = -anchor/P
+```
+
+At every RK stage and the weighted candidate, reconstruct `Hl=g(x)`, retain
+the simultaneously integrated `M` and independent physical-energy integral,
+then call the canonical `litter_inverse(Hl,M,...)` to install `T,W,I`.  Require
+finite `P<0` and finite positive `dt/dx` at every such evaluation.  Neither an
+absolute value, epsilon, clamp, nor a new clock allowance is permitted.  The
+chart owns `Hl`; it must not linearly add an energy integral to a chart state.
+The energy integral is retained separately and compared by the existing
+physical-energy discrepancy/closure rules.
+
+At the incoming endpoint use the plateau one-sided state
+`Hl=0,T=Tf,W=0,I=M` and plateau conversion `r=P/Lf-q_l` (`D=0`).  The accepted
+lower event is only the successful fine endpoint under the existing complete
+coarse/fine, state, closure and timestamp checks.  It has no inferred event
+time from a rejected trial.  The outgoing branch is explicitly `cold`; before
+positive cold continuation require its cold one-sided `P<0`.  Cold continuation
+uses the existing physical-time RK4 and canonical inverse, with `r=-q_l`; when
+the liquid availability is zero, `q_l=0`, hence it creates no fictitious gross
+freezing.  A later cold interior need not retain `P<0`; existing inverse and
+return guards govern it.  Any `Hl=0` cold return, warm return, nonfinite or
+outgoing/tangent lower chart rate is a typed hold, not a re-entry or projection.
+
+At the accepted lower event retain both caloric enthalpy `Hcal_lower=0` and
+independent cumulative physical enthalpy `Hphys_lower`. Define the fixed lower
+continuation offset `delta_lower = -Hphys_lower`. Cold physical-time states use
+`Hcal(t)=Hphys(t)+delta_lower`, equivalently
+`Hcal(t)=0+[Hphys(t)-Hphys_lower]`. Do not seed cold inversion from unadjusted
+`Hphys_lower`, add the previous upper offset a second time, reset the physical
+integral, or edit any receipt. Retain the upper and lower projection residuals
+separately for each disjoint interval and whole-clock closure. This is explicit
+caloric-coordinate custody, not permission to erase a discrepancy or relax a
+closure predicate.
+
+The existing original-1800-second allocation, weighted `w`, `225/256 s` cap,
+step-doubling/refinement, original physical-clock limit, rejection streak and
+shared rejection budget apply unchanged to every chart stage/candidate and
+cold continuation.  The lower chart creates neither a new 1800-second budget
+nor a tolerance floor. Normal completion at the original clock or an imposed
+observation horizon before the lower event retains the already admitted
+Revision-56 result and its upper-event history; it does not invent a lower
+event. A proposal overreaching either horizon is discarded and may be refined
+under the existing shared controller. An unresolved event/clock competition
+remains a typed hold, never rounded to equality using the timestamp tolerance.
+A certified lower event exactly at the limiting clock is accepted privately
+with zero cold continuation, both event records, and the publication hold.
+Snow phase, suspension, capacity, drainage, soil boundary, common-node, warm
+return, lower cold return, and unsupported simultaneous/uncertified competing
+boundaries retain typed holds from the immutable accepted prefix; no rejected
+proposal mints accepted history.
+
+### Ledger, history, and publication
+
+The component permits at most the already accepted upper event and this one
+accepted lower event.  Retain three pairwise-disjoint accepted interval ledgers:
+pre-upper, upper-to-lower plateau, and post-lower cold (zero width is a ledger,
+not an omission).  Retain each interval's directional liquid/ice vapor
+mass/energy, gross melt/freeze, snow radiation/vapor/age, contact, ten soil
+faces, `M/Hl`, and independent physical energy.  Apply Revision 56's mass,
+liquid, ice, litter-energy, snow, every-soil-owner and whole-column independent
+closures to each interval and to their uncancelled complete sum at the existing
+`1e-9 kg m^-2` and `1e-6 J m^-2` limits.  Gross directions and phase operands
+cannot be netted, dropped, or reconstructed from endpoints.
+
+The private result records both accepted event times, branches, endpoint owner
+states, all three ledgers, zero-width continuation where applicable, and the
+chart-versus-physical-energy discrepancy.  It remains private even if the
+lower event is exactly at clock end, where its endpoint is all ice (`W=0,I=M`).
+Any path
+with either accepted event, including exact-end zero continuation, returns
+`NativeGroundError::Unsupported("resolved litter phase publication custody")`
+before every existing outcome/receipt, owner, cover/history, cursor, sink,
+restart, or publication mutation.  A qualified private evaluator is not a
+public API, ordinary completion, or admission to a pre-existing schema.
+
+### Prospective tests and frozen preparation
+
+Bind the following not-yet-implemented tests to this revision:
+
+* `phase57_actual_two_event_component_matches_reference`: use the frozen
+  unchanged supplied input, exact extracted initial snow/cover/age, all ten
+  soil `M/H` and full parameters from
+  `caloric-diagnostic-01/extracted_initial.json`; compare `.5` and `.25`
+  physical-time reference arms through both events and then fixed `1.0 s` cold
+  support.  This is preparation, not a new RHS run or accepted lower proof.
+* `phase57_lower_endpoint_direction_and_cold_receipts`: prove incoming plateau
+  versus outgoing cold one-sided ownership, `r` laws, canonical inverse state,
+  gross direction/phase receipts, disjoint ledgers, independent energy and all
+  closures; include nonzero lower-chart anchor and no fictitious pure-ice
+  liquid freeze.
+* `phase57_lower_history_publication_and_competing_guards`: prove immutable
+  rejected/cap/boundary proposals; all named return/snow/suspension/common/
+  capacity/soil/clock holds; and publication hold with retained dual-event
+  history for exact clock-end zero continuation.
+
+The original exact-1800-second ordinary refreeze witness remains OPEN and is
+not waived by those component tests.  No test may retune forcing, alter
+parameters, relax caps/tolerances, or claim ordinary/common-node/cold-
+two-volume qualification.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-057` | A qualified private evaluator may carry the Revision-56 plateau prefix through one directed lower `Hl=0` event and bounded cold continuation using the same canonical controller/RK4, three disjoint ledgers and independent owner closure. | Canonical litter inverse/general phase laws; Revision 56; actual rejected lower trial is diagnostic-only `[INFERENCE][Static]` | Typed hold for every unsupported/tie/return/boundary/publication condition; no commit, public history, restart, or qualification claim. |
+
 
 ## Change log
 
@@ -3993,12 +4128,14 @@ Exercise nonzero comparison indices `18/19/24/25/41` through ledger addition/agr
 | 2026-12-23 | 55-A | Added test-only resolved-litter caloric-chart witness authority and mechanical shared-tableau exposure; no production reachability or runtime behavior adopted. |
 | 2026-12-24 | 56 | Added bounded internal Cold/time resolved-litter warm-to-plateau composition with the existing RK4, complete private directional/phase history, original-clock adaptive allocation and typed publication hold; broader qualification remains open. |
 | 2026-12-24 | 56-A | Clarified entry only on a named litter-boundary suspicion within the existing cold-time controller; preserved existing snow-first dispatch, prefix arithmetic and original-clock custody. |
+| 2026-12-24 | 57 | Defines bounded lower litter plateau-to-cold continuation with retained dual-event private history and unchanged public hold; implementation and qualification remain open. |
 
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
 | `NATIVEGROUND-RESOLVED-LITTER-PHASE-COMPONENT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-056` | `dual-independent-review-required` | Internal one-event cold-snow/litter component and atomic publication hold only; no new public receipt/restart schema or ordinary/release qualification. |
+| `NATIVEGROUND-RESOLVED-LITTER-LOWER-COMPONENT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-057` | `dual-independent-review-required` | Private lower event/cold continuation only; existing public outcomes, restart and ordinary/release qualification remain HOLD. |
 | `NATIVEGROUND-RESOLVED-LITTER-CHART-TEST` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-055` | `dual-independent-review-complete` | Active contract binding for private provider-parametric tableau exposure and cfg(test) chart witness only; no production call path, solver activation, or runtime qualification. |
 | `NATIVEGROUND-WARM-VAPOR-SUPPORT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-054` | `dual-independent-review-required` | Narrow snow-free FREE all-liquid variable-mass warm-vapor support and formula regressions only; runtime qualification remains pending. |
 | `NATIVEGROUND-V3-MATERIAL-RECEIVER` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `unpromoted-binding` | `INV-NATIVEGROUND-050` | `dual-independent-review-complete` | Native-only T/P/N split, matched external mass/enthalpy receiver, wet/geometry custody and V3 restart namespace; Dual-reviewed static authority; runtime qualification and default activation remain HOLD. |
@@ -4047,6 +4184,14 @@ spatial two-volume remapping, wider forcing/cover, or default activation.
 Those unresolved release obligations remain `QUALIFICATION_MISSING,
 NON_PROMOTABLE` until separately satisfied.
 
+Revision 57 is private-component authority only; implementation and qualification remain open.  The observed
+rejected lower-litter trial is diagnostic evidence of an unrepresented boundary,
+not an accepted event or lower-phase proof.  Implementation, the frozen
+two-event `.5`/`.25` reference preparation, public custody, the original exact
+1800-second refreeze witness, common-node freezing, cold two-volume remapping,
+wider forcing/cover and default activation remain `QUALIFICATION_MISSING,
+NON_PROMOTABLE`.
+
 Revision 35 ordinary supplied-model admission and native sinks are implemented.
 Bounded annual-crop V3 and connected-liquid V4 delivery are recorded in the
 [vegetated](../../../work-packages/20261218-native-vegetated-hillslope-001/package.md)
@@ -4084,6 +4229,7 @@ receipt grammar, admitted physical domain or default selection.
 | `2026-12-18` | `47` | `Codex` | Adopted closed unreleased-V4 owner-epoch energy schema and raw reconstruction; positive-duration inferred common contact is prohibited, while V1--V3 and physics/forcing/tolerances remain unchanged. |
 | `2026-12-19` | `48` | `Codex` | Exposed existing snow/litter sensible integrals and required complete common-receipt alias binding, with uncancelled sensible scale operands; no physics, forcing, tolerance or V1--V3 change. |
 | `2026-12-19` | `49` | `Codex` | Defined V4 wrapper2 historical retired-event metadata, independently validated terminal-state witness and resume+stop chaining; non-V4 wrapper1 bytes and inner state remain unchanged. |
+| `2026-12-24` | `57` | `Codex` | Defined only the Revision-56 lower-litter exclusion's bounded private continuation; no implementation, public history, restart, ordinary refreeze or release claim. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|

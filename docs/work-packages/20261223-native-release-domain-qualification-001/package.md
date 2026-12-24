@@ -1,21 +1,22 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 03:13Z: whole release HOLD. Frozen production
+Current checkpoint, 2026-12-24 03:28Z: whole release HOLD. Frozen production
 `cab702f64898625a20b999835588cb35bc57961a` passed all30 selected qualification
 commands, full3234/42skipped, protected workflows and all four actual worker
 restart/replay pairs. The unchanged ordinary refreeze-v1 FAILS through both CLI
-and worker on day2 with NG-E-003 `resolved litter caloric branch`; the exact
-failing phase predicate is not yet established. Source/input/binary identities
+and worker on day2 with NG-E-003 `resolved litter caloric branch`; the diagnostic now identifies a rejected plateau trial crossing the excluded
+lower Hl=0 boundary; no accepted lower event has been established. Source/input/binary identities
 were unchanged. These regression passes do not establish ordinary refreeze or
 the original A–F release acceptance. Private phase-history publication/restart,
 original1800s physical exact-event evidence, coldtwo-volume/generalcover and
 snow/frozen watershed obligations remain OPEN. Legacy Direct remains default;
 no publication or remote reproduction occurred.
-About316minutes are conservatively charged from21:57Z, concurrency counted once,
-no pure waits excluded; ceiling05:57Z, about164minutes remain. Next: one bounded
-instrumented diagnostic reproduction of the unchanged actual refreeze input,
-with source+patch/build/input custody and immutable accepted-prefix observation.
-No physics extension or guard relaxation is inferred from the generic error.
+About331minutes are conservatively charged from21:57Z, concurrency counted once,
+no pure waits excluded; ceiling05:57Z, about149minutes remain. Next: complete
+and independently review an actual-initial-clock two-event reference and bounded
+authority amendment before any numerical extension. First reference scaffolds
+were incomplete and rejected; no new physical reference run or authority adoption
+has occurred. Preparation checkpoint03:45Z remains unchanged.
 Runtime is nonblocking. Recovered500/750/1500/2500 microsecond completed OFE-day
 targets remain unestablished. Current failing refreeze CLI19.340s wall/19.314s
 user and worker19.424s wall/19.376s user are whole-run costs, not kernel budgets.
@@ -1617,3 +1618,53 @@ redundant pertestpaths is proposed only after independent review of the fresh
 manifest/executor; source/inputs/outputs/logs/symlinks/otherobjects/Cargotarget/pin
 remain protected. No deletion yet. Old manifest is not reused. This is scoped
 capacity recovery for required validation, not broad cache or source cleanup.
+
+03:28Z preparation reassessment: first lower-reference author returned an
+incomplete scaffold, then an unadaptedv6copy; neither is accepted/run. v1/v2
+remain retained. v1 incorrectly added900s continuation and mislabeled disjoint
+intervals; rejected, not grandfathered. Root produced a deterministic bounded
+RustDebug extractor (`caloric-diagnostic-01/extract_initial.py`) for actual
+initialowner only; ten soilM/H/T and allparameters parsed with fullcardinality,
+and parameters exactly equal originalinput. No RHS calculation. Fresh Terra
+implementer now completes the same v6-derived/CompositeThermal reference under
+the unchanged03:45 checkpoint. Draftcanonicalamendment also requires correction:
+accepted plateau anchor is0<Hl<LfM, notHl=LfM; zero-end retains eventhistory.
+Neither draft is adopted. This is a supported reassign decision after incomplete
+preparation returns, not a new time allowance or acceptance relaxation.
+
+Ran: reviewed storage-candidates-02 cleanup-run-01 PASS,276exactduplicates removed,
+98,750,443,520allocatedbytes released, /tmp191,461,265,408bytesfree afterward.
+Protectedbeforeafter snapshots identical; exact2 livebinary copies remain under
+recorded custody. Same Terra reviewer approved only manifest4c7ba07bb26448bf93c2ad2342a9f9fb7da0acfb4307b98129b4ab72979aa3c3,
+executor9f1ad768d08744ba63881828f07ac185bc330de27e74112fced485af038cfcf9
+and hash-pinned read-only privileged proc reader. Actualheavyflock, perfile
+restat/rehash/proc checks and fsyncedjournal retained. No oldmanifest/repeatedrun,
+newroot, source/log/input/pin removal or whole-target deletion.
+
+## Revision57 authority adoption, 03:36Z
+
+Adopted corrected draft03 patch97befee594438f601e5c16b0d93b6b3a18d5cb4b92063ab9770ac79e2d3dab6d
+as active/unpromoted internal authority, after same independent Sol correctness
+and Terra QA static PASS. Sol's draft02 HIGHs (missingloweroffset; clocklimit
+contradiction) and MED (all-liquidlowerendpoint/prospectivestatus) are fixed and
+same-reviewer verified. Explicitdelta_lower=-Hphys_lower starts cold inversion
+atcaloriczero without modifyingphysicalintegral or double-countingupperoffset.
+Normalcompletion,overrunrefinement,unresolvedtiehold andcertifiedexactendzero
+continuation are distinct. Lowerendpointall-ice anddualhistory/publichold remain.
+No numerical expansion, newreferenceexecution, implementationqualification,
+ordinaryrefreeze, common-node or originalexact1800 acceptance is claimed.
+Newnamedcontracttests mustbe added/RED beforeproductionimplementation.
+
+SameTerra QA verified storage-candidates-02 actualexecution:276intent+276deleted
+journalentries for276uniquepaths, unchangedprotectedsnapshots and independently
+rehashverifiedretained2livebinaries. ScopedcleanupexecutionPASS only; no further
+root/manifest/deletionpermission follows. Actualdiagnosticday1JSON independently
+compared todefaultcab: exact8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc,
+retainedcaloric-diagnostic-01/prefix-comparison.json; no day2success.
+
+Referencepreparationstillrequirescorrectionbeforephysicalexecution: rootstatic
+reviewcaught upper/lowerendpointcallback/branch mistakes, lowerclosurevector
+cardinality, wrongpositivecoldfreezeassertion andmissingexactage/zero-frost
+custody. A requestedcoldD/Cstage add-on mustnotreplace originaltwoeventarms.
+No these drafts were run oraccepted. Correctcompleteproducer/protocol willbe
+frozen andindependentlyreviewed beforeone plannedtwoarm+stage execution.
