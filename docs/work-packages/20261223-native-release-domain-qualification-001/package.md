@@ -1,26 +1,24 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 02:20Z: whole release HOLD. Production
-875a236464f176fe8f099eae05d1329baf91d45b passed all30 selected qualification
-commands, protected workflows and four actual worker restart/replay pairs.
-The new bounded litter component passes two physical step meshes against both
-frozenv6 reference arms, all43 coordinates/timing/age/closures, D/C nonzero
-stage comparisons, actual snow-first/litter-first guards and controlled
-persistent-suspicion exhaustion. Same independent reviewers cleared the code
-HIGHs and guard/evidence MEDs; source-bound02 focused22/22 and strictcrate
-Clippy pass with unchanged source. SolverSHA6a544c7ac9a61426d7429ad874490bf82f4b90c0f5c66177c2bd899f16963ed5.
-Original1800s physical exact-event evidence remains OPEN, so this is not
-complete implementation/release acceptance. Fullqualification03 was interrupted
-before completion on8e1705 after identified defects; fullqualification04 isnext
-on the corrected frozen source. Earlier875 full regression does not cover it.
-Public phase-history/restart joins, ordinary refreeze, coldtwo-volume/fullcover
-and frozen/snow watershed bindings remain mandatory original obligations.
-Legacy Direct remains default; no publication or remote reproduction occurred.
-About263minutes are conservativelycharged from21:57Z, concurrent work counted
-once and no pure waits excluded; ceiling05:57Z, about217minutes remain.
+Current checkpoint, 2026-12-24 03:13Z: whole release HOLD. Frozen production
+`cab702f64898625a20b999835588cb35bc57961a` passed all30 selected qualification
+commands, full3234/42skipped, protected workflows and all four actual worker
+restart/replay pairs. The unchanged ordinary refreeze-v1 FAILS through both CLI
+and worker on day2 with NG-E-003 `resolved litter caloric branch`; the exact
+failing phase predicate is not yet established. Source/input/binary identities
+were unchanged. These regression passes do not establish ordinary refreeze or
+the original A–F release acceptance. Private phase-history publication/restart,
+original1800s physical exact-event evidence, coldtwo-volume/generalcover and
+snow/frozen watershed obligations remain OPEN. Legacy Direct remains default;
+no publication or remote reproduction occurred.
+About316minutes are conservatively charged from21:57Z, concurrency counted once,
+no pure waits excluded; ceiling05:57Z, about164minutes remain. Next: one bounded
+instrumented diagnostic reproduction of the unchanged actual refreeze input,
+with source+patch/build/input custody and immutable accepted-prefix observation.
+No physics extension or guard relaxation is inferred from the generic error.
 Runtime is nonblocking. Recovered500/750/1500/2500 microsecond completed OFE-day
-targets remain unestablished: qualifiedtwo-day snow20.946s wall/20.794s user
-is whole-run cost, not kernel OFE-day/deployability evidence.
+targets remain unestablished. Current failing refreeze CLI19.340s wall/19.314s
+user and worker19.424s wall/19.376s user are whole-run costs, not kernel budgets.
 
 ## Commissioned execution and source
 
@@ -1508,3 +1506,58 @@ binaries. Keep sourceunchanged throughout, writeevidenceoutsidecheckout; record
 results afterward. Remainingoriginaldomainfailures cannotbecome exclusions
 orbe covered by componentreferencePASS. Publication remainsconditionalon
 wholeoriginalacceptance, whichisnotestablished.
+
+## Frozen corrected-source qualification and original refreeze, 03:13Z
+
+Ran: `qualification-litter-phase-04` on clean cab702f64898625a20b999835588cb35bc57961a,
+all30 command exits0, source/head/index/driver/untracked freeze checks PASS and
+release features empty. Full workspace3234PASS/42skipped, test1602.248s,
+command02:21:55–02:49:48Z; strictworkspaceClippy/fmt/docs/A0/BEI/units/anti/auth11
+PASS. Phase18, constitutive17, consumers78, dependencyconsumers613/4skipped
+(774.883s), dependencyroot8 PASS. Dependency policy retains exactly the existing
+chrono exception; assurance and placeholder checks PASS. Three release binaries
+built in1m44s and bound by final-build-record.json.
+
+Ran: `protected-litter-phase-04` PASS: actual watershed event/control and independent
+water/heat/material/outlet/public readback, scientific mutations, restart,
+late failure, receiver, inventory/parser, connected CLI/worker and isolated
+controls, dry/snow and wheat controls, protected daily bytes and source/build
+stability. `runner-pairs-04` PASS: dry, snow, wheatlimited and wheatsufficient
+actualworker/uninterrupted/freshrestart/malformedresume/completedreplay against
+currentCLI daily JSON+manifest bytes. Durable evidence root remains
+`/home/roger/.cache/openwepp/release-domain-20261223`; these named directories
+retain the raw commands, receipts, inputs and three archived binaries.
+
+Ran: unchanged original `refreeze-v1` via `run-case.py` and the archived cab
+release executables, first CLI then worker. Both FAIL day2/lane1:
+`NG-E-003 resolved litter caloric branch`; worker additionally reports its
+child nonzero exit. CLI19.340294381s wall/19.313878user/.004999system;
+worker19.424273064s wall/19.375508user/.003528system. Both identity checks true.
+Raw evidence `refreeze-v1-cab-cli` and `refreeze-v1-cab-worker` retains original
+inputs, committed-prefix products, stdout/stderr, argv/cost and build custody.
+This error alone does not prove lower-Hl=0, exact endpoint, freezing, or a
+particular accepted event. No failure has been relabeled PASS.
+
+Static: same Sol correctness reviewer verified committed solverSHA6a544c7ac9a61426d7429ad874490bf82f4b90c0f5c66177c2bd899f16963ed5
+matches the cleared snapshot; no new integration finding. Original1800s physical
+exact-event witness remains OPEN/HOLD. Same Terra QA reviewer reconciled the
+terminal claims and original A–F matrix: no new contradiction under HOLD;
+component and stage evidence does not discharge broader ordinary/restart/cover/
+hydraulic/vegetation/connected/frozen-watershed obligations. Attributable
+format-normalized responses retained in `reviews/cab702f-followup.json`;
+these were static reviews before the final execution results, not execution
+acceptance or whole-release approval.
+
+Reassessment and prospective diagnostic checkpoint: current regression and
+protected behavior are functional milestones, but full A–F completion within
+remaining164minutes remains unestablished. Continue at the actual failing
+predicate, not a hypothetical lower-boundary extension. Authorize one diagnostic
+actual-input reproduction using observation-only code behind existing
+`test-instrumentation`, preserving cab default binaries and capturing the
+immutable accepted left ledger, failing trial/branch/tag/coordinate, actual
+owner/request/parameters, complete directional operands and physical/chart
+enthalpies. Instrumentation must not change a rate, selector, tolerance, guard,
+accepted state, retry or output publication. Retain base+patch and binary/input
+identities; the diagnostic is not a production acceptance run. Review the
+observation patch before execution; then decide a bounded correction from the
+actual evidence. No new scientific acceptance or clock allowance is granted.
