@@ -21,13 +21,14 @@ mod melt;
 mod resolved;
 pub use resolved::{
     ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
-    ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+    ColdThermalPrepared, GenericColdClock, LitterPhaseCoverReplay, NativeGroundCollapseReport,
     NativeGroundCommonNodeContactProjection, NativeGroundCommonNodeIntegralsReport,
     NativeGroundCommonNodeReport, NativeGroundCommonNodeStateReport, NativeGroundGenericColdClock,
     NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
     NativeGroundGenericColdEndpointSeal, NativeGroundMayClock, NativeGroundNightReport,
     NativeGroundRadiationCustody, NativeGroundRadiationInput, NativeGroundRemapReport,
     NativeGroundResolvedReport, prepare_cold_radiation_geometry, prepare_cold_thermal_optics,
+    replay_litter_phase_cover, validate_generic_cold_snapshot, validate_generic_endpoint_snapshot,
 };
 pub(crate) use resolved::{common_node_receipt_from_integrals, validate_common_node_owner_epoch};
 

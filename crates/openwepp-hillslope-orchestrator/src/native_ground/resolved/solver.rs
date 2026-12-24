@@ -5995,6 +5995,34 @@ mod tests {
             .expect("clock 52 typed validation");
         crate::native_energy_v4_typed::validate_thermal(&control_records[1], &before.parameters)
             .expect("clock 53 typed validation");
+        super::super::validate_litter_phase_cover_checkpoint(&control_records[0])
+            .expect("actual R58 clock-52 cover custody");
+        let mut wrong_post_cover = control_records[0].clone();
+        wrong_post_cover.post_cover = wrong_post_cover.pre_cover.clone();
+        assert!(super::super::validate_litter_phase_cover_checkpoint(&wrong_post_cover).is_err());
+        let mut corrupted_frost = control_records[0].clone();
+        corrupted_frost
+            .litter_phase
+            .as_deref_mut()
+            .expect("actual R58 history")
+            .history
+            .whole
+            .raw[14] += 1.0;
+        assert!(super::super::validate_litter_phase_cover_checkpoint(&corrupted_frost).is_err());
+        let mut foreign_endpoint = control_records[0].clone();
+        match &mut foreign_endpoint.identity.endpoint {
+            NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                endpoint.source.clock.ordinal = endpoint.source.clock.ordinal.saturating_add(1);
+            }
+            NativeGroundGenericColdEndpointSeal::Zero { source, .. } => {
+                source.clock.ordinal = source.clock.ordinal.saturating_add(1);
+            }
+            NativeGroundGenericColdEndpointSeal::Null => {
+                foreign_endpoint.identity.clock.ordinal =
+                    foreign_endpoint.identity.clock.ordinal.saturating_add(1);
+            }
+        }
+        assert!(super::super::validate_litter_phase_cover_checkpoint(&foreign_endpoint).is_err());
         assert_eq!(owner, before, "proposal leaves live actual owner unchanged");
 
         let error = {
@@ -10335,10 +10363,18 @@ println!(
                 "pre_snow": {
                     "mass_kg_m2": whole.start_state.snow.mass_kg_m2,
                     "enthalpy_j_m2": whole.start_state.snow.enthalpy_j_m2,
+                    "temperature_k": whole.start_state.snow.temperature_k,
+                    "thickness_m": whole.start_state.snow.mass_kg_m2 / 100.,
+                    "density_kg_m3": 100.,
+                    "age_days": whole.start_state.snow.age_days,
                 },
                 "post_snow": {
                     "mass_kg_m2": whole.end_state.snow.mass_kg_m2,
                     "enthalpy_j_m2": whole.end_state.snow.enthalpy_j_m2,
+                    "temperature_k": whole.end_state.snow.temperature_k,
+                    "thickness_m": whole.end_state.snow.mass_kg_m2 / 100.,
+                    "density_kg_m3": 100.,
+                    "age_days": whole.end_state.snow.age_days,
                 },
                 "endpoint_receipt": Value::Null,
                 "snow": {
@@ -10544,6 +10580,58 @@ println!(
         ground["enthalpy_j_m2"] =
             json!(ground["enthalpy_j_m2"].as_f64().expect("ground Hcal") + 1.);
         assert!(crate::native_energy_v4::validate_thermal_record(&retained_lower_offset).is_err());
+        crate::native_energy_v4::validate_litter_phase_history_snapshots(
+            &record,
+            &owner.parameters,
+        )
+        .expect("actual accepted R58 history passes canonical snapshot admission");
+        crate::native_energy_v4::validate_litter_phase_record_snow_custody(&record)
+            .expect("actual accepted R58 snow store custody");
+        let mut pre_thickness = record.clone();
+        pre_thickness["litter_phase"]["pre_snow"]["thickness_m"] = json!(0.125);
+        assert!(
+            crate::native_energy_v4::validate_litter_phase_record_snow_custody(&pre_thickness)
+                .is_err()
+        );
+        let mut post_density = record.clone();
+        post_density["litter_phase"]["post_snow"]["density_kg_m3"] = json!(99.);
+        assert!(
+            crate::native_energy_v4::validate_litter_phase_record_snow_custody(&post_density)
+                .is_err()
+        );
+        let mut inverse_cache = record.clone();
+        inverse_cache["litter_phase"]["phase_history"]["whole"]["start_state"]["litter"]["liquid_kg_m2"] =
+            json!(0.125);
+        assert!(
+            crate::native_energy_v4::validate_litter_phase_history_snapshots(
+                &inverse_cache,
+                &owner.parameters,
+            )
+            .is_err(),
+            "direct canonical validator rejects a copied litter cache without relying on raw closure"
+        );
+        let mut inverse_soil = record.clone();
+        inverse_soil["litter_phase"]["phase_history"]["whole"]["start_state"]["soil"][0]["liquid_kg_m2"] =
+            json!(0.125);
+        assert!(
+            crate::native_energy_v4::validate_litter_phase_history_snapshots(
+                &inverse_soil,
+                &owner.parameters,
+            )
+            .is_err(),
+            "direct canonical validator rejects a copied soil phase witness without raw mutation"
+        );
+        let mut inverse_snow = record.clone();
+        inverse_snow["litter_phase"]["phase_history"]["whole"]["start_state"]["snow"]["temperature_k"] =
+            json!(273.15);
+        assert!(
+            crate::native_energy_v4::validate_litter_phase_history_snapshots(
+                &inverse_snow,
+                &owner.parameters,
+            )
+            .is_err(),
+            "direct canonical snow snapshot validator rejects an altered thermal cache"
+        );
         crate::native_energy_v4::validate_thermal_record(&record)
             .expect("V7 shared thermal reducer must accept the complete one-clock R58 history");
     }

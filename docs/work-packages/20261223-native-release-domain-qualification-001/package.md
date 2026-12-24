@@ -27,17 +27,19 @@ source-stable,1712.764s wall; both original reviewers accepted the bounded fix.
 Full02 did not save RUST_MIN_STACK; verified default-stack evidence is the
 focused PASS25. The full02 pass is not current V7 development acceptance.
 
-Public V7 and authenticated restart remain incomplete. Shared accounting is
-preserved at local `7ef72dc069c3d3a8eac875c9dc7d3c138d86f66f`, after genuine
-behavioral RED at66ad14860. Focused24 and strict quality passed; full regression
-on7ef72dc completed3249PASS/1FAIL/42existing skips. The failure is an old short
-private witness used for an exact1800-second public-history mutation check;
-production timing precedence is correct. The narrow test correction now passes
-the focused failed test at default stack size; successful full regression is pending. This increment is not accepted until its current checks pass.
-Sole external Rust writer is /root/v7_restart_complete; public draft03 lives at
-/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/v7-public-draft-03.
-Root owns live integration, validation and this record. Public drafts remain
-unapplied, with positive endpoint/cover custody still incomplete. Original A–F bind.
+Public V7 and authenticated restart remain incomplete. Shared accounting was
+preserved at local `7ef72dc069c3d3a8eac875c9dc7d3c138d86f66f`; full01 on that
+source remains FAIL3249/1/42skips. The reviewed full-clock test-witness correction
+is local `baa35dc6187b7df94696731dd0b617ca6c2a9aae`. Its full02 now PASS3250,
+42existing skips, explicit default stack, source-stable1698.144s; doctests and
+strict fmt/Clippy also pass. Both original reviewers accept this bounded internal increment; this is not
+public V7 or release acceptance.
+The public V7 candidate is now integrated after that commit. Focused04 passes
+91tests and quality04 passes strict workspace/all-target Clippy and formatting,
+both source-stable; original Sol review06 accepts the live fixes. Root owns live
+source; external writers are finished. Current candidate is preserved by this
+local commit. Full public-candidate regression, genuine V7 day, fresh restart and
+original A–F release qualification remain open. Legacy Direct remains default.
 
 Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
 remain unchanged. No push, branch change or default activation. Legacy Direct
@@ -3206,3 +3208,152 @@ Static: original Sol accepted the narrow witness correction with no blocker in
 continuation-01/v7-reducer-test-fix-correctness-01.md. Freeze this internal
 candidate and run v7-reducer-full-02 plus doctests now; public drafting stays
 external. This is the required correction of full01, not release acceptance.
+
+### Corrected internal full regression and public preparation,15:32Z
+
+Ran on clean baa35dc6187b7df94696731dd0b617ca6c2a9aae:
+- v7-reducer-full-02:3250PASS/42existing skips across225binaries;1698.144139s
+  command wall,1633.773s tests,11913.085214s userCPU,496.877392s systemCPU;
+  source-stable, RUST_MIN_STACK:null.15:02:48.102672Z–15:31:06.288688Z.
+- v7-reducer-docs-02 PASS3.365444s, source-stable.
+- v7-reducer-quality-07 fmt+strict workspace/all-target Clippy PASS16.063918s,
+  source-stable. The earlier full01 failure remains retained, not relabeled.
+
+The test-only correction was accepted by original Sol in
+v7-reducer-test-fix-correctness-01.md. Original reviewers will verify the new
+terminal evidence against their unchanged internal production review; no fresh
+review wave or public acceptance is inferred.
+
+Static public review remains HOLD. Original Sol restart review02 found exact
+JSON integer rounding through f64 and missing R49 zero-ice retirement; owner
+review03 found fallible cover checking after mutation, incomplete pre/null snow
+geometry custody, and missing inherited cold/cover support. Draft fixes preserve
+integer kinds/bits, share R49 projection, validate before mutation, and retain
+canonical cache/temperature/covered-mass checks. Review04 confirmed affected
+production fixes but found an abbreviated clean test fixture and substantial
+duplicated cover replay. The fixture is corrected; the successor author is
+finishing one typed cover helper used by producer and reader. Root additionally
+requires explicit zero-receipt survivor semantics, not positive-mixture re-aging.
+All public changes remain uncompiled/unrun. Added component tests use the real
+clock52 fixture; they are ADDED, not PASS. Earlier external rustfmt attempt failed
+because rustfmt was not on the system PATH; root will use the pinned environment.
+
+Original QA restart review02 separately retains missing authentic V7 full-day,
+fresh restart, atomic lifecycle/no-extra-solve and old-version compatibility
+execution. Static code review cannot satisfy those obligations. Independent
+public raw reconstruction is assigned artifact-only to
+/root/v7_public_reconstruction; no numerical result is claimed.
+
+Source-custody preflight verified all10 draft03 base files exactly match7ef72dc.
+Live baa differs only in the reviewed test witness also carried by the draft.
+Integration must preserve that correction, run pinned formatting and the prepared
+v7-public-focused-01 selection, then strict checks and same-review fixes. The
+prepared public build script records clean source, actual toolchain/default
+features, explicit CLI/worker/watershed release targets, and durable binary copies.
+Required critical full regression remains a public-candidate obligation; diagnostic
+consumer execution during its edit loop cannot be labeled release qualification.
+
+### Prospective authentic V7 successor input
+
+Read-only extraction found no retained ordinary V7 day plus successor fixture.
+A separate three-day diagnostic now exists outside the live source at
+/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/refreeze-three-day-v1.
+Its first two days exactly preserve original refreeze-v1; day3 repeats day2's
+physical forcing/material under regenerated ordinary day/clock/receipt identities.
+It is DIAGNOSTIC_ONLY, not observed or calibrated; physical support is unestablished.
+No history or checkpoint was fabricated and the original refreeze predicate is
+unchanged. Input SHA f32a5751544047930db1e11154a3162b3fe87ea019bad421f465f2bc3f10a32e;
+runfile SHA000ba7061b85e76c7819c5de143dd4100b6080a8089cc61c9b5f78f15d8c0c85.
+Create-only generator and generation manifest preserve source/field deltas.
+
+Original QA input review01 found input/identity construction ready but held the
+missing restart procedure. execution-protocol.json now freezes CLI/worker arms,
+first stop atday1, fresh resume+stop atday2, trusted receipt hashes, day3 resume,
+malformed/completed replay, exact public-byte/prefix comparisons and source/build/
+environment custody. Same QA review02 PASS closes that procedural finding only.
+Candidate/build identity is recorded before actual execution, receipt placeholders
+resolve only from actual external stop receipts, and first scientific failure
+stops dependent arms without input retuning. No numerical run has occurred.
+Original two-day common-node surviving-snow freeze and all A–F remain mandatory.
+
+At15:31:59Z,337.850 additional minutes are charged and142.150 remain to17:54:08Z;
+prior458.213minutes remain separate. No waits deducted and concurrency counted once.
+Next action: finish/freeze the shared public helper, integrate and execute focused
+checks, diagnose authentic ordinary runs, and retain all unmet release obligations.
+
+### Public integration and correction-cycle reassessment,15:37Z
+
+All10 draft base files matched7ef; exact finalexternalpatch
+0a3fb2e655e740ba7298be8b914d0ba452943be45c11133e1f9fe2a9eff6e408
+was integrated with the already-reviewed phase57 witness preserved;
+v7-public-integration-01.json records every base/incoming/live hash.
+First pinnedfmt failed on `.1` syntax. The launcher then unnecessarily repeated
+that known parse error in focused01: compileFAIL10.425055s, no tests, stable.
+Root corrected `0.1`; focused02 compileFAIL21.894451s exposed a missing V7 type
+export, private thermal validator access and two JSON Value/Map mismatches.
+Those wiring/visibility corrections preserve the existing validation algorithm.
+Both failed attempts remain retained; quality01 had not run.
+
+Ran focused03:88selected,87PASS/1FAIL,36.413091s wall,15.528s tests, stable.
+The new actual-clock test's null-endpoint negative changed only proposalID;
+that is a valid local replay parameter, authenticated by the separate source
+reader, so the local helper correctly cannot reject it in isolation. Correct
+that negative to a foreign clock ordinal versus retained pre-cover clock,
+without weakening assertions, source authentication or physical guards. Its
+non-null branches already alter endpoint clock identity. Re-run the genuine
+52/53 transaction through late rollback and retry after this correction.
+
+After two unsuccessful correction cycles, continue with this concrete test
+witness fix, direct support-boundary tests requested by original Sol, strict
+Clippy/fmt and authentic consumer diagnostics. No solver/tolerance or acceptance
+change is authorized by these failures. Public workflow and original A–F remain
+HOLD. Original Sol review05 and QA internal-final review independently accept
+only the bounded internal baa full/docs/quality result.
+
+### Focused public candidate ready for authentic diagnostic build,15:44Z
+
+Ran focused04 PASS91/91 (1368unselected by focused filter),46.744499s command
+wall/35.647s tests, source-stable/default stack. This includes the actual52/53
+transaction through late rejection and retry, the corrected foreign-clock
+negative, complete snow geometry mutations, direct265K/fraction/covered-mass
+boundaries, positive weighted-age endpoint and zero survivor controls. Test-only
+patch9e7acfbcb625469badeccf351fc4b4eada2f9704710f85a7211ccd61bf49a380
+was applied only after exact live/base verification.
+
+Quality01 FAIL17.294875s (range-pattern and endpoint argument count); quality02
+FAIL24.545852s (runner style and inherited V4 attributes displaced during
+factoring). Existing exact-arithmetic allowance was restored to the shared V4
+material tail; no tolerance was added. Wire-field presence flags/closed visitors
+retain narrowly reasoned style allowances, not a blanket lint waiver. Quality03
+PASS13.907403s before added boundary tests, then quality04 PASS16.093115s on the
+terminal focused candidate; both strict full-workspace/all-target checks stable.
+Original Sol review06 accepts review05 live fixes, with public workflow/restart/
+full/release obligations explicitly open. All failed attempts remain retained.
+
+Independent auditor at
+/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/v7-independent-audit-01
+implements contract-derived raw history and distinct ordinary caloric checks.
+Original QA found phase/final-regime, duplicate identity and test-coverage gaps;
+those were corrected with pre-QA source and first failures preserved. A claimed
+unretained selftest PASS was not accepted. Root then ran pinned-selftest-01:
+exit0,0.092115s, exact Nix interpreter/hash/version/environment and all input
+before/after hashes retained. Original QA03 verifies this NONPHYSICALTEST receipt.
+Auditor SHA266b47f5c5513e6d93fddee7e4a3271194308b683f4c7ec90b03315486f6e043.
+No actual public V7 output was audited; old tags, hourly/day bridges and restart
+are explicit exclusions from this history-only auditor's claim.
+
+### Storage scope06 preparation intent
+
+The next build is blocked by the unchanged110GB /tmp admission reserve: observed
+free81.887GB after full02 and edit-loop compilation. Completed full02 scratch
+/tmp/owc.WA8KTJ contains138 single-link363,935,800-byte native-test-binary copies
+(about50.2GB total). Full01 /tmp/owc.DRQYuv and its failed result remain untouched.
+Prepare a fresh exact-path/hash/stat manifest for ONLY these completed full02
+copies; preserve each unique exact executable durably under
+/workdir/.cache/openwepp/retained-release-domain-r58-reducer-01 with recorded
+source baa, mode and byte verification. Root owns retention until release-domain
+recovery/reproduction obligations end. All other scratch inputs/outputs/symlinks
+are protected and must compare unchanged. Independent review precedes any unlink;
+actual ancestor heavy lease, privileged read-only live-user checks, per-action
+identity/hash/custody checks and fsynced journals remain mandatory. No reserve
+reduction, source deletion, broad target cleanup or pin release is authorized.

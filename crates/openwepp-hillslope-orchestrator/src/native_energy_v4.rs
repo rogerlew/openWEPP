@@ -1,5 +1,6 @@
 //! Raw SC47 owner epochs. No advertised balance is an input.
 #![allow(clippy::many_single_char_names)] // H/Q and signed leaf operands follow the contract notation.
+use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -880,7 +881,10 @@ pub fn reduce_native_daily_energy_v4(document: &Value) -> Result<EnergyAccountin
     })
 }
 /// Pre-commit thermal admission uses the identical raw leaf and epoch equations.
-pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
+///
+/// # Errors
+/// Rejects malformed records, invalid owner custody, or failed conservation.
+pub fn validate_thermal_record(record: &Value) -> Result<()> {
     let kind = get(record, "kind")?
         .as_str()
         .ok_or(NativeEnergyError::Serialize)?;
@@ -921,6 +925,164 @@ pub(crate) fn validate_thermal_record(record: &Value) -> Result<()> {
     let mut book = Books::default();
     raw.apply(&mut book, &a, &b)?;
     book.finish(&b)?;
+    Ok(())
+}
+
+/// Re-admits every R58 history owner snapshot through the same canonical
+/// native-ground seed/inverse path used for physical state construction.  The
+/// public reader calls this after closed-history/raw validation, so a closed
+/// ledger can never authorize an impossible litter/soil cache.
+pub fn validate_litter_phase_history_snapshots(
+    record: &Value,
+    parameters: &crate::native_ground::NativeGroundParameters,
+) -> Result<()> {
+    let body = get(record, "litter_phase")?;
+    let history = get(body, "phase_history")?;
+    let mut snapshots = Vec::new();
+    for event in get(history, "events")?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?
+    {
+        snapshots.push(get(event, "state")?);
+    }
+    for interval in get(history, "intervals")?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?
+    {
+        snapshots.push(get(interval, "start_state")?);
+        snapshots.push(get(interval, "end_state")?);
+    }
+    let whole = get(history, "whole")?;
+    snapshots.push(get(whole, "start_state")?);
+    snapshots.push(get(whole, "end_state")?);
+    for snapshot in snapshots {
+        validate_litter_phase_owner_snapshot(snapshot, parameters)?;
+    }
+    Ok(())
+}
+
+/// Bind R58's first/last thermal owners to the ordinary clock snow custody.
+/// Positive endpoint provenance is admitted by the source-bound runner before
+/// this physical readback; this helper never invents a receipt identity.
+pub fn validate_litter_phase_record_snow_custody(record: &Value) -> Result<()> {
+    let body = get(record, "litter_phase")?;
+    let history = get(body, "phase_history")?;
+    let whole = get(history, "whole")?;
+    let start = get(get(whole, "start_state")?, "snow")?;
+    let end = get(get(whole, "end_state")?, "snow")?;
+    let pre = get(body, "pre_snow")?;
+    for key in ["mass_kg_m2", "enthalpy_j_m2", "temperature_k", "age_days"] {
+        eq(n(start, key)?, n(pre, key)?)?;
+    }
+    validate_litter_phase_cold_snapshot(pre)?;
+    let endpoint = get(body, "endpoint_receipt")?;
+    let post = get(body, "post_snow")?;
+    // A sealed zero receipt retains source/clock identity but does not change
+    // the survivor.  It therefore has the same complete M/H/T/age/geometry
+    // readback as null; only a positive endpoint takes the arrival path.
+    if endpoint.is_null() || n(endpoint, "mass_kg_m2")? == 0. {
+        for key in ["mass_kg_m2", "enthalpy_j_m2", "temperature_k", "age_days"] {
+            eq(n(end, key)?, n(post, key)?)?;
+        }
+        validate_litter_phase_cold_snapshot(post)?;
+    }
+    Ok(())
+}
+
+/// Published snow state is a canonical one-volume generic-cold store, not an
+/// independently fitted geometry.  The history stores M/H/T/age while the
+/// ordinary record also retains the canonical thickness and density.
+fn validate_litter_phase_cold_snapshot(snow: &Value) -> Result<()> {
+    let mass = n(snow, "mass_kg_m2")?;
+    crate::native_ground::validate_generic_cold_snapshot(
+        mass,
+        n(snow, "enthalpy_j_m2")?,
+        n(snow, "temperature_k")?,
+        n(snow, "age_days")?,
+    )
+    .map_err(|_| NativeEnergyError::Serialize)?;
+    eq(n(snow, "thickness_m")?, mass / 100.)?;
+    eq(n(snow, "density_kg_m3")?, 100.)
+}
+
+fn validate_litter_phase_owner_snapshot(
+    snapshot: &Value,
+    parameters: &crate::native_ground::NativeGroundParameters,
+) -> Result<()> {
+    let litter = get(snapshot, "litter")?;
+    let soil = get(snapshot, "soil")?
+        .as_array()
+        .ok_or(NativeEnergyError::Serialize)?;
+    if soil.len() != 10 {
+        return invalid();
+    }
+    let liquid = n(litter, "liquid_kg_m2")?;
+    let ice = n(litter, "ice_kg_m2")?;
+    let caloric = n(litter, "caloric_enthalpy_j_m2")?;
+    let total = n(litter, "total_kg_m2")?;
+    let capacity = 1000. * 0.12 * parameters.litter_depth_m;
+    if !(total > 0. && total < capacity)
+        || litter.get("capacity_state").and_then(Value::as_str) != Some("Free")
+    {
+        return invalid();
+    }
+    let capacity_state = crate::native_ground::NativeGroundCapacityState::Free;
+    let state = crate::native_ground::NativeGroundState {
+        litter: crate::native_ground::NativeGroundLitter {
+            total_water: AreaMass::try_new(total).map_err(|_| NativeEnergyError::Serialize)?,
+            capacity_state,
+            liquid: AreaMass::try_new(liquid).map_err(|_| NativeEnergyError::Serialize)?,
+            ice: AreaMass::try_new(ice).map_err(|_| NativeEnergyError::Serialize)?,
+            enthalpy: AreaEnergy::try_new(caloric).map_err(|_| NativeEnergyError::Serialize)?,
+            temperature: TemperatureKelvin::try_new(n(litter, "temperature_k")?)
+                .map_err(|_| NativeEnergyError::Serialize)?,
+        },
+        soil: soil
+            .iter()
+            .map(|layer| {
+                Ok(crate::native_ground::NativeGroundSoilLayer {
+                    total_water: AreaMass::try_new(n(layer, "total_water_kg_m2")?)
+                        .map_err(|_| NativeEnergyError::Serialize)?,
+                    enthalpy: AreaEnergy::try_new(n(layer, "enthalpy_j_m2")?)
+                        .map_err(|_| NativeEnergyError::Serialize)?,
+                    temperature: TemperatureKelvin::try_new(n(layer, "temperature_k")?)
+                        .map_err(|_| NativeEnergyError::Serialize)?,
+                })
+            })
+            .collect::<Result<Vec<_>>>()?,
+    };
+    state
+        .validate(parameters)
+        .map_err(|_| NativeEnergyError::Serialize)?;
+    // Revision 58 retains physical H solely as projection/audit lineage.  Hcal
+    // is the canonical inverse coordinate; never feed physical H back through
+    // the state inverse or turn a retained lower-boundary offset into state.
+    if !n(litter, "physical_enthalpy_j_m2")?.is_finite() {
+        return invalid();
+    }
+    let phases = crate::native_ground::project_native_ground_soil_phases(&state, parameters)
+        .map_err(|_| NativeEnergyError::Serialize)?;
+    for (actual, phase) in soil.iter().zip(phases) {
+        if n(actual, "temperature_k")? <= 273.15 || phase.ice.as_kg_m2() != 0. {
+            return invalid();
+        }
+        eq(n(actual, "liquid_kg_m2")?, phase.liquid.as_kg_m2())?;
+        eq(n(actual, "ice_kg_m2")?, phase.ice.as_kg_m2())?;
+    }
+    let snow = get(snapshot, "snow")?;
+    let mass = n(snow, "mass_kg_m2")?;
+    let enthalpy = n(snow, "enthalpy_j_m2")?;
+    let age = n(snow, "age_days")?;
+    if enthalpy >= 0. {
+        return invalid();
+    }
+    crate::native_ground::validate_generic_cold_snapshot(
+        mass,
+        enthalpy,
+        n(snow, "temperature_k")?,
+        age,
+    )
+    .map_err(|_| NativeEnergyError::Serialize)?;
     Ok(())
 }
 
@@ -1846,6 +2008,22 @@ mod tests {
             });
         }
         raw
+    }
+    #[test]
+    fn v7_zero_endpoint_retains_complete_thermal_survivor_custody() {
+        let snow = serde_json::json!({
+            "mass_kg_m2": 2.0, "enthalpy_j_m2": -4200.0,
+            "temperature_k": 272.15, "age_days": 4.0,
+            "thickness_m": 0.02, "density_kg_m3": 100.0,
+        });
+        let mut record = serde_json::json!({"litter_phase": {
+            "pre_snow": snow.clone(), "post_snow": snow.clone(),
+            "endpoint_receipt": {"mass_kg_m2": 0.0, "enthalpy_j_m2": 0.0},
+            "phase_history": {"whole": {"start_state": {"snow": snow.clone()}, "end_state": {"snow": snow}}},
+        }});
+        assert!(validate_litter_phase_record_snow_custody(&record).is_ok());
+        record["litter_phase"]["post_snow"]["age_days"] = 5.0.into();
+        assert!(validate_litter_phase_record_snow_custody(&record).is_err());
     }
     #[test]
     fn sc47_raw_epoch_actual_r5_corrected_receipt_reconstruction() {

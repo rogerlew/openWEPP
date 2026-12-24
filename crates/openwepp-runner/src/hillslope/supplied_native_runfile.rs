@@ -25,8 +25,9 @@ use super::supplied_native::{self, SuppliedNativeGroundRunV1};
 use super::supplied_native_publication::{
     AtomicCreateOnly, NativeDayPublication, NativeDayV2Source, atomic_create_only,
     authenticated_v4_checkpoint_witness, authenticated_v5_checkpoint_witness,
-    authenticated_v6_checkpoint_witness, preview_native_day_manifest, publish_native_day,
-    read_regular, recover_authenticated_native_day,
+    authenticated_v6_checkpoint_witness, authenticated_v7_checkpoint_witness,
+    preview_native_day_manifest, publish_native_day, read_regular,
+    recover_authenticated_native_day,
 };
 
 const NATIVE_KEY: &str = "supplied_native_ground_v1";
@@ -2318,6 +2319,19 @@ pub(super) fn select_and_execute(
                             .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
                     )
                     .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+                    let expected_v7 = authenticated_v7_checkpoint_witness(
+                        &sink,
+                        &context.committed_sink_sha256,
+                        &fresh_column.parameters,
+                        context.committed_day_ordinal,
+                        context.committed_day_interval_id,
+                        context
+                            .committed_day_ordinal
+                            .checked_add(1)
+                            .and_then(|day| day.checked_mul(48))
+                            .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+                    )
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
                     let restore_inputs = DirectSuppliedNativeV2RestoreInputs {
                         cold_run: &cold_run,
                         percolation: &percolation,
@@ -2325,6 +2339,7 @@ pub(super) fn select_and_execute(
                         expected_supplied_receipt_ids: &expected_receipt_ids,
                         expected_request_interval_ids: &expected_request_interval_ids,
                         expected_v4: expected_v4.as_ref(),
+                        expected_v7: expected_v7.as_ref(),
                     };
                     // Authenticate every checkpoint predicate on an isolated
                     // frame before a final-only stop may return.  A poison
@@ -2494,6 +2509,19 @@ pub(super) fn select_and_execute(
                     .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
             )
             .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+            let expected_v7 = authenticated_v7_checkpoint_witness(
+                &committed_sink,
+                &context.committed_sink_sha256,
+                &fresh_column.parameters,
+                context.committed_day_ordinal,
+                context.committed_day_interval_id,
+                context
+                    .committed_day_ordinal
+                    .checked_add(1)
+                    .and_then(|day| day.checked_mul(48))
+                    .ok_or_else(|| admission("supplied_native_v2.restart_cursor"))?,
+            )
+            .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
             let restore_inputs = DirectSuppliedNativeV2RestoreInputs {
                 cold_run: &cold_run,
                 percolation: &percolation,
@@ -2501,6 +2529,7 @@ pub(super) fn select_and_execute(
                 expected_supplied_receipt_ids: &expected_receipt_ids,
                 expected_request_interval_ids: &expected_request_interval_ids,
                 expected_v4: expected_v4.as_ref(),
+                expected_v7: expected_v7.as_ref(),
             };
             if !restored_from_transaction {
                 let mut validation_frame = frame.clone();
@@ -2640,6 +2669,15 @@ pub(super) fn select_and_execute(
                         hours,
                     )
                     .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+                    authenticated_v7_checkpoint_witness(
+                        sink,
+                        &sha256_bytes_hex(sink),
+                        &fresh_column.parameters,
+                        day.identity.day_ordinal,
+                        day.identity.day_interval_id,
+                        hours,
+                    )
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
                     predecessor = Some((
                         value
                             .get("final_state")
@@ -2711,7 +2749,10 @@ pub(super) fn select_and_execute(
                 &supplied_digest,
                 "supplied_native_v2.binding_snapshot",
             )?;
-            let sink = if result.has_common_node_continuation() {
+            let sink = if result.has_litter_phase_continuation() {
+                openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v7(&result)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?
+            } else if result.has_common_node_continuation() {
                 openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v4(&result)
                     .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?
             } else if result.has_phase_continuation() {
@@ -2746,9 +2787,9 @@ pub(super) fn select_and_execute(
                         .get(index)
                         .ok_or_else(|| admission("supplied_native_v2.cold_run"))?,
                 }),
-                v4_parameters: result
-                    .has_common_node_continuation()
-                    .then(|| result.result().inventory().admitted_parameters()),
+                v4_parameters: (result.has_common_node_continuation()
+                    || result.has_litter_phase_continuation())
+                .then(|| result.result().inventory().admitted_parameters()),
             };
             if stop_after_commit {
                 let manifest_bytes = preview_native_day_manifest(&publication)
@@ -13218,6 +13259,7 @@ mod tests {
             expected_supplied_receipt_ids: &receipts,
             expected_request_interval_ids: &requests,
             expected_v4: Some(&expected),
+            expected_v7: None,
         };
         let ordered_bytes = String::from_utf8(checkpoint.clone())
             .expect("wrapper UTF-8")

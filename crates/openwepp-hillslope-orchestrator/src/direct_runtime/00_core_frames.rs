@@ -2152,7 +2152,7 @@ impl DirectNativeDailyInventory {
         let owner_epoch_proof = if self
             .generic_cold_records
             .iter()
-            .any(|c| c.common_node().is_some())
+            .any(|c| c.common_node().is_some() || c.has_litter_phase_history())
         {
             Some(crate::native_energy_v4_typed::reduce(self).map_err(|_| {
                 DirectRuntimeError::DirectDomainViolation {
@@ -3237,6 +3237,10 @@ pub struct DirectSuppliedNativeV2RestoreInputs<'a> {
     /// before Direct is permitted to install the restored owner.  This is a
     /// transient comparison witness, never checkpoint state.
     pub expected_v4: Option<&'a DirectSuppliedNativeV2ExpectedV4>,
+    /// V7 is the authenticated public projection for a retained litter-phase
+    /// day.  It is deliberately transient: the checkpoint cannot nominate
+    /// either its terminal owners or its history custody.
+    pub expected_v7: Option<&'a DirectSuppliedNativeV2ExpectedV7>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -3280,6 +3284,25 @@ pub struct DirectSuppliedNativeV2ExpectedV4 {
     pub terminal_cover: serde_json::Value,
 }
 
+/// Fresh V7 public custody, constructed only after the runner has authenticated
+/// the sink, manifest and source-bound V7 grammar.  `v4_*` retain Revision-49
+/// history custody for mixed days; null/empty is itself the no-common witness.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectSuppliedNativeV2ExpectedV7 {
+    pub sink_sha256: String,
+    pub committed_day_ordinal: u64,
+    pub committed_day_interval_id: u64,
+    pub next_clock_ordinal: u64,
+    pub terminal_ground: serde_json::Value,
+    pub terminal_snow: serde_json::Value,
+    pub terminal_cover: serde_json::Value,
+    pub litter_clock_ids: serde_json::Value,
+    pub v4_basis: serde_json::Value,
+    pub common_node: serde_json::Value,
+    pub event_clock_ids: serde_json::Value,
+    pub clock_cursor: u64,
+}
+
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DirectSuppliedNativeV2CheckpointV2Dto {
@@ -3307,6 +3330,21 @@ struct DirectSuppliedNativeV2CheckpointV2Dto {
     clock_cursor: u64,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DirectSuppliedNativeV2CheckpointV3Dto {
+    schema: String, version: u8, run_id: u64, hillslope_id: u32, lane_id: u32,
+    binding: crate::supplied_native_contract::Binding, runfile_sha256: String,
+    supplied_sha256: String, committed_day_ordinal: u64,
+    committed_day_interval_id: u64, next_clock_ordinal: u64,
+    committed_sink_sha256: String, committed_day_manifest_sha256: String,
+    supplied_receipt_ids: Vec<String>, consumer_checkpoint: Vec<u8>,
+    plant_water_stress_bits: u64, static_references: DirectNativeStaticHydraulicReferences,
+    optical_assets: DirectNativeOpticalAssetIdentities, sink_version: u8,
+    v4_basis: serde_json::Value, common_node: serde_json::Value,
+    event_clock_ids: serde_json::Value, clock_cursor: u64,
+}
+
 #[derive(serde::Deserialize)]
 struct DirectSuppliedNativeV2CheckpointHeader {
     schema: String,
@@ -3318,6 +3356,36 @@ fn canonical_sha256(value: &str) -> bool {
         && value.bytes().all(|byte| {
             byte.is_ascii_digit() || (byte.is_ascii_lowercase() && byte.is_ascii_hexdigit())
         })
+}
+
+/// Public checkpoint custody retains JSON numeric scalar bit patterns.  JSON
+/// `Value` equality intentionally treats `-0.0 == 0.0`; restart custody does
+/// not.  This is limited to the new V7 witness so V1/V2 behavior remains
+/// byte-for-byte and predicate-for-predicate unchanged.
+fn v7_custody_value_eq(left: &serde_json::Value, right: &serde_json::Value) -> bool {
+    match (left, right) {
+        (serde_json::Value::Number(left), serde_json::Value::Number(right)) => {
+            let left_integer = left.is_i64() || left.is_u64();
+            let right_integer = right.is_i64() || right.is_u64();
+            match (left_integer, right_integer) {
+                // Clock/cursor identity is integral custody.  Never route it
+                // through f64: values above 2^53 can otherwise collapse.
+                (true, true) => left == right,
+                // A JSON integer and a JSON float have distinct custody even
+                // when their numeric values happen to compare equal.
+                (true, false) | (false, true) => false,
+                (false, false) => match (left.as_f64(), right.as_f64()) {
+                    (Some(left), Some(right)) => left.to_bits() == right.to_bits(),
+                    _ => false,
+                },
+            }
+        }
+        (serde_json::Value::Array(left), serde_json::Value::Array(right)) => left.len() == right.len()
+            && left.iter().zip(right).all(|(left, right)| v7_custody_value_eq(left, right)),
+        (serde_json::Value::Object(left), serde_json::Value::Object(right)) => left.len() == right.len()
+            && left.iter().all(|(key, value)| right.get(key).is_some_and(|other| v7_custody_value_eq(value, other))),
+        _ => left == right,
+    }
 }
 
 fn v4_checkpoint_metadata(
@@ -3398,6 +3466,41 @@ fn v4_checkpoint_metadata(
         )?,
         terminal_snow: native_ground_snow_value(terminal_record.post_snow()),
         terminal_cover: snow_cover_value(terminal_record.post_cover()),
+    }))
+}
+
+fn v7_checkpoint_metadata(
+    inventory: &DirectNativeDailyInventory,
+    sink_sha256: &str,
+    committed_day_ordinal: u64,
+    committed_day_interval_id: u64,
+    clock_cursor: u64,
+) -> Result<Option<DirectSuppliedNativeV2ExpectedV7>, DirectRuntimeError> {
+    let litter_clock_ids: Vec<_> = inventory.generic_cold_records.iter()
+        .filter(|record| record.has_litter_phase_history())
+        .map(|record| {
+            let clock = record.identity().clock();
+            serde_json::json!({"tile": clock.tile, "provider": clock.provider,
+                "ordinal": clock.ordinal, "exact_start_seconds": clock.exact_start_seconds,
+                "exact_end_seconds": clock.exact_end_seconds})
+        }).collect();
+    if litter_clock_ids.is_empty() { return Ok(None); }
+    let terminal = inventory.generic_cold_records.last().ok_or(DirectRuntimeError::DirectDomainViolation {
+        field: "supplied_native_v2.checkpoint.v7_terminal",
+    })?;
+    let v4 = v4_checkpoint_metadata(inventory, sink_sha256, clock_cursor)?;
+    let (v4_basis, common_node, event_clock_ids) = match v4 {
+        Some(v4) => (v4.v4_basis, v4.common_node, v4.event_clock_ids),
+        None => (serde_json::Value::Null, serde_json::Value::Null, serde_json::Value::Array(Vec::new())),
+    };
+    Ok(Some(DirectSuppliedNativeV2ExpectedV7 {
+        sink_sha256: sink_sha256.into(), committed_day_ordinal, committed_day_interval_id,
+        next_clock_ordinal: clock_cursor,
+        terminal_ground: native_ground_state_value(&inventory.final_state, &inventory.final_soil_phase)?,
+        terminal_snow: native_ground_snow_value(terminal.post_snow()),
+        terminal_cover: snow_cover_value(terminal.post_cover()),
+        litter_clock_ids: serde_json::Value::Array(litter_clock_ids),
+        v4_basis, common_node, event_clock_ids, clock_cursor,
     }))
 }
 
@@ -5320,12 +5423,32 @@ impl DirectRunFrame {
             static_references: DirectNativeStaticHydraulicReferences::project(audit),
             optical_assets: DirectNativeOpticalAssetIdentities::current(),
         };
-        let metadata = v4_checkpoint_metadata(
+        let v7_metadata = v7_checkpoint_metadata(
             inventory,
             &context.committed_sink_sha256,
+            context.committed_day_ordinal,
+            context.committed_day_interval_id,
             next_clock_ordinal,
         )?;
-        let bytes = if let Some(metadata) = metadata {
+        let bytes = if let Some(metadata) = v7_metadata {
+            serde_json::to_vec(&DirectSuppliedNativeV2CheckpointV3Dto {
+                schema: dto.schema, version: 3, run_id: dto.run_id, hillslope_id: dto.hillslope_id,
+                lane_id: dto.lane_id, binding: dto.binding, runfile_sha256: dto.runfile_sha256,
+                supplied_sha256: dto.supplied_sha256, committed_day_ordinal: dto.committed_day_ordinal,
+                committed_day_interval_id: dto.committed_day_interval_id,
+                next_clock_ordinal: dto.next_clock_ordinal,
+                committed_sink_sha256: dto.committed_sink_sha256,
+                committed_day_manifest_sha256: dto.committed_day_manifest_sha256,
+                supplied_receipt_ids: dto.supplied_receipt_ids,
+                consumer_checkpoint: dto.consumer_checkpoint,
+                plant_water_stress_bits: dto.plant_water_stress_bits,
+                static_references: dto.static_references, optical_assets: dto.optical_assets,
+                sink_version: 7, v4_basis: metadata.v4_basis, common_node: metadata.common_node,
+                event_clock_ids: metadata.event_clock_ids, clock_cursor: metadata.clock_cursor,
+            })
+        } else if let Some(metadata) = v4_checkpoint_metadata(
+            inventory, &context.committed_sink_sha256, next_clock_ordinal,
+        )? {
             serde_json::to_vec(&DirectSuppliedNativeV2CheckpointV2Dto {
                 schema: dto.schema,
                 version: 2,
@@ -5383,7 +5506,7 @@ impl DirectRunFrame {
                 field: "supplied_native_v2.checkpoint.schema",
             });
         }
-        let (dto, expected_v4, canonical_bytes) = if header.version == 1 {
+        let (dto, expected_v4, expected_v7, canonical_bytes) = if header.version == 1 {
             let dto: DirectSuppliedNativeV2CheckpointV1Dto = serde_json::from_slice(bytes)
                 .map_err(|_| DirectRuntimeError::DirectDomainViolation {
                     field: "supplied_native_v2.checkpoint.deserialize",
@@ -5393,7 +5516,7 @@ impl DirectRunFrame {
                     field: "supplied_native_v2.checkpoint.encoding",
                 }
             })?;
-            (dto, None, canonical)
+            (dto, None, None, canonical)
         } else if header.version == 2 {
             let v2: DirectSuppliedNativeV2CheckpointV2Dto =
                 serde_json::from_slice(bytes).map_err(|_| {
@@ -5442,9 +5565,46 @@ impl DirectRunFrame {
                     static_references: v2.static_references,
                     optical_assets: v2.optical_assets,
                 },
-                Some(expected),
+                Some(expected), None,
                 canonical,
             )
+        } else if header.version == 3 {
+            let v3: DirectSuppliedNativeV2CheckpointV3Dto = serde_json::from_slice(bytes).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.deserialize" })?;
+            let expected = inputs.expected_v7.ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_witness" })?;
+            let first_ordinal = expected.committed_day_ordinal.checked_mul(48).ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_clock_ids" })?;
+            let ids = expected.litter_clock_ids.as_array().ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_clock_ids" })?;
+            let mut prior = None;
+            if ids.is_empty() || ids.len() > 48 || ids.iter().any(|id| {
+                let Some(id) = id.as_object() else { return true; };
+                let ordinal = id.get("ordinal").and_then(serde_json::Value::as_u64);
+                let start = id.get("exact_start_seconds").and_then(serde_json::Value::as_u64);
+                let end = id.get("exact_end_seconds").and_then(serde_json::Value::as_u64);
+                let invalid = ordinal.is_none_or(|ordinal| ordinal < first_ordinal || ordinal >= first_ordinal.saturating_add(48))
+                    || start.is_none() || end.is_none_or(|end| start.is_none_or(|start| end.checked_sub(start) != Some(1800)));
+                let duplicate_or_unordered = ordinal.is_some_and(|ordinal| prior.replace(ordinal).is_some_and(|previous| previous >= ordinal));
+                invalid || duplicate_or_unordered
+            }) { return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_clock_ids" }); }
+            if v3.sink_version != 7 || v3.committed_sink_sha256 != expected.sink_sha256
+                || v3.committed_day_ordinal != expected.committed_day_ordinal
+                || v3.committed_day_interval_id != expected.committed_day_interval_id
+                || v3.next_clock_ordinal != expected.next_clock_ordinal
+                || !v7_custody_value_eq(&v3.v4_basis, &expected.v4_basis)
+                || !v7_custody_value_eq(&v3.common_node, &expected.common_node)
+                || !v7_custody_value_eq(&v3.event_clock_ids, &expected.event_clock_ids)
+                || v3.clock_cursor != expected.clock_cursor || v3.clock_cursor != v3.next_clock_ordinal {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_custody" });
+            }
+            let canonical = serde_json::to_vec(&v3).map_err(|_| DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.encoding" })?;
+            (DirectSuppliedNativeV2CheckpointV1Dto {
+                schema: v3.schema, version: v3.version, run_id: v3.run_id, hillslope_id: v3.hillslope_id,
+                lane_id: v3.lane_id, binding: v3.binding, runfile_sha256: v3.runfile_sha256,
+                supplied_sha256: v3.supplied_sha256, committed_day_ordinal: v3.committed_day_ordinal,
+                committed_day_interval_id: v3.committed_day_interval_id, next_clock_ordinal: v3.next_clock_ordinal,
+                committed_sink_sha256: v3.committed_sink_sha256, committed_day_manifest_sha256: v3.committed_day_manifest_sha256,
+                supplied_receipt_ids: v3.supplied_receipt_ids, consumer_checkpoint: v3.consumer_checkpoint,
+                plant_water_stress_bits: v3.plant_water_stress_bits, static_references: v3.static_references,
+                optical_assets: v3.optical_assets,
+            }, None, Some(expected), canonical)
         } else {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v2.checkpoint.version",
@@ -5468,7 +5628,7 @@ impl DirectRunFrame {
                     upstream: "preconstructed supplied native owner",
                 })?;
         if dto.schema != "openwepp.supplied-native-v2-restart"
-            || !matches!(dto.version, 1 | 2)
+            || !matches!(dto.version, 1..=3)
             || dto.run_id != self.identity.run_id
             || dto.hillslope_id != self.identity.hillslope_id
             || dto.lane_id != lane.lane_id
@@ -5517,8 +5677,9 @@ impl DirectRunFrame {
                 field: "supplied_native_v2.checkpoint.binding",
             });
         }
-        if (dto.version == 1 && inputs.expected_v4.is_some())
-            || (dto.version == 2 && expected_v4.is_none())
+        if (dto.version == 1 && (inputs.expected_v4.is_some() || inputs.expected_v7.is_some()))
+            || (dto.version == 2 && (expected_v4.is_none() || inputs.expected_v7.is_some()))
+            || (dto.version == 3 && (expected_v7.is_none() || inputs.expected_v4.is_some()))
         {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "supplied_native_v2.checkpoint.v4_version",
@@ -5550,6 +5711,15 @@ impl DirectRunFrame {
                 return Err(DirectRuntimeError::DirectDomainViolation {
                     field: "supplied_native_v2.checkpoint.v4_terminal",
                 });
+            }
+        }
+        if let Some(expected) = expected_v7 {
+            let phases = restored.soil_phase_snapshot().map_err(DirectRuntimeError::NativeGroundAdmission)?;
+            let cover = restored.generic_cold_cover().ok_or(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_terminal_cover" })?;
+            if !v7_custody_value_eq(&native_ground_state_value(restored.state(), &phases)?, &expected.terminal_ground)
+                || !v7_custody_value_eq(&native_ground_snow_value(restored.generic_cold_terminal_snow()), &expected.terminal_snow)
+                || !v7_custody_value_eq(&snow_cover_value(cover), &expected.terminal_cover) {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "supplied_native_v2.checkpoint.v7_terminal" });
             }
         }
         let ws = f64::from_bits(dto.plant_water_stress_bits);
@@ -7959,5 +8129,24 @@ impl DirectPhaseView<'_> {
     #[must_use]
     pub fn publication_frame(&self) -> &DirectPublicationFrame {
         self.publication
+    }
+}
+
+#[cfg(test)]
+mod v7_custody_tests {
+    use super::v7_custody_value_eq;
+
+    #[test]
+    fn v7_custody_numbers_preserve_scalar_kind_and_bits() {
+        let high_a = serde_json::json!(9_007_199_254_740_992_u64);
+        let high_b = serde_json::json!(9_007_199_254_740_993_u64);
+        let integer = serde_json::json!(1_u64);
+        let float = serde_json::json!(1.0_f64);
+        let positive_zero = serde_json::json!(0.0_f64);
+        let negative_zero = serde_json::json!(-0.0_f64);
+        assert!(v7_custody_value_eq(&high_a, &high_a));
+        assert!(!v7_custody_value_eq(&high_a, &high_b));
+        assert!(!v7_custody_value_eq(&integer, &float));
+        assert!(!v7_custody_value_eq(&positive_zero, &negative_zero));
     }
 }

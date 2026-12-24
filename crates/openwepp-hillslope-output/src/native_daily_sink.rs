@@ -977,6 +977,7 @@ pub fn render_native_daily_sink_v2(
     let custody = joined.custody();
     if result.origin() != openwepp_hillslope_orchestrator::DirectSuppliedNativeDailyOrigin::V2Cold
         || clocks.len() != 48
+        || joined.has_litter_phase_continuation()
         || result.receipt_count() != 24
         || custody.run_id != result.run_id()
         || custody.day_ordinal != result.day_index() as u64
@@ -1132,7 +1133,7 @@ fn render_native_daily_sink_phase_inner(
     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
     permit_common_node: bool,
 ) -> Result<Vec<u8>, NativeDailySinkError> {
-    if !joined.has_phase_continuation() {
+    if !joined.has_phase_continuation() || joined.has_litter_phase_continuation() {
         return bad("native_daily_v3.phase");
     }
     // V3 has no segmented common-node grammar.  Refuse rather than omit the
@@ -1237,9 +1238,28 @@ fn render_native_daily_sink_phase_inner(
 pub fn render_native_daily_sink_v4(
     joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
 ) -> Result<Vec<u8>, NativeDailySinkError> {
-    if !joined.has_common_node_continuation() {
+    if !joined.has_common_node_continuation() || joined.has_litter_phase_continuation() {
         return bad("native_daily_v4.common_node");
     }
+    render_native_daily_sink_v4_or_v7(joined, false)
+}
+
+/// Revision-58 public wire.  V7 is selected only for a retained accepted
+/// history; V4 never relabels or accepts that history.
+pub fn render_native_daily_sink_v7(
+    joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+) -> Result<Vec<u8>, NativeDailySinkError> {
+    if !joined.has_litter_phase_continuation() {
+        return bad("native_daily_v7.litter_phase");
+    }
+    render_native_daily_sink_v4_or_v7(joined, true)
+}
+
+#[allow(clippy::too_many_lines)] // V4/V7 share one closed 48-clock transaction, selected before rendering.
+fn render_native_daily_sink_v4_or_v7(
+    joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
+    v7: bool,
+) -> Result<Vec<u8>, NativeDailySinkError> {
     let inward_drainage = v3_inward_drainage(joined.clocks());
     let bytes = render_native_daily_sink_inner(
         joined.result(),
@@ -1254,11 +1274,21 @@ pub fn render_native_daily_sink_v4(
     let clocks = joined.clocks();
     let custody = joined.custody();
     let mut ids = Vec::new();
+    let mut litter_ids = Vec::new();
     let mut basis = None;
     let mut rendered = Vec::with_capacity(clocks.len());
     let mut continuation = [0.0_f64; 4];
     for (index, record) in clocks.iter().enumerate() {
-        if let Some(common) = record.common_node() {
+        if let Some(history) = record.litter_phase_history_json() {
+            if !v7 {
+                return bad("native_daily_v4.litter_phase");
+            }
+            let cold = render_cold_clock(record, index, custody)?;
+            let clock = record.identity().clock();
+            let identity = serde_json::json!({"tile":clock.tile,"provider":clock.provider,"ordinal":clock.ordinal,"exact_start_seconds":clock.exact_start_seconds,"exact_end_seconds":clock.exact_end_seconds});
+            litter_ids.push(identity.clone());
+            rendered.push(serde_json::json!({"kind":"litter_phase_v7","litter_phase":{"identity":identity,"request_interval_id":record.request().interval.interval_id,"thermal_interval_id":record.identity().thermal_interval_id(),"cover_proposal_id":record.identity().cover_proposal_id(),"pre_snow":cold["pre_snow"],"post_snow":cold["post_snow"],"pre_cover":cold["pre_cover"],"post_cover":cold["post_cover"],"endpoint_receipt":cold["endpoint_receipt"],"ground":cold["ground"],"snow":cold["snow"],"radiation":cold["radiation"],"phase_history":history}}));
+        } else if let Some(common) = record.common_node() {
             let balance = common_node_balance(
                 &common.contact,
                 &common.common,
@@ -1336,7 +1366,7 @@ pub fn render_native_daily_sink_v4(
     let object = body
         .as_object_mut()
         .ok_or(NativeDailySinkError::Serialize)?;
-    object.insert("version".into(), serde_json::json!(4));
+    object.insert("version".into(), serde_json::json!(if v7 { 7 } else { 4 }));
     let first_cold = render_cold_clock(&clocks[0], 0, custody)?;
     let last_cold = render_cold_clock(&clocks[clocks.len() - 1], clocks.len() - 1, custody)?;
     object.insert("cold_snow".into(), serde_json::json!({"control":"ASSUMED_FOR_EXECUTION","raw_basis_sha256":custody.raw_basis_sha256,"initial_snow":first_cold["pre_snow"],"final_snow":last_cold["post_snow"],"initial_cover":first_cold["pre_cover"],"final_cover":last_cold["post_cover"],"clocks":serde_json::Value::Null,"snow_residuals":serde_json::Value::Null,"combined_residuals":serde_json::Value::Null}));
@@ -1367,7 +1397,23 @@ pub fn render_native_daily_sink_v4(
         );
     }
     object.remove("phase_continuation");
-    object.insert("common_node_continuation".into(), serde_json::json!({"clock_ids":ids,"basis":basis,"mass_residual_kg_m2":continuation[0],"mass_scale_kg_m2":continuation[1],"energy_residual_j_m2":continuation[2],"energy_scale_j_m2":continuation[3]}));
+    object.insert(
+        "common_node_continuation".into(),
+        if ids.is_empty() {
+            serde_json::Value::Null
+        } else {
+            serde_json::json!({"clock_ids":ids,"basis":basis,"mass_residual_kg_m2":continuation[0],"mass_scale_kg_m2":continuation[1],"energy_residual_j_m2":continuation[2],"energy_scale_j_m2":continuation[3]})
+        },
+    );
+    if v7 {
+        if litter_ids.is_empty() {
+            return bad("native_daily_v7.litter_phase");
+        }
+        object.insert(
+            "litter_phase_continuation".into(),
+            serde_json::json!({"clock_ids":litter_ids}),
+        );
+    }
     {
         let key = "residuals";
         let residual = object
@@ -2056,6 +2102,7 @@ fn v3_record_body(record: &serde_json::Value) -> Result<&serde_json::Value, Nati
     record
         .get("cold")
         .or_else(|| record.get("phase"))
+        .or_else(|| record.get("litter_phase"))
         .ok_or(NativeDailySinkError::Invalid {
             field: "native_daily_v3.clock",
         })

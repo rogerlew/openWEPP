@@ -321,6 +321,14 @@ impl DirectV2DailyResult {
             .iter()
             .any(|clock| clock.common_node().is_some())
     }
+    /// True only when an accepted clock retains Revision-58 history custody.
+    /// This cheap tag check deliberately does not serialize the history.
+    #[must_use]
+    pub fn has_litter_phase_continuation(&self) -> bool {
+        self.clocks
+            .iter()
+            .any(crate::NativeGroundGenericColdClock::has_litter_phase_history)
+    }
 }
 
 impl DirectGenericColdDayInput {

@@ -913,8 +913,16 @@ pub struct NativeGroundGenericColdClock {
 }
 
 impl NativeGroundGenericColdClock {
-    pub(crate) fn litter_phase_history_json(&self) -> Option<Value> {
+    /// Returns immutable Revision-58 publication custody; never a solver selector.
+    #[must_use]
+    pub fn litter_phase_history_json(&self) -> Option<Value> {
         litter_phase_history_json(self)
+    }
+
+    /// True only when this accepted clock retains Revision-58 history custody.
+    #[must_use]
+    pub const fn has_litter_phase_history(&self) -> bool {
+        self.litter_phase.is_some()
     }
 
     #[must_use]
@@ -2121,18 +2129,9 @@ impl NativeGroundConsumer {
         )
         .map_err(|_| invalid.clone())?
         .state;
-        self.consumed_interval_ids
-            .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
-        self.occupied_snow_event = Some(Box::new(super::NativeGroundOccupiedSnowEvent {
-            snow: snow.clone(),
-            cover: cover.clone(),
-            stage: OccupiedSnowStage::GenericCold,
-        }));
-        self.generic_cold_cover = Some(cover.clone());
-        self.state = state.clone();
         let pre_ground_phase = project_native_ground_soil_phases(&pre_ground, &self.parameters)?;
         let post_ground_phase = project_native_ground_soil_phases(&state, &self.parameters)?;
-        Ok(NativeGroundGenericColdClock {
+        let clock = NativeGroundGenericColdClock {
             identity: identity.clone(),
             pre_ground,
             post_ground: state.clone(),
@@ -2150,16 +2149,33 @@ impl NativeGroundConsumer {
                 lw_down_w_m2: interval.forcing.lw_down_w_m2,
                 pre_carried_fraction,
             }),
-            clock: cover,
+            clock: cover.clone(),
             report,
             phase,
             litter_phase,
             common_node: None,
             history_receipts: history_receipts.clone(),
             bare: None,
-            snow: Some(snow),
-            state,
-        })
+            snow: Some(snow.clone()),
+            state: state.clone(),
+        };
+        // Reconstruct the cover transaction from the accepted source clock,
+        // endpoint receipt, and retained raw history before exposing V7
+        // custody.  This deliberately reuses the production RightEndpoint
+        // constructors; it is not a second cover model.
+        if clock.litter_phase.is_some() {
+            validate_litter_phase_cover_checkpoint(&clock)?;
+        }
+        self.consumed_interval_ids
+            .extend([identity.thermal_interval_id, identity.cover_proposal_id]);
+        self.occupied_snow_event = Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+            snow: snow.clone(),
+            cover: cover.clone(),
+            stage: OccupiedSnowStage::GenericCold,
+        }));
+        self.generic_cold_cover = Some(cover.clone());
+        self.state = state;
+        Ok(clock)
     }
 
     fn generic_cold_store(
@@ -2168,26 +2184,7 @@ impl NativeGroundConsumer {
         heat_end: f64,
         age_days: f64,
     ) -> Result<NativeGroundDrySnow, NativeGroundError> {
-        if !mass_end.is_finite()
-            || mass_end <= 0.
-            || !heat_end.is_finite()
-            || heat_end > 0.
-            || !age_days.is_finite()
-            || age_days < 0.
-        {
-            return Err(NativeGroundError::Conservation(
-                "generic cold snow endpoint",
-            ));
-        }
-        let layer = DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., age_days)
-            .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
-        if (layer.mass_swe_m * 1000. - mass_end).abs() > 1e-9
-            || (layer.cold_content_j_m2 + heat_end).abs() > 1e-6
-        {
-            return Err(NativeGroundError::Conservation(
-                "generic cold snow readback",
-            ));
-        }
+        let layer = generic_cold_snapshot_layer(mass_end, heat_end, age_days)?;
         Ok(NativeGroundDrySnow {
             layer,
             upper_mass: mass(mass_end)?,
@@ -2212,24 +2209,14 @@ impl NativeGroundConsumer {
             &endpoint.source.clock,
             fraction,
         )?;
-        let prior_mass = survivor.upper_mass().as_kg_m2();
-        let final_mass = prior_mass + endpoint.receipt.mass().as_kg_m2();
-        let final_heat =
-            survivor.upper_enthalpy().as_j_m2() + endpoint.receipt.enthalpy().as_j_m2();
-        let covered_mass = final_mass / fraction;
-        if !(final_mass > 0. && final_heat <= 0. && covered_mass > 1.0 && covered_mass <= 11.0) {
-            return Err(NativeGroundError::Unsupported(
-                "generic endpoint snow support",
-            ));
-        }
-        let age = survivor.layer().settle_day_count * prior_mass / final_mass;
-        let layer = DirectSnowLayerState::new(final_mass / 1000., final_mass / 100., 100., age)
-            .with_stage3_thermal_liquid_state(
-                final_heat / (2100. * final_mass),
-                0.,
-                -final_heat,
-                0.,
-            );
+        let (final_mass, final_heat, layer) = generic_endpoint_snapshot_layer(
+            survivor.upper_mass().as_kg_m2(),
+            survivor.upper_enthalpy().as_j_m2(),
+            survivor.layer().settle_day_count,
+            endpoint.receipt.mass().as_kg_m2(),
+            endpoint.receipt.enthalpy().as_j_m2(),
+            fraction,
+        )?;
         Ok(NativeGroundDrySnow {
             event_id: endpoint.event_id,
             source: endpoint.source.clone(),
@@ -2241,6 +2228,308 @@ impl NativeGroundConsumer {
             lower_enthalpy: None,
         })
     }
+}
+
+/// Replays the accepted Revision-58 cover custody from its complete retained
+/// pre-cover checkpoint.  The phase solver has already validated the raw
+/// history; this boundary proves that its snow-facing frost receipt and the
+/// sealed right-endpoint deposition produce the recorded next cover state.
+///
+/// This is deliberately a cover transaction reconstruction, not a snow
+/// projection: the thermal survivor is represented by `post_snow`, while the
+/// authenticated endpoint remains a `RightEndpoint` proposal operand.
+pub struct LitterPhaseCoverReplay {
+    pub pre_cover: SnowCoverState,
+    pub post_cover: SnowCoverState,
+    pub clock: super::SnowCoverClockIdentity,
+    pub proposal_id: u64,
+    pub pre_snow: SnowMassKgM2,
+    pub post_snow: SnowMassKgM2,
+    /// `None` is canonical null; `Some` retains both positive and zero source custody.
+    pub endpoint: Option<(SnowReceiptIdentity, SnowMassKgM2)>,
+    pub frost_kg_m2: f64,
+}
+
+pub fn replay_litter_phase_cover(
+    input: &LitterPhaseCoverReplay,
+) -> Result<Vec<SnowHistoryReceipt>, NativeGroundError> {
+    let invalid = NativeGroundError::Invalid("litter phase cover custody");
+    let zero = SnowMassKgM2::new(0.).map_err(|_| invalid.clone())?;
+    let (snowfall_id, snowfall) = input.endpoint.clone().unwrap_or((
+        SnowReceiptIdentity {
+            clock: input.clock.clone(),
+            receipt_id: format!("cold:{}:zero", input.clock.ordinal),
+        },
+        zero,
+    ));
+    if snowfall_id.clock != input.clock {
+        return Err(invalid);
+    }
+    if input.pre_cover.next_clock() != &input.clock {
+        return Err(invalid);
+    }
+    let f = input.pre_cover.fraction().get();
+    let covered = input.pre_snow.get() / f;
+    if !(f > 0. && f <= 0.1 && covered > 1. && covered <= 11.) {
+        return Err(NativeGroundError::Unsupported("litter phase snow support"));
+    }
+    if !input.frost_kg_m2.is_finite() || input.frost_kg_m2 < 0. {
+        return Err(NativeGroundError::Conservation(
+            "litter phase frost custody",
+        ));
+    }
+    let receipts = if input.frost_kg_m2 == 0. {
+        Vec::new()
+    } else {
+        vec![SnowHistoryReceipt {
+            kind: SnowHistoryKind::Frost,
+            amount: SnowMassKgM2::new(input.frost_kg_m2).map_err(|_| invalid.clone())?,
+            process_representation: SnowRepresentation::ResolvedIceLiquid,
+            identity: SnowReceiptIdentity {
+                clock: input.clock.clone(),
+                receipt_id: format!("cold:{}:frost", input.clock.ordinal),
+            },
+        }]
+    };
+    let proposal = begin_cover_clock_with_timing(
+        &input.pre_cover,
+        SnowCoverStartObservation {
+            representation: SnowRepresentation::ResolvedIceLiquid,
+            snow: input.pre_snow,
+            snowfall,
+            snowfall_id: snowfall_id.clone(),
+        },
+        input.proposal_id,
+        SnowfallTiming::RightEndpoint,
+    )
+    .map_err(|_| invalid.clone())?;
+    let complete = complete_cover_clock_with_timing(
+        &proposal,
+        SnowCoverMaterialObservation {
+            proposal_id: input.proposal_id,
+            end_representation: SnowRepresentation::ResolvedIceLiquid,
+            end_snow: input.post_snow,
+            current_drainage: zero,
+            snowfall_id,
+            snowfall,
+            history_receipts: receipts.clone(),
+        },
+        SnowfallTiming::RightEndpoint,
+    )
+    .map_err(|_| invalid.clone())?;
+    let actual = complete
+        .state
+        .checkpoint_v1()
+        .map_err(|_| invalid.clone())?;
+    let expected = input
+        .post_cover
+        .checkpoint_v1()
+        .map_err(|_| invalid.clone())?;
+    if actual.version != expected.version
+        || actual.tile != expected.tile
+        || actual.provider != expected.provider
+        || actual.clock_ordinal != expected.clock_ordinal
+        || actual.exact_start_seconds != expected.exact_start_seconds
+        || actual.exact_end_seconds != expected.exact_end_seconds
+        || actual.regime != expected.regime
+        || actual.fraction.to_bits() != expected.fraction.to_bits()
+        || actual.history_kg_m2.to_bits() != expected.history_kg_m2.to_bits()
+        || actual.prior_drainage_kg_m2.to_bits() != expected.prior_drainage_kg_m2.to_bits()
+        || actual.shape_exponent.to_bits() != expected.shape_exponent.to_bits()
+        || actual.sigma_topo_m.to_bits() != expected.sigma_topo_m.to_bits()
+    {
+        return Err(NativeGroundError::Conservation(
+            "litter phase cover checkpoint",
+        ));
+    }
+    Ok(receipts)
+}
+
+fn validate_litter_phase_cover_checkpoint(
+    clock: &NativeGroundGenericColdClock,
+) -> Result<(), NativeGroundError> {
+    let history = clock
+        .litter_phase
+        .as_deref()
+        .ok_or(NativeGroundError::Invalid("litter phase cover custody"))?;
+    let endpoint = match &clock.identity.endpoint {
+        NativeGroundGenericColdEndpointSeal::Null => None,
+        NativeGroundGenericColdEndpointSeal::Zero { source, .. } => Some((
+            source.clone(),
+            SnowMassKgM2::new(0.)
+                .map_err(|_| NativeGroundError::Invalid("litter phase cover custody"))?,
+        )),
+        NativeGroundGenericColdEndpointSeal::Positive(value)
+            if value.source.clock == clock.identity.clock =>
+        {
+            Some((
+                value.source.clone(),
+                SnowMassKgM2::new(value.receipt.mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("litter phase cover custody"))?,
+            ))
+        }
+        NativeGroundGenericColdEndpointSeal::Positive(_) => {
+            return Err(NativeGroundError::Invalid("litter phase cover custody"));
+        }
+    };
+    let receipts = replay_litter_phase_cover(&LitterPhaseCoverReplay {
+        pre_cover: clock.pre_cover().clone(),
+        post_cover: clock.post_cover().clone(),
+        clock: clock.identity.clock.clone(),
+        proposal_id: clock.identity.cover_proposal_id,
+        pre_snow: SnowMassKgM2::new(
+            clock
+                .pre_snow()
+                .ok_or(NativeGroundError::Invalid("litter phase cover custody"))?
+                .upper_mass()
+                .as_kg_m2(),
+        )
+        .map_err(|_| NativeGroundError::Invalid("litter phase cover custody"))?,
+        post_snow: SnowMassKgM2::new(
+            clock
+                .post_snow()
+                .ok_or(NativeGroundError::Invalid("litter phase cover custody"))?
+                .upper_mass()
+                .as_kg_m2(),
+        )
+        .map_err(|_| NativeGroundError::Invalid("litter phase cover custody"))?,
+        endpoint,
+        frost_kg_m2: history.history.whole.raw[14],
+    })?;
+    if clock.history_receipts != receipts {
+        return Err(NativeGroundError::Conservation(
+            "litter phase frost receipt",
+        ));
+    }
+    Ok(())
+}
+
+/// Checks the public physical result of the canonical generic endpoint mix.
+/// Source/receipt provenance is deliberately admitted by the caller first.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Closed snow readback compares the six published scalars against survivor and receipt operands."
+)]
+pub fn validate_generic_endpoint_snapshot(
+    survivor_mass: f64,
+    survivor_enthalpy: f64,
+    survivor_age: f64,
+    receipt_mass: f64,
+    receipt_enthalpy: f64,
+    fraction: f64,
+    post_mass: f64,
+    post_enthalpy: f64,
+    post_temperature_k: f64,
+    post_thickness_m: f64,
+    post_density_kg_m3: f64,
+    post_age: f64,
+) -> Result<(), NativeGroundError> {
+    let (mass, enthalpy, layer) = generic_endpoint_snapshot_layer(
+        survivor_mass,
+        survivor_enthalpy,
+        survivor_age,
+        receipt_mass,
+        receipt_enthalpy,
+        fraction,
+    )?;
+    if ![
+        post_mass,
+        post_enthalpy,
+        post_temperature_k,
+        post_thickness_m,
+        post_density_kg_m3,
+        post_age,
+    ]
+    .iter()
+    .all(|value| value.is_finite())
+        || post_mass.to_bits() != mass.to_bits()
+        || post_enthalpy.to_bits() != enthalpy.to_bits()
+        || post_temperature_k.to_bits() != (273.15 + layer.temperature_c).to_bits()
+        || post_thickness_m.to_bits() != layer.thickness_m.to_bits()
+        || post_density_kg_m3.to_bits() != layer.density_kg_m3.to_bits()
+        || post_age.to_bits() != layer.settle_day_count.to_bits()
+    {
+        return Err(NativeGroundError::Conservation(
+            "generic endpoint snow readback",
+        ));
+    }
+    Ok(())
+}
+
+fn generic_endpoint_snapshot_layer(
+    prior_mass: f64,
+    prior_heat: f64,
+    prior_age: f64,
+    receipt_mass: f64,
+    receipt_heat: f64,
+    fraction: f64,
+) -> Result<(f64, f64, DirectSnowLayerState), NativeGroundError> {
+    let final_mass = prior_mass + receipt_mass;
+    let final_heat = prior_heat + receipt_heat;
+    let covered_mass = final_mass / fraction;
+    if !(final_mass > 0. && final_heat <= 0. && covered_mass > 1.0 && covered_mass <= 11.0) {
+        return Err(NativeGroundError::Unsupported(
+            "generic endpoint snow support",
+        ));
+    }
+    let age = prior_age * prior_mass / final_mass;
+    let layer = DirectSnowLayerState::new(final_mass / 1000., final_mass / 100., 100., age)
+        .with_stage3_thermal_liquid_state(final_heat / (2100. * final_mass), 0., -final_heat, 0.);
+    Ok((final_mass, final_heat, layer))
+}
+
+/// Canonical one-volume dry-cold snapshot construction shared by production
+/// generic-cold storage and public R58 history validation.  It has no source
+/// or receipt provenance and therefore cannot fabricate an endpoint receipt.
+pub fn validate_generic_cold_snapshot(
+    mass_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    temperature_k: f64,
+    age_days: f64,
+) -> Result<(), NativeGroundError> {
+    let _layer = generic_cold_snapshot_layer(mass_kg_m2, enthalpy_j_m2, age_days)?;
+    // This is the same dimensional cold-content readback used by the one-volume
+    // snapshot constructor, expressed through the published temperature.  Do
+    // not introduce a Kelvin epsilon or a bitwise inverse fixed point.
+    let reconstructed_enthalpy = 2100. * mass_kg_m2 * (temperature_k - 273.15);
+    if !temperature_k.is_finite()
+        || !(265.0..273.15).contains(&temperature_k)
+        || !reconstructed_enthalpy.is_finite()
+        || (reconstructed_enthalpy - enthalpy_j_m2).abs() > 1e-6
+    {
+        return Err(NativeGroundError::Conservation(
+            "generic cold snow temperature",
+        ));
+    }
+    Ok(())
+}
+
+fn generic_cold_snapshot_layer(
+    mass_end: f64,
+    heat_end: f64,
+    age_days: f64,
+) -> Result<DirectSnowLayerState, NativeGroundError> {
+    if !mass_end.is_finite()
+        || mass_end <= 0.
+        || !heat_end.is_finite()
+        || heat_end > 0.
+        || !age_days.is_finite()
+        || age_days < 0.
+    {
+        return Err(NativeGroundError::Conservation(
+            "generic cold snow endpoint",
+        ));
+    }
+    let layer = DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., age_days)
+        .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
+    if (layer.mass_swe_m * 1000. - mass_end).abs() > 1e-9
+        || (layer.cold_content_j_m2 + heat_end).abs() > 1e-6
+    {
+        return Err(NativeGroundError::Conservation(
+            "generic cold snow readback",
+        ));
+    }
+    Ok(layer)
 }
 
 // Deliberately corrupts only a completed second-clock receipt for the
@@ -2827,6 +3116,230 @@ mod generic_clock_tests {
                 receipt_id: format!("zero-{event_id}"),
             },
         }
+    }
+
+    fn cover_replay_input(
+        fraction: f64,
+        pre_mass_kg_m2: f64,
+        endpoint: Option<(SnowReceiptIdentity, SnowMassKgM2)>,
+    ) -> LitterPhaseCoverReplay {
+        let clock = SnowCoverClockIdentity {
+            tile: 7,
+            provider: 11,
+            ordinal: 19,
+            exact_start_seconds: 34_200,
+            exact_end_seconds: 36_000,
+        };
+        let pre_snow = SnowMassKgM2::new(pre_mass_kg_m2).expect("test snow");
+        let pre_cover = SnowCoverState::new(
+            SnowFraction::new(fraction).expect("test fraction"),
+            pre_snow,
+            SnowMassKgM2::new(0.).expect("zero drainage"),
+            SnowCoverSiteIdentity {
+                tile: clock.tile,
+                provider: clock.provider,
+                sigma_topo_m: 25.,
+            },
+            clock.clone(),
+            SnowCoverSourceRegime::SelectedNonlakeNonurban,
+        )
+        .expect("test cover");
+        let zero = SnowMassKgM2::new(0.).expect("zero snowfall");
+        let (snowfall_id, snowfall) = endpoint.clone().unwrap_or((
+            SnowReceiptIdentity {
+                clock: clock.clone(),
+                receipt_id: format!("cold:{}:zero", clock.ordinal),
+            },
+            zero,
+        ));
+        let proposal_id = 91;
+        let proposal = begin_cover_clock_with_timing(
+            &pre_cover,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::ResolvedIceLiquid,
+                snow: pre_snow,
+                snowfall,
+                snowfall_id: snowfall_id.clone(),
+            },
+            proposal_id,
+            SnowfallTiming::RightEndpoint,
+        )
+        .expect("canonical cover proposal");
+        let post_snow = SnowMassKgM2::new(pre_mass_kg_m2 + snowfall.get()).expect("post snow");
+        let post_cover = complete_cover_clock_with_timing(
+            &proposal,
+            SnowCoverMaterialObservation {
+                proposal_id,
+                end_representation: SnowRepresentation::ResolvedIceLiquid,
+                end_snow: post_snow,
+                current_drainage: zero,
+                snowfall_id,
+                snowfall,
+                history_receipts: Vec::new(),
+            },
+            SnowfallTiming::RightEndpoint,
+        )
+        .expect("canonical cover completion")
+        .state;
+        LitterPhaseCoverReplay {
+            pre_cover,
+            post_cover,
+            clock,
+            proposal_id,
+            pre_snow,
+            post_snow,
+            endpoint,
+            frost_kg_m2: 0.,
+        }
+    }
+
+    fn cover_support_input(fraction: f64, pre_mass_kg_m2: f64) -> LitterPhaseCoverReplay {
+        let clock = SnowCoverClockIdentity {
+            tile: 7,
+            provider: 11,
+            ordinal: 19,
+            exact_start_seconds: 34_200,
+            exact_end_seconds: 36_000,
+        };
+        let pre_cover = SnowCoverState::new(
+            SnowFraction::new(fraction).expect("test fraction"),
+            SnowMassKgM2::new(0.).expect("zero history"),
+            SnowMassKgM2::new(0.).expect("zero drainage"),
+            SnowCoverSiteIdentity {
+                tile: clock.tile,
+                provider: clock.provider,
+                sigma_topo_m: 25.,
+            },
+            clock.clone(),
+            SnowCoverSourceRegime::SelectedNonlakeNonurban,
+        )
+        .expect("support cover");
+        let snow = SnowMassKgM2::new(pre_mass_kg_m2).expect("test snow");
+        LitterPhaseCoverReplay {
+            post_cover: pre_cover.clone(),
+            pre_cover,
+            clock,
+            proposal_id: 91,
+            pre_snow: snow,
+            post_snow: snow,
+            endpoint: None,
+            frost_kg_m2: 0.,
+        }
+    }
+
+    #[test]
+    fn litter_phase_cold_snapshot_support_boundaries_are_exact() {
+        let mass = 2.;
+        let enthalpy = 2100. * mass * (265. - 273.15);
+        assert!(validate_generic_cold_snapshot(mass, enthalpy, 265., 4.).is_ok());
+        assert!(matches!(
+            validate_generic_cold_snapshot(
+                mass,
+                2100. * mass * (f64::from_bits(265_f64.to_bits() - 1) - 273.15),
+                f64::from_bits(265_f64.to_bits() - 1),
+                4.
+            ),
+            Err(NativeGroundError::Conservation(
+                "generic cold snow temperature"
+            ))
+        ));
+        assert!(matches!(
+            validate_generic_cold_snapshot(mass, 0., 273.15, 4.),
+            Err(NativeGroundError::Conservation(
+                "generic cold snow temperature"
+            ))
+        ));
+    }
+
+    #[test]
+    fn litter_phase_cover_support_boundaries_use_the_typed_replay() {
+        let control = cover_replay_input(0.1, 1.1, None);
+        assert!(replay_litter_phase_cover(&control).is_ok());
+        for input in [
+            cover_support_input(0., 1.1),
+            cover_support_input(f64::from_bits(0.1_f64.to_bits() + 1), 1.1),
+            cover_support_input(0.1, 0.1),
+            cover_support_input(0.1, 1.100_000_000_000_000_3),
+        ] {
+            assert!(matches!(
+                replay_litter_phase_cover(&input),
+                Err(NativeGroundError::Unsupported("litter phase snow support"))
+            ));
+        }
+    }
+
+    #[test]
+    fn litter_phase_positive_and_zero_endpoint_replays_retain_survivor_custody() {
+        let clock = SnowCoverClockIdentity {
+            tile: 7,
+            provider: 11,
+            ordinal: 19,
+            exact_start_seconds: 34_200,
+            exact_end_seconds: 36_000,
+        };
+        let positive = Some((
+            SnowReceiptIdentity {
+                clock: clock.clone(),
+                receipt_id: "actual-positive-endpoint".into(),
+            },
+            SnowMassKgM2::new(0.05).expect("positive endpoint"),
+        ));
+        let positive_input = cover_replay_input(0.1, 1., positive);
+        assert!(replay_litter_phase_cover(&positive_input).is_ok());
+        let survivor_mass = 1.;
+        let survivor_enthalpy = -2_100.;
+        let survivor_age = 4.;
+        let receipt_mass = 0.05;
+        let receipt_enthalpy = -105.;
+        let post_mass = survivor_mass + receipt_mass;
+        let post_enthalpy = survivor_enthalpy + receipt_enthalpy;
+        let post_age = survivor_age * survivor_mass / post_mass;
+        assert!(
+            validate_generic_endpoint_snapshot(
+                survivor_mass,
+                survivor_enthalpy,
+                survivor_age,
+                receipt_mass,
+                receipt_enthalpy,
+                0.1,
+                post_mass,
+                post_enthalpy,
+                272.15,
+                post_mass / 100.,
+                100.,
+                post_age,
+            )
+            .is_ok()
+        );
+        assert!(post_age > 0., "positive endpoint is not a bare arrival");
+        assert_ne!(post_age.to_bits(), survivor_age.to_bits());
+        assert!(
+            validate_generic_endpoint_snapshot(
+                survivor_mass,
+                survivor_enthalpy,
+                survivor_age,
+                receipt_mass,
+                receipt_enthalpy,
+                0.1,
+                post_mass,
+                post_enthalpy,
+                272.15,
+                post_mass / 100.,
+                100.,
+                post_age + 1.,
+            )
+            .is_err()
+        );
+        let zero = Some((
+            SnowReceiptIdentity {
+                clock,
+                receipt_id: "actual-zero-endpoint".into(),
+            },
+            SnowMassKgM2::new(0.).expect("zero endpoint"),
+        ));
+        let zero_input = cover_replay_input(0.1, 1.1, zero);
+        assert!(replay_litter_phase_cover(&zero_input).is_ok());
+        assert_eq!(zero_input.pre_snow, zero_input.post_snow);
     }
 
     fn bare_hour_fixture() -> (
