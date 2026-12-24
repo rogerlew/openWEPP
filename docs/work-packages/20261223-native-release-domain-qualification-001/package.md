@@ -1,5 +1,18 @@
 # Native release domain qualification
 
+Current checkpoint, 2026-12-24 00:05Z: whole release HOLD. Kernel/worker source
+875a236464f176fe8f099eae05d1329baf91d45b passed all30 selected qualification
+commands, protected workflows and four actual worker restart/replay pairs.
+The independent v6 derived phase-reference pair also passes, but production
+resolved-litter phase admission, ordinary refreeze and cold two-volume/remapping
+remain open. Legacy Direct remains default; no publication or remote
+reproduction has occurred. About128 minutes are conservatively charged from
+21:57Z, concurrent work counted once, no pure waits excluded; the unchanged
+eight-hour ceiling is05:57Z. Runtime remains non-blocking by this assignment.
+The recovered500/750/1500/2500 microsecond completed-OFE-day targets remain
+unestablished: current two-day worker snow cost is20.946s wall/20.794s user CPU,
+not a completed-OFE-day kernel measurement or deployability proof.
+
 ## Commissioned execution and source
 
 IN PROGRESS; no release or default-activation claim. Owner kickoff
@@ -643,3 +656,155 @@ distinct from the unchanged ordinary refreeze input and cannot replace it.
 Whole-domain qualification, common-epoch accepted refreezing and cold two-volume
 remapping remain HOLD. About73 active minutes have been conservatively charged;
 the eight-hour ceiling and original acceptance remain unchanged.
+
+### Frozen875 qualification and authentic workflow reproduction
+
+Ran: qualification-worker-phase-02 completed exit0, all30 command exits0.
+Full workspace:3,232 passed,42 skipped; test time1634.012s, command wall1704s
+(23:11:08–23:39:32Z). The six-crate dependency-consumer selection passed613,
+four skipped,777.701s test time. Authority admission,33-row binding exposure,
+units, anti-evasion, fmt, warnings-denied workspace Clippy, doctests, auth11
+(3), selected phase witnesses(18), constitutive(17), consumers(78), dependency
+root contracts(8), assurance generation, placeholders and cargo-deny all pass.
+The exact chrono exception remains unchanged. Release build passed in102s
+wall,23:54:32–23:56:14Z, without orchestrator test instrumentation. HEAD,
+index, tracked source, build-input inventory and driver comparisons all pass.
+Evidence: durable execution root/qualification-worker-phase-02, including
+final-build-record.json. The first failed qualification remains retained.
+
+Ran: protected-worker-phase-03 passed the complete authentic prior workflow:
+watershed event/control and independent water/heat/material/outlet readback,
+scientific-mutation negatives, restart, late failure/retry, receiver/inventory/
+parser checks, connected CLI/worker and isolated controls, wheat/dry/snow
+protected output comparisons. Source/build-stable checks pass. Required exact
+binaries and31 materialized inputs are retained there. No outer heavy lease
+was used because its compiler probes acquire the existing lease themselves.
+
+Ran: runner-pairs-03 PASS, using those exact archived binaries. Dry,96-clock
+snow, wheat-limited and wheat-sufficient actual workers match the current CLI
+daily JSON/manifest bytes, retain committed prefixes on fresh-process restart,
+and reject malformed/completed replay without mutation. Raw argv, outputs,
+identities and summary are retained. Two-day uninterrupted whole-process
+wall/user/system seconds: dry .610687/.489677/.041341; snow
+20.945836/20.794368/.038994; wheat-limited .469226/.360923/.040919;
+wheat-sufficient .815942/.698287/.037055. These are not kernel costs. The
+source stayed frozen through all three workflows; subsequent record/reference
+artifact commits must bind this evidence to875 rather than claim a new full run.
+
+### Independent phase-reference preparation and executed v6
+
+The first reference author returned v1 and v2 with substantive errors and
+incomplete drivers. Reassignment produced v3/v4 that still omitted or corrupted
+phase vapor, snow mass, soil indexing, event-state custody and owner closures.
+None ran a physical RHS. They are rejected evidence, retained under the durable
+reference-phase-v1-rejected through reference-phase-v4-rejected directories;
+the initial exact correctness review is retained with v1. The extraction agent
+also reversed vapor-sign prose and conflated two different definitions of b;
+those statements were corrected against the primary contract before use.
+
+After these unsuccessful cycles, the concrete changed approach was the science
+adviser's complete literal source, preserved as reference-phase-design.py.
+Root copied it into v5, corrected only the rounded pressure guard to actual
+source81881.05625000001 Pa, then added fail-closed pre-import checks for all six
+retained Python helpers after QA. Safe preparation initially encountered a
+target-claim collision, missing pinned zlib path, and missing SciPy; all failed
+logs remain. An explicit separate task identity and the qualification's pinned
+Python closure paths resolved setup. Exact retained reference versions SciPy
+1.16.3 and mpmath1.4.1 were installed with --no-deps to the durable separate
+reference-python-dependencies directory, added only to reference PYTHONPATH.
+The running qualification's .venv/environment were not changed. Safe v5
+preparation04/05 passed. Library versions, but not wheel-content hashes, are
+recorded; QA identifies this as a non-blocking evidence limit.
+
+Static: the original independent reviewers assessed v5. QA cleared the custody
+fixes. Correctness identified ambiguous phase ownership from dense-event
+interpolation and floating root-sign dispatch. On clarification, the reviewer
+explicitly withdrew the categorical claim that production RK event mechanics
+directly govern an independent DOP853 reference; first-root and one-sided
+ownership evidence remained required. Exact initial review and clarification
+are retained, not rewritten into approval.
+
+V6 reuses the retained independent physical-time DOP853 endpoint method through
+an invertible43-coordinate transformation q1=Lf*M_l-H_l, q3=H_s. It retains
+the coupled <=1e-7s trapezoidal tail,1e-10s duration tolerance,64 retry/iteration
+limits and independent closer half-tail solve. Each arm owns a separately
+loaded, hash-checked helper with its declared tolerance configuration. Incoming
+warm stages reject crossing and require positive margin derivative; only the
+coupled corrector evaluates the incoming exact endpoint. Outgoing plateau
+custody is explicit. Both endpoint attempts, equation residuals, owner closures
+and closer prefix remain recorded. This is finite sampled numerical evidence,
+not a continuum monotonicity theorem or a production solver addition.
+
+The science adviser materially designed v6 and did not review its acceptance.
+Root integrated the adapter. Original reviewers /root/release_correctness and
+/root/release_qa independently verified the complete v6 source/protocol and
+safe preparation before execution. Source SHA256
+c7b8d0e55cfd8c09277b4f517306ae8e9492516af49cbf5132dac5c4051922fb;
+prepared manifest reference-phase-v6-prepare-01.json. Frozen script/protocol
+live in artifacts/reference-phase-v6; v5 remains historical unexecuted evidence.
+
+Ran: one prospectively declared v6 pair, reference-phase-v6-run-01, exit0.
+Source before/after hashes match. Both physical-time arms (.5/.25s maximum
+steps, declared rtol/atol) reach the first event at0.1618457785145224s and
+continue exactly900s to900.1618457785145s. Incoming gross phase is exactly zero;
+post-event gross freezing is1.5292388136388428/1.5292388136388704 kg m^-2.
+Every physical store and integrated operand passes the frozen1e-9 kg m^-2 /
+1e-6 J m^-2 comparison, and event delta is0 within1e-6s. Prefix, post and whole
+snow/litter/liquid/ice and ten-soil owner closures pass; the largest reported
+whole-system heat residual is5.2572e-7 J m^-2. Both endpoint/half-tail records
+are retained in result.json and raw stdout. Whole pair cost9.09s wall,
+11.42s user CPU,.05s system CPU; no kernel/runtime feasibility claim.
+
+Both same reviewers inspected the raw executed data and accepted only this
+bounded diagnostic reference. Their exact preparation and execution reviews
+are retained as reference-phase-v6-{correctness,qa}-{review,execution-review}.txt
+at the durable root. The component seed deliberately differs from the ordinary
+propagated state; it cannot replace ordinary refreeze, production comparison,
+common-node persistence, cold two-volume or release evidence. No production
+phase guard, public grammar, default, dependency exception or tolerance changed.
+
+### Two-hour reassessment and next bounded work
+
+The two-hour checkpoint was reported while source remained frozen; this record
+is updated after protected and supplemental worker workflows finished. About128
+minutes are charged through00:05Z with overlapping delegated work counted once;
+no waits excluded, no allowance renewal. Worker forwarding/restart is a real
+functional milestone. Reference rework is material consumed effort, not a new
+allowance. Per-agent token/CPU usage remains unobserved.
+
+Next implementation intent is a bounded first resolved Cold/time litter
+warm-to-plateau component in the existing canonical Clock/RK4, with actual
+production rates/optics, directional liquid/ice vapor and gross phase history,
+immutable accepted prefixes and a typed publication hold before unrepresented
+history can reach existing outcomes or mutate owner/cursor state. Physical
+regime and numerical coordinate remain separate;900s is only the fixed test
+observation, never a production selector. Other unimplemented competing events
+remain typed failures. This checkpoint does not narrow any original A–F exit.
+
+Before edits: complete/applicability-check the proposed revision56 patch,
+canonical authority review/adoption, then real red tests before implementation.
+The initial phase56-draft-01 is a proposal, not adopted authority. Preserve
+current invariant/typed guard obligations, one numerical owner, no fallback or
+surrogate. Proposed production/reference predicates are the retained NG40
+absolute1e-9 kg m^-2,1e-6 J m^-2 and1e-6s, every owner/operand, independent of
+internal closure. Freeze them before any production measurement. Numerical
+budget decision is min(existing dx, coarse proposal dt/1800, fine proposal
+dt/1800), with original1800 denominator and no renewed budget at rebasing;
+absolute event comparison remains1e-6s. No additional arbitrary time-budget
+halving was adopted. Production implementation still requires contract-first
+red/green, same independent reviewers, applicable A0/A1/A3, focused checks,
+strict lint and immediate full correctness before disposition.
+
+Storage reassessment: next full qualification needs at least110GB free on /tmp
+based on measured~94GB scratch, rather than blindly reusing the earlier65GB
+estimate. Current free is~46GB. Inventory-only work identified repeated
+native-test-binary copies as the dominant old/current scratch allocation;
+all source, raw scientific outputs and required binaries remain held. No
+deletion, archive or release is authorized yet. The inventory agent mistakenly
+wrote beneath the historical watershed package; root moved that untracked
+inventory intact to durable storage-inventory-01. No tracked source changed,
+and protected source/build-stable checks passed. Its initial TSV/classification
+still needs exact stat/hash/recovery verification before any cleanup proposal.
+The active Cargo target is excluded from selection. Required release binaries,
+inputs/results, isolated source and package Nix pin remain retained under the
+executor's ownership until recovery/reproduction obligations end.
