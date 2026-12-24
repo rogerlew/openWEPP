@@ -1,0 +1,6 @@
+New independently designed stage/chronology guard vectors; failed LW600v1 retained unchanged, notqualified.
+Before production measurement: Ta272K,q.0042,LW400W/m2,zeroSW; other v6 params/geometry/water/soil unchanged. Same two declared Hmargin pairs.
+Independent stage evaluation v6 source c7b8d0e55cfd8c09277b4f517306ae8e9492516af49cbf5132dac5c4051922fb, rawthermal a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712:
+SNOW_FIRST Hs−.01,g100: snowP .6431422627557525 W/m2, littergdot −47.49499496192228 W/m2.
+LITTER_FIRST Hs−10,g.01: snowP .6966746995272818, littergdot −46.3665802126253 W/m2.
+Signs and widelyseparated tangentmargins only; actual integrated chronology remains to be tested with unchangedpredicates fromv1. Match initialP/gdot abs1e-6W/m2, then original requirednamed firstevent/heldcompeting result and unchanged owner. No changes to v6 reference/tolerances or original releaseacceptance.

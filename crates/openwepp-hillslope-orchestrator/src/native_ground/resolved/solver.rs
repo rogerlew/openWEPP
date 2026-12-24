@@ -248,6 +248,33 @@ struct GenericColdTestState {
 
 #[cfg(test)]
 thread_local! {
+    static PERSISTENT_LITTER_SUSPICION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Failure-control injection only: never supplies a rate or accepted state.
+#[cfg(test)]
+struct PersistentLitterSuspicion {
+    prior: bool,
+    not_send: std::marker::PhantomData<std::rc::Rc<()>>,
+}
+#[cfg(test)]
+impl PersistentLitterSuspicion {
+    fn new() -> Self {
+        Self {
+            prior: PERSISTENT_LITTER_SUSPICION.with(|active| active.replace(true)),
+            not_send: std::marker::PhantomData,
+        }
+    }
+}
+#[cfg(test)]
+impl Drop for PersistentLitterSuspicion {
+    fn drop(&mut self) {
+        PERSISTENT_LITTER_SUSPICION.with(|active| active.set(self.prior));
+    }
+}
+
+#[cfg(test)]
+thread_local! {
     static GENERIC_COLD_TEST_STATE: std::cell::RefCell<GenericColdTestState> =
         std::cell::RefCell::new(GenericColdTestState::default());
 }
@@ -820,6 +847,7 @@ enum StageBoundary {
     ColdCrossing,
     Suspension,
     LitterWarm,
+    CompetingLitter,
     ClockSupport,
 }
 
@@ -1139,6 +1167,11 @@ impl Clock<'_> {
     ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
         let cold = matches!(segment, Segment::Cold { .. });
         let cold_litter = self.cold_litter(cold, segment);
+        if litter_branch.is_none()
+            && let Some(boundary) = self.litter_entry_boundary(y, segment)?
+        {
+            return Ok(std::ops::ControlFlow::Break(boundary));
+        }
         // A GenericCold RK proposal that reaches the isothermal boundary is
         // discarded whole and localized from the immutable accepted prefix.
         // This check deliberately precedes cold ground/optics evaluation: at
@@ -1157,12 +1190,6 @@ impl Clock<'_> {
             && !(one_sided_suspension_endpoint && m.to_bits() == 1_f64.to_bits())
         {
             return Ok(std::ops::ControlFlow::Break(StageBoundary::Suspension));
-        }
-        if litter_branch.is_none()
-            && self.litter_chart_eligible(segment)
-            && self.litter_warm_suspicion(y)?
-        {
-            return Ok(std::ops::ControlFlow::Break(StageBoundary::LitterWarm));
         }
         let state = if litter_branch.is_some() {
             self.ground_with_litter_phase(y, chart_litter, litter_phase_tag)?
@@ -2141,7 +2168,7 @@ impl Clock<'_> {
         let mut context = LitterController {
             frame: LitterFrame::WarmTime,
             chart_entered: false,
-            enter_on_suspicion: false,
+            enter_on_suspicion: true,
             event: None,
             event_h: None,
             stop_s: self.interval.duration_s,
@@ -2409,6 +2436,26 @@ impl Clock<'_> {
             && self.solar_prepared.is_some()
     }
 
+    fn litter_entry_boundary(
+        &self,
+        y: &Ledger,
+        segment: Segment,
+    ) -> Result<Option<StageBoundary>, Error> {
+        if !self.litter_chart_eligible(segment) || !self.litter_warm_suspicion(y)? {
+            return Ok(None);
+        }
+        let snow_h = self.initial_heat + y.heat();
+        let snow_mass = y.ice(self.initial_ice);
+        if !(snow_h.is_finite() && snow_mass.is_finite()) {
+            return Err(Error::Numerical("resolved litter snow stage"));
+        }
+        if self.stage_crosses_cold(y, segment) || snow_mass / self.fraction <= 1. {
+            Ok(Some(StageBoundary::CompetingLitter))
+        } else {
+            Ok(Some(StageBoundary::LitterWarm))
+        }
+    }
+
     fn litter_warm_suspicion(&self, y: &Ledger) -> Result<bool, Error> {
         let l = &self.owner.state.litter;
         let [_, _, drain, incoming, outgoing] = y.water;
@@ -2440,15 +2487,21 @@ impl Clock<'_> {
         dx: f64,
         result: &mut Ledger,
     ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+        #[cfg(test)]
+        if PERSISTENT_LITTER_SUSPICION.with(std::cell::Cell::get)
+            && self.litter_chart_eligible(segment)
+        {
+            return Ok(Some(std::ops::ControlFlow::Break(
+                StageBoundary::CompetingLitter,
+            )));
+        }
         let Some(mode) = mode else {
             let status = self.rk4(left, segment, x, dx, result)?;
             if matches!(status, Some(std::ops::ControlFlow::Continue(())))
-                && self.litter_chart_eligible(segment)
-                && self.litter_warm_suspicion(&left.add(*result, 1.))?
+                && let Some(boundary) =
+                    self.litter_entry_boundary(&left.add(*result, 1.), segment)?
             {
-                return Ok(Some(std::ops::ControlFlow::Break(
-                    StageBoundary::LitterWarm,
-                )));
+                return Ok(Some(std::ops::ControlFlow::Break(boundary)));
             }
             return Ok(status);
         };
@@ -2651,15 +2704,26 @@ impl Clock<'_> {
                 | None => 1.,
                 Some(m) => m.stop_s / 1800.,
             };
-            if x >= end {
-                if let Some(m) = mode {
-                    if m.event.is_none() && m.chart_entered {
-                        return Err(Error::Unsupported("resolved litter event not reached"));
-                    }
+            let physical_end = mode.filter(|m| !matches!(m.frame, LitterFrame::WarmChart { .. }));
+            if let Some(m) = physical_end {
+                // Physical time is owned by the immutable accepted ledger;
+                // its normalized coordinate is not a second integrated state.
+                x = start.seconds / 1800.;
+                if start.seconds == m.stop_s {
+                    return Ok(IntegrateOutcome::Complete(start));
                 }
-                return Ok(IntegrateOutcome::Complete(start));
+                dx = dx.min((m.stop_s - start.seconds) / 1800.);
+            } else {
+                if x >= end {
+                    if let Some(m) = mode {
+                        if m.event.is_none() && m.chart_entered {
+                            return Err(Error::Unsupported("resolved litter event not reached"));
+                        }
+                    }
+                    return Ok(IntegrateOutcome::Complete(start));
+                }
+                dx = dx.min(end - x);
             }
-            dx = dx.min(end - x);
             if !(dx > 0. && x + dx / 2. > x) {
                 return Err(Error::Numerical("resolved coordinate support"));
             }
@@ -2690,6 +2754,18 @@ impl Clock<'_> {
             };
 
             if let Some(boundary) = boundary {
+                if matches!(
+                    boundary,
+                    StageBoundary::CompetingLitter | StageBoundary::ClockSupport
+                ) {
+                    counts.rejected += 1;
+                    streak += 1;
+                    if streak > 64 {
+                        return Err(Error::Unsupported("resolved litter competing boundary"));
+                    }
+                    dx /= 2.;
+                    continue;
+                }
                 if matches!(boundary, StageBoundary::LitterWarm)
                     && mode.is_none()
                     && let Some(context) = litter.as_deref_mut()
@@ -4957,6 +5033,16 @@ mod tests {
                 matches!(result, Ok(std::ops::ControlFlow::Continue(_))),
                 "actual D/C stage: {result:?}"
             );
+            assert_eq!(
+                rates.snow[0].to_bits(),
+                0_f64.to_bits(),
+                "frozen zero snow SW"
+            );
+            assert_eq!(
+                rates.litter[0].to_bits(),
+                0_f64.to_bits(),
+                "frozen zero litter SW"
+            );
             let mut owner_rate = [0.; 14];
             owner_rate[0] = rates.water[0] + rates.water[1] - rates.water[2];
             owner_rate[1] = rates.heat();
@@ -5390,6 +5476,26 @@ mod tests {
             "rejected stage has no rate publication"
         );
         assert_eq!(owner.state, before);
+        let mut both = incoming;
+        both.snow[2] = -clock.initial_heat;
+        let competition = clock.stage(
+            &both,
+            Segment::Cold {
+                optics: Optics::GenericCold,
+                initial_age: 0.,
+            },
+            0.,
+            &mut Ledger::default(),
+        );
+        assert!(
+            matches!(
+                competition,
+                Ok(std::ops::ControlFlow::Break(
+                    super::StageBoundary::CompetingLitter
+                ))
+            ),
+            "both predicates must be retained: {competition:?}"
+        );
         let segment = Segment::Cold {
             optics: Optics::GenericCold,
             initial_age: 0.,
@@ -5573,6 +5679,43 @@ mod tests {
         );
         coarse.litter_ice_vapor_in_energy = f64::NAN;
         assert!(!fine.agrees(coarse, 1.));
+        {
+            let _cap = super::GenericColdStageCapOverride::new(0.125);
+            let refined = clock
+                .resolved_litter_phase_component(900.)
+                .expect("subdivided production entrance");
+            for arm in reference["arms"].as_array().expect("two frozen arms") {
+                assert!(
+                    (refined.event.elapsed_s - arm["event_s"].as_f64().expect("event")).abs()
+                        <= 1e-6
+                );
+                assert!(
+                    (refined.observation.elapsed_s
+                        - arm["post_end_s"].as_f64().expect("observation"))
+                    .abs()
+                        <= 1e-6
+                );
+                assert_endpoint(
+                    &refined.event.coordinates,
+                    &arm["event_state"],
+                    "subdivided event",
+                );
+                assert_endpoint(
+                    &refined.observation.coordinates,
+                    &arm["post_state"],
+                    "subdivided observation",
+                );
+            }
+            assert_interval_closure!(&refined.prefix);
+            assert_interval_closure!(&refined.post_event);
+            assert_interval_closure!(&refined.whole);
+            assert_eq!(
+                refined.reject_publication(),
+                Err(Error::Unsupported(
+                    "resolved litter phase publication custody"
+                ))
+            );
+        }
         // Actual accepted event, zero continuation at an imposed observation
         // horizon: this exercises completion/publication custody, not a claim
         // that the frozen physical event occurred at the original 1800s end.
@@ -5610,6 +5753,167 @@ mod tests {
             ))
         );
         assert_eq!(owner.state, before);
+        // Control-response evidence only; inject a named suspicion, never
+        // rates or accepted history, through the real bounded controller.
+        {
+            let _fault = super::PersistentLitterSuspicion::new();
+            let mut context = super::LitterController {
+                frame: super::LitterFrame::WarmTime,
+                chart_entered: false,
+                enter_on_suspicion: true,
+                event: None,
+                event_h: None,
+                stop_s: 1800.,
+                observation_after_event_s: None,
+            };
+            let prefix = Ledger::default();
+            let before_owner = owner.clone();
+            let mut counts = Counts::default();
+            let outcome = clock.integrate_outcome_controlled(
+                segment,
+                &prefix,
+                &mut counts,
+                Some(&mut context),
+            );
+            assert!(matches!(
+                outcome,
+                Err(Error::Unsupported("resolved litter competing boundary"))
+            ));
+            assert_eq!(counts.rejected, 65);
+            assert_eq!(counts.accepted, 0);
+            assert_eq!(prefix.seconds.to_bits(), 0_f64.to_bits());
+            assert!(
+                super::phase56_ledger_coordinates(prefix)
+                    .iter()
+                    .all(|v| *v == 0.)
+            );
+            assert_eq!(owner, before_owner);
+            assert!(matches!(context.frame, super::LitterFrame::WarmTime));
+            assert!(!context.chart_entered && context.enter_on_suspicion);
+            assert!(context.event.is_none() && context.event_h.is_none());
+            assert_eq!(context.stop_s.to_bits(), 1800_f64.to_bits());
+            assert!(context.observation_after_event_s.is_none());
+        }
+        assert!(
+            !super::PERSISTENT_LITTER_SUSPICION.with(std::cell::Cell::get),
+            "fault injection restored"
+        );
+        // Predeclared actual-forcing chronology guards. These are separate
+        // physical witnesses, not alterations of the retained v6 comparison.
+        for (name, snow_h, litter_gap, snow_first, snow_power, litter_gdot) in [
+            (
+                "snow-first",
+                -0.01,
+                100.,
+                true,
+                0.643_142_262_755_752_5,
+                -47.494_994_961_922_28,
+            ),
+            (
+                "litter-first",
+                -10.,
+                0.01,
+                false,
+                0.696_674_699_527_281_8,
+                -46.366_580_212_625_3,
+            ),
+        ] {
+            let mut guarded_owner = owner.clone();
+            let total = guarded_owner.state.litter.total_water.as_kg_m2();
+            let h = LF * total + litter_gap;
+            let (temperature, liquid, ice) =
+                super::litter_inverse(h, total, 0., &guarded_owner.parameters)
+                    .expect("guard litter inverse");
+            guarded_owner.state.litter.enthalpy = AreaEnergy::try_new(h).expect("guard H");
+            guarded_owner.state.litter.temperature =
+                TemperatureKelvin::try_new(temperature).expect("guard T");
+            guarded_owner.state.litter.liquid = AreaMass::try_new(liquid).expect("guard W");
+            guarded_owner.state.litter.ice = AreaMass::try_new(ice).expect("guard I");
+            guarded_owner
+                .state
+                .validate(&guarded_owner.parameters)
+                .expect("guard owner");
+            let mut guarded_request = interval.clone();
+            guarded_request.forcing.lw_down_w_m2 = 400.;
+            guarded_request.forcing.boundary_temperature =
+                TemperatureKelvin::try_new(272.).expect("independent guard air");
+            guarded_request.forcing.specific_humidity_kg_kg = 0.0042;
+            let guarded_thermal = crate::ColdThermalPrepared::from_actual_longwave(
+                ColdRawBasis::embedded().expect("guard raw basis"),
+                f,
+                400.,
+            )
+            .expect("guard thermal");
+            let guarded_clock = Clock {
+                owner: &guarded_owner,
+                interval: &guarded_request,
+                initial_heat: snow_h,
+                prepared: Some(&guarded_thermal),
+                ..clock
+            };
+            let mut initial_rates = Ledger::default();
+            assert!(matches!(
+                guarded_clock.stage(&Ledger::default(), segment, 0., &mut initial_rates),
+                Ok(std::ops::ControlFlow::Continue(_))
+            ));
+            assert!(initial_rates.heat() > 0., "{name} actual snow warming");
+            assert!(
+                super::litter_phase_power(initial_rates)
+                    - LF * super::litter_phase_net_mass(initial_rates)
+                    < 0.,
+                "{name} actual litter cooling"
+            );
+            assert!(
+                (initial_rates.heat() / initial_rates.seconds - snow_power).abs() <= 1e-6,
+                "{name} independent snow power"
+            );
+            assert!(
+                ((super::litter_phase_power(initial_rates)
+                    - LF * super::litter_phase_net_mass(initial_rates))
+                    / initial_rates.seconds
+                    - litter_gdot)
+                    .abs()
+                    <= 1e-6,
+                "{name} independent litter rate"
+            );
+            let guarded_before = guarded_owner.clone();
+            let mut context = super::LitterController {
+                frame: super::LitterFrame::WarmTime,
+                chart_entered: false,
+                enter_on_suspicion: true,
+                event: None,
+                event_h: None,
+                stop_s: 1800.,
+                observation_after_event_s: None,
+            };
+            let mut counts = Counts::default();
+            let outcome = guarded_clock.integrate_outcome_controlled(
+                segment,
+                &Ledger::default(),
+                &mut counts,
+                Some(&mut context),
+            );
+            if snow_first {
+                assert!(
+                    matches!(outcome, Ok(super::IntegrateOutcome::ColdCrossing(_))),
+                    "snow-first named dispatch"
+                );
+                assert!(!context.chart_entered && context.event.is_none());
+            } else {
+                assert!(
+                    matches!(
+                        outcome,
+                        Err(Error::Unsupported("resolved litter competing boundary"))
+                    ),
+                    "litter-first competing hold"
+                );
+                assert!(
+                    context.chart_entered && context.event.is_some(),
+                    "litter accepted before snow"
+                );
+            }
+            assert_eq!(guarded_owner, guarded_before, "{name} immutable owner");
+        }
     }
 
     /// NG40's independently reconstructed, already-isothermal vapor-arm fixture.

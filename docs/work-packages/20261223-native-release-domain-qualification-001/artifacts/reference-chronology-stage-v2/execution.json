@@ -1,0 +1,24 @@
+{
+  "status": "PASS_STAGE_REPRODUCTION_ONLY",
+  "command": [
+    "tools/dev/develop",
+    "env",
+    "LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib:/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib",
+    "PYTHONPATH=/home/roger/.cache/openwepp/release-domain-20261223/reference-python-dependencies",
+    ".venv/bin/python",
+    "/home/roger/.cache/openwepp/release-domain-20261223/chronology-stage-v2/export.py"
+  ],
+  "cwd": "/home/roger/openWEPP-release-domain-20261223",
+  "start": "2026-12-24T02:15:48.479064+00:00",
+  "producer_sha256": "eae46a0deab567575d34b1b01fa9bf6ad2873425156b9766865dd811a5826705",
+  "exit": 0,
+  "wall_s": 1.5534840860636905,
+  "end": "2026-12-24T02:15:50.032660+00:00",
+  "producer_unchanged": true,
+  "stdout_sha256": "9769e30de024c34925d4c8b01f270848eb3c2a2f90ddf035c8dd17dfc22cd140",
+  "result_sha256": "f464b94b4e7445f8c20a94408ccb8be98a6efabf918e3d8813d15b86e273112f",
+  "extraction": "Removed only pinned Nix-shell stdout banner; preserved complete original stdout.log.",
+  "raw_unvalidated_sha256": "9777b08275e47e999003679205930f1b02ced08ffabb7f65ba12ed66e7d5090c",
+  "raw_equivalent_to_bound_result_except_status": true,
+  "raw_binding_note": "Post-run review fix: raw content verified exactly equal to the hash-bound validated result excluding its added status. Previous receipt retained."
+}

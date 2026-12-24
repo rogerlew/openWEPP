@@ -1,23 +1,26 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 01:54Z: whole release HOLD. Production
+Current checkpoint, 2026-12-24 02:20Z: whole release HOLD. Production
 875a236464f176fe8f099eae05d1329baf91d45b passed all30 selected qualification
 commands, protected workflows and four actual worker restart/replay pairs.
-The new bounded litter component now passes both frozen v6 reference arms,
-all43 coordinates, timing/age and prefix/post/whole closure; frozen D/C43
-nonzero stage comparisons and added negative controls pass. Canonical56-A
-named-boundary entry preserves existing cold-time/snow-first paths and passes
-22focused controls. StrictcrateClippy, A0,34bindings, units and anti-evasion pass.
-This new source is frozen for two independent implementation reviews and the
-required full qualification, neither complete yet. It is not covered by875's
-full regression. Public phase-history/restart joins, ordinary refreeze,
-cold two-volume/remapping and remaining original domain obligations remain open.
+The new bounded litter component passes two physical step meshes against both
+frozenv6 reference arms, all43 coordinates/timing/age/closures, D/C nonzero
+stage comparisons, actual snow-first/litter-first guards and controlled
+persistent-suspicion exhaustion. Same independent reviewers cleared the code
+HIGHs and guard/evidence MEDs; source-bound02 focused22/22 and strictcrate
+Clippy pass with unchanged source. SolverSHA6a544c7ac9a61426d7429ad874490bf82f4b90c0f5c66177c2bd899f16963ed5.
+Original1800s physical exact-event evidence remains OPEN, so this is not
+complete implementation/release acceptance. Fullqualification03 was interrupted
+before completion on8e1705 after identified defects; fullqualification04 isnext
+on the corrected frozen source. Earlier875 full regression does not cover it.
+Public phase-history/restart joins, ordinary refreeze, coldtwo-volume/fullcover
+and frozen/snow watershed bindings remain mandatory original obligations.
 Legacy Direct remains default; no publication or remote reproduction occurred.
-About237 minutes are conservatively charged from21:57Z, concurrent work counted
-once and no pure waits excluded; ceiling05:57Z. Runtime remains nonblocking.
-Recovered500/750/1500/2500 microsecond completed OFE-day targets remain
-unestablished: qualified two-day worker snow20.946s wall/20.794s user is not a
-kernel OFE-day/deployability measurement.
+About263minutes are conservativelycharged from21:57Z, concurrent work counted
+once and no pure waits excluded; ceiling05:57Z, about217minutes remain.
+Runtime is nonblocking. Recovered500/750/1500/2500 microsecond completed OFE-day
+targets remain unestablished: qualifiedtwo-day snow20.946s wall/20.794s user
+is whole-run cost, not kernel OFE-day/deployability evidence.
 
 ## Commissioned execution and source
 
@@ -1368,3 +1371,140 @@ plus same independent review; then reproduce originalordinaryrefreeze to
 locate the remaining physical/publication seam without changing its input.
 Do not interpret this component milestone as a narrowed release domain or
 permission to publish. Remaining ceiling about243minutes, not renewed.
+
+### Four-hour reassessment and independent fixes, 01:59Z
+
+About242minutes conservativelycharged; ceiling05:57Z unchanged, about238left.
+Functionalworker/restart milestone remains qualified875; internalv6 numerical
+milestone exists but reviewers found its private entrance differed from the
+new production entrance. Both independent reviewers held implementation.
+Solalsofound dualsnow/litter suspicion sourceorder, originalclockexactend
+witness missing, and D/C explicitSWzeros missing. QA requested durable exact
+source/fullcommand receipts. Findings retained at
+phase56-implementation-review-02/findings.txt.
+
+Localrecoverable commit8e1705da2a9a0cae54d8a56227ef0cd8d0c9cb61 stores the
+unqualified component. Fullqualification03 was explicitly interrupted during
+workspacecompilation after rootidentifiedentrancegap; ownedprocessgroup3316424
+terminated, interrupted.json and allpartiallogs retained. No fullPASS claimed.
+No otherprocess/worktree was targeted.
+
+SameSolconfirmed existing56/56-A already authorize evaluating both applicable
+predicates, discardingdual-suspicionpair andhalving SAMEproposal withretained
+counters/streak, nochartentry/oldSnowdispatch, andtypedunresolvedhold.
+Preimplementationcompeting-entry-red failed exactly at old ColdCrossing where
+bothpredicateswere true. Fixprivateentrance=true, dual-suspicionrefinement,
+explicitD/CSWzeros and source-boundfocusedrecorder are inprogress.
+
+Scienceadviser assessed original1800s exact-event physicalwitness feasibility
+unestablished. A manufacturedconstant-powercontroller witness could testexact
+ownership but cannot substituteactualstage_rates/forcingqualification. No
+referenceinput/tolerance retuning, shiftedclock or fabricatedhistory accepted.
+Exactoriginalclock obligation remainsHOLD. Broaderpublichistory/lowerlitter/
+common-node/two-volume defects make fullreleasecompletion withinremaining
+budget uncertain. Concrete nextaction: finish reviewfixes, exact-sourcechecks
+and fullregression, reproduce unchangedordinaryrefreeze and retain itsactual
+remainingfailure. This does not narrow acceptance orrenewbudget.
+
+### Refined entrance and competing-clock evidence, 02:08Z
+
+Ran: same production/private entrance +dualpredicate implementation passedboth
+phase tests in2.979s (`competing-entry-01`). Added finerphysicalcap.125s to the
+unchangedv6 all43/timing/closure comparison. It failed at observation support:
+actualelapsed900.161845778576890 vsstop900.161845778514476 (6.24e-11s positive
+coordinate/ledger drift); diagnostics retained inproduction-refinement-diagnostic.
+No tolerance relaxed. Proposed physicaltime support min(existing,end-x,
+(stop-accepted.seconds)/1800), exactelapsedcompletion retainedguards/minprogress,
+but conservative coordinate-end check then exposed oppositedrift ondefaultv6
+(`clock-bound-chronology-v2-01`: Numerical resolvedclockcoordinatesupport).
+This is not scientificPASS. Scienceadviser confirmed existing56 authority:
+physical-time coordinates derive from immutable acceptedelapsed /1800; actual
+elapsed support governs proposals/completion, caloriccoordinate retains its
+independentlyadvanced geometry. No ledger/time projection, epsilon, newbudget
+or subminimumtail. Root implementedthatcorrection; clock-owned-time01 isfirst
+verification. Unrelatedlegacytimearithmetic remainsunchanged.
+
+Guardfixtureconstruction v1(LW600,air269) faileditsinitialsnowwarmingpredicate,
+so it never establishedintendedchronology. Sourcebody retained externally as
+rejected-chronology-v1-test.rs andrawchronology-vectors01FAIL; removedinvalid
+fixturefromactivepositivecomparison while its obligationstaysopen. Independent
+v6/raw-operator stage calculation selectednew air272/q.0042/LW400 BEFOREnew
+productionmeasurement, confirming snowP>0/littergdot<0 withlargeinitialmargin
+separation. New frozenv2 input/rates/predicates retained in
+competing-vectors-v2-before-run.txt; no retainedv6input/tolerance changed.
+Productionv2 chronology hasnotcompletedbecauseearlierclockfailure stoppedtest.
+
+Static inventory firstreport incorrectly reusedhistoricalPASS prose andsealed
+materialguard ascurrentgenericsupport; rejectedasstale. Agentcorrected using
+actualgenericadmission density100/noLower/f<=.1 and acknowledgedqualifiedliquid
+PASS/HBP/watershed evidence. Generalcoldtwo-volume, f>.1/fullcover andfrozen/snow
+watershedbindings remainexplicitproductionguards, notmereunrun tests. These
+originalacceptance gaps remainopen; no frozen/snowexclusionwasnewlyadopted.
+
+### Canonical clock refinement resolves both meshes, 02:12Z
+
+Ran: rawclock-probe diagnostic identified second-halfk4 overshoot byoneULP:
+acceptedleft899.337341896209864s, fullwidth.000458057712391450893;
+secondhalfleft899.749593837362227s, width.000229028856195725446;
+stageelapsed900.161845778514589s vsstop900.161845778514476s.
+NamedClockSupport incorrectlyfellthrough to immediateUnsupported. Same
+scienceadviser confirmedexisting56 authorizes wholepairdiscard/count/streak/
+halve, withoriginalbudget/64bound/minprogress retained, no arbitraryerrorcatch.
+RootroutedonlynamedClockSupport alongsideCompetingLitter throughthatresponse.
+`clock-canonical-refinement-01.log` passedbothphase tests in9.607s; twoobserved
+clockrejects thenexactelapsedcompletion. Defaultandcap.125 meshes bothmatchboth
+frozenv6 arms all43/timing/closures. New independentlyconstructedv2actualforcing
+snowfirst/litterfirst guards pass initialrawsign/ratechecks andintendedcontroller
+chronology/typedhold. No productionclockorledger projection, noepsilon orsolver
+fallback. Temporarytestdiagnostics removedbeforefinalsource-boundchecks.
+
+Focusedrecorderrun willbind exactcommands/head/diff/solver/authority/lock hashes,
+CPU/wall andbeforeafteridentity; it is executionrecording, notvalidationplanner
+orreadiness authority. SameSol/Terra fixverification remainsrequired. Original
+1800s exactphysicaleventwitness remainsOPEN, asdooriginalwhole-release gaps.
+
+### Same-review fix disposition and unresolved-suspicion control, 02:17Z
+
+SameSolverifiedbothHIGHsfixed (productionentrance andsourceorderedchronology),
+D/C+SW andgrosssnowclosurefixed, no newnumericalcorrectnessblocker. RetainedMED:
+end-to-endpersistentdualsuspicion exhaustion test and original1800sphysicalevent.
+SameQAverifiedstaticfixes and finalsource-bound01 receiptPASS:22/22 in71.954s,
+strictcratealltargetClippy0 in10.375s; HEAD8e1705 PLUSdirtydiff4f4301..., notclean
+HEAD, solver3d6afd... boundbeforeafterunchanged. No package/release acceptance.
+
+Solconfirmed cfg(test)-only RAII/threadlocal namedCompetingLitter injection
+satisfiescontrol-exhaustionnegative withoutauthorityamendment: no rates,
+state, acceptedhistory orproductionselector injected. Rootaddedfailure-only
+seam andrealcontroller test requiring65rejects/0acceptances, unchangedprefix/
+owner/context, nochart/snowdispatch andtypedhold; cleanuprestored. It is NOT
+physicaltie/trajectory/exactend evidence. Finalboundfocusedrerun includesit.
+Independentnewguardstage reproduction exporter retainsunchangedv6operator and
+frozenv2inputs/expectedrates, raw-beforevalidation andexecution/sourcecustody;
+this is stage-only reproduction, not new integration or chronologyauthority.
+
+### Final pre-full source and independent fix verification, 02:20Z
+
+Ran: source-bound02 completed22/22 andlockedcrateall-targetClippy-Dwarnings0,
+sourcebeforeafteridentical. SolclearedpersistentdualsuspicionMED: strictly
+cfg(test), nonSend/threadlocalRAII, namedboundaryonly,65reject/0accept, unchanged
+prefix/owner/context andrestoredflag. BothpriorHIGHs andsnowclosure/D-Cfindings
+remaincleared. QAverifiedfinaldirtysourcebinding(head8e1705 plusdiffb314...;
+solver6a544c...), and clearedstage-evidence rawhashcustody after exactJSON
+equivalence check andhonestpost-runbinding. Nooriginalexact1800physicalevent
+proof orreleaseacceptance claimed.
+
+Independentchronologystagev2 exporterSHA
+eae46a0deab567575d34b1b01fa9bf6ad2873425156b9766865dd811a5826705 ranonce in1.553s
+wall withsource-pinnedv6/rawoperators, nointegrator. InitialsnowP/littergdot
+exactly reproduced frozenadviservalues. RawprecursorSHA
+9777b08275e47e999003679205930f1b02ced08ffabb7f65ba12ed66e7d5090c nowbound; prior
+receiptretainedexternally. OriginalstdoutincludesNixbanner andisretained; parsed
+JSON removesonlybanner, hashedseparately. Producer/raw/result/execution/protocol
+arecopiedintoartifacts/reference-chronology-stage-v2 forrecoverability.
+
+Next frozensequence: fullqualification04, actualprotectedworkflow andrunner
+pairs, thenunchangedordinaryrefreeze-v1 reproduction usingnewexactrelease
+binaries. Keep sourceunchanged throughout, writeevidenceoutsidecheckout; record
+results afterward. Remainingoriginaldomainfailures cannotbecome exclusions
+orbe covered by componentreferencePASS. Publication remainsconditionalon
+wholeoriginalacceptance, whichisnotestablished.
