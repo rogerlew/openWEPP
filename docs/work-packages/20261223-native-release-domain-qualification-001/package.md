@@ -1573,3 +1573,47 @@ a new production qualification or waiver of original exact1800 evidence.
 `caloric-diagnostic-01` retains patch/build driver and will retain full before/
 after source inventories, feature set, build log, archived diagnostic binary,
 unchanged qualified archived binaries, and actual unchanged-input run evidence.
+
+### Actual caloric failure diagnosis, 03:22Z
+
+Ran: single observation-only reproduction from038f6a7f9923346e2b523f055137d4541243f13d
+with explicitly observed test-instrumentation feature. Compile/sourcebeforeafter
+and default archived-binary preservation PASS; diagnostic binary and rawbuild
+retained in caloric-diagnostic-01. Actual unchanged refreeze input FAIL with the
+same caloricbranch error,19.494451738wall/19.468707user/.005999system, allrecorded
+execution identities unchanged. Observation code is now removed from active
+solver source; its exact committed source, patch and binary remain recoverable.
+
+The captured failing trial is Plateau/PlateauInterior at101.25018551610185s,
+chartHl=-91.36911878422688J/m2, physicalHl=-91.36911878421961J/m2,
+M=.14405903373251985kg/m2, W0,I=M. Immutable accepted prefix is101.02888093566992s,
+with grossfreeze.14396259070658343kg/m2; its exact ledgers are retained separately
+from the rejected trial. The accepted upper phase event is14.969062220199776s,
+with zero grossfreeze at that endpoint. Trial snow mass.02029627791682914,
+f=.019367890952278866 andHs=-265.70932369151365 retain cold/resolved support.
+Actual initial M=.14405903373251985 andHl59225.21683796194 differ materially
+from derivedv6; no derived fixture substituted for ordinary custody. Exactowner,
+request1104(start93600,duration1800), parameters, all10faces and grossdirections
+are in rawstderr. This establishes a rejected lower-Hl crossing from a plateau
+prefix, not an accepted lower event, common-node freeze, or ordinary run success.
+Prospective next decision is a bounded canonical lower-event/cold continuation;
+existing revision56 explicitly excludes it. Authority and independent reference
+must precede any numerical expansion. Remaining original A–F acceptance stands.
+
+Same Terra QA independently verified full04/protected04/pairs04 custody and
+actual failure evidence: no new custody/claim blocker; both original failedruns
+retain identical day1JSON8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc.
+Regression/protected PASS does not close refreeze/exact1800/publichistory/A–F.
+
+Fresh storage proposal: storage-candidates-02 inventories276 regular singlelink
+native-test-binary files ONLY under completed /tmp/owc.Wr0wsj, manifestSHA
+4c7ba07bb26448bf93c2ad2342a9f9fb7da0acfb4307b98129b4ab72979aa3c3.
+Two exact groups total98,750,443,520allocatedbytes; full04 left/tmp~93GBfree,
+below nextfull110GBreserve. Two live exact copies (715,571,704bytes) are verified
+at /workdir/.cache/openwepp/retained/release-domain-20261223-test-binaries-04,
+with manifest/stat/hash-bound binary-custody.json. Executor owns retention until
+package recovery/reproduction obligations end and explicit release. Releasing
+redundant pertestpaths is proposed only after independent review of the fresh
+manifest/executor; source/inputs/outputs/logs/symlinks/otherobjects/Cargotarget/pin
+remain protected. No deletion yet. Old manifest is not reused. This is scoped
+capacity recovery for required validation, not broad cache or source cleanup.

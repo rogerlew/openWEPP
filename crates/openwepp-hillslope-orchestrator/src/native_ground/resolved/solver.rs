@@ -251,38 +251,6 @@ thread_local! {
     static PERSISTENT_LITTER_SUSPICION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-#[cfg(feature = "test-instrumentation")]
-fn emit_litter_caloric_branch_diagnostic(
-    clock: &Clock<'_>,
-    stage: &Ledger,
-    branch: LitterBranch,
-    tag: Option<LitterPhaseTag>,
-    chart_litter: Option<(f64, f64)>,
-    x: f64,
-    state: &NativeGroundState,
-) {
-    eprintln!(
-        "resolved-litter-caloric-branch diagnostic={{trial:true,branch:{branch:?},tag:{tag:?},stage_x:{x:?},stage:{stage:?},chart_litter:{:?},physical_h:{:?},litter_m:{:?},litter_h:{:?},litter_w:{:?},litter_i:{:?},snow_m:{:?},snow_h:{:?},snow_age:{:?},fraction:{:?},initial_snow_m:{:?},initial_snow_h:{:?},initial_age:{:?},density:{:?},owner:{:?},parameters:{:?},request:{:?}}}",
-        chart_litter,
-        litter_phase_physical_enthalpy(&clock.owner.state, *stage),
-        state.litter.total_water.as_kg_m2(),
-        state.litter.enthalpy.as_j_m2(),
-        state.litter.liquid.as_kg_m2(),
-        state.litter.ice.as_kg_m2(),
-        stage.ice(clock.initial_ice),
-        clock.initial_heat + stage.heat(),
-        clock.initial_age + stage.age_days,
-        clock.fraction,
-        clock.initial_ice,
-        clock.initial_heat,
-        clock.initial_age,
-        clock.density_kg_m3,
-        clock.owner.state,
-        clock.owner.parameters,
-        clock.interval
-    );
-}
-
 /// Failure-control injection only: never supplies a rate or accepted state.
 #[cfg(test)]
 struct PersistentLitterSuspicion {
@@ -611,7 +579,6 @@ fn radiation_prepared(
 }
 
 #[derive(Clone, Copy, Default)]
-#[cfg_attr(feature = "test-instrumentation", derive(Debug))]
 struct Ledger {
     seconds: f64,
     // Signed ice vapor input, snow condensation, drainage, litter condensation, litter evaporation.
@@ -885,14 +852,12 @@ enum StageBoundary {
 }
 
 #[derive(Clone, Copy)]
-#[cfg_attr(feature = "test-instrumentation", derive(Debug))]
 enum LitterBranch {
     Warm,
     Plateau,
 }
 
 #[derive(Clone, Copy)]
-#[cfg_attr(feature = "test-instrumentation", derive(Debug))]
 enum LitterPhaseTag {
     WarmInterior,
     IncomingWarmEndpoint,
@@ -901,7 +866,6 @@ enum LitterPhaseTag {
 }
 
 #[derive(Clone, Copy)]
-#[cfg_attr(feature = "test-instrumentation", derive(Debug))]
 enum LitterFrame {
     /// Physical time before the event. The independent physical energy is
     /// also the caloric owner state in this frame.
@@ -915,7 +879,6 @@ enum LitterFrame {
 }
 
 #[derive(Clone, Copy)]
-#[cfg_attr(feature = "test-instrumentation", derive(Debug))]
 struct LitterController {
     frame: LitterFrame,
     chart_entered: bool,
@@ -1250,16 +1213,6 @@ impl Clock<'_> {
                 _ => false,
             };
             if !admitted {
-                #[cfg(feature = "test-instrumentation")]
-                emit_litter_caloric_branch_diagnostic(
-                    self,
-                    y,
-                    branch,
-                    litter_phase_tag,
-                    chart_litter,
-                    x,
-                    &state,
-                );
                 return Err(Error::Unsupported("resolved litter caloric branch"));
             }
         }
@@ -2781,15 +2734,7 @@ impl Clock<'_> {
                 macro_rules! probe {
                     ($left:expr, $px:expr, $width:expr) => {{
                         let mut inc = Ledger::default();
-                        let probe = self.controller_probe($left, segment, mode, $px, $width, &mut inc);
-                        #[cfg(feature = "test-instrumentation")]
-                        if matches!(&probe, Err(Error::Unsupported("resolved litter caloric branch"))) {
-                            eprintln!(
-                                "resolved-litter-caloric-branch context={{accepted_prefix:{start:?},probe_left:{:?},proposal_x:{:?},proposal_dx:{:?},mode:{mode:?}}}",
-                                $left, $px, $width
-                            );
-                        }
-                        match probe? {
+                        match self.controller_probe($left, segment, mode, $px, $width, &mut inc)? {
                             Some(std::ops::ControlFlow::Continue(())) => Some(inc),
                             Some(std::ops::ControlFlow::Break(b)) => {
                                 break 'pair (None, None, None, Some(b));
