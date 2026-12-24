@@ -4090,16 +4090,17 @@ before every existing outcome/receipt, owner, cover/history, cursor, sink,
 restart, or publication mutation.  A qualified private evaluator is not a
 public API, ordinary completion, or admission to a pre-existing schema.
 
-### Prospective tests and frozen preparation
+### Required tests and frozen preparation
 
-Bind the following not-yet-implemented tests to this revision:
+Bind the following tests to this revision:
 
 * `phase57_actual_two_event_component_matches_reference`: use the frozen
   unchanged supplied input, exact extracted initial snow/cover/age, all ten
   soil `M/H` and full parameters from
   `caloric-diagnostic-01/extracted_initial.json`; compare `.5` and `.25`
   physical-time reference arms through both events and then fixed `1.0 s` cold
-  support.  This is preparation, not a new RHS run or accepted lower proof.
+  support. This component comparison does not establish ordinary refreeze or
+  public phase-history qualification.
 * `phase57_lower_endpoint_direction_and_cold_receipts`: prove incoming plateau
   versus outgoing cold one-sided ownership, `r` laws, canonical inverse state,
   gross direction/phase receipts, disjoint ledgers, independent energy and all
@@ -4184,13 +4185,14 @@ spatial two-volume remapping, wider forcing/cover, or default activation.
 Those unresolved release obligations remain `QUALIFICATION_MISSING,
 NON_PROMOTABLE` until separately satisfied.
 
-Revision 57 is private-component authority only; implementation and qualification remain open.  The observed
-rejected lower-litter trial is diagnostic evidence of an unrepresented boundary,
-not an accepted event or lower-phase proof.  Implementation, the frozen
-two-event `.5`/`.25` reference preparation, public custody, the original exact
-1800-second refreeze witness, common-node freezing, cold two-volume remapping,
-wider forcing/cover and default activation remain `QUALIFICATION_MISSING,
-NON_PROMOTABLE`.
+Revision 57 remains private-component authority. The frozen actual-initial-clock
+two-event `.5`/`.25` independent reference has executed. Private implementation
+and its validation disposition are recorded in the
+[release-domain package](../../../work-packages/20261223-native-release-domain-qualification-001/package.md).
+The original rejected lower-litter trial remains diagnostic evidence, not
+ordinary completion. Public custody, the original exact 1800-second refreeze
+witness, common-node freezing, cold two-volume remapping, wider forcing/cover
+and default activation remain `QUALIFICATION_MISSING, NON_PROMOTABLE`.
 
 Revision 35 ordinary supplied-model admission and native sinks are implemented.
 Bounded annual-crop V3 and connected-liquid V4 delivery are recorded in the

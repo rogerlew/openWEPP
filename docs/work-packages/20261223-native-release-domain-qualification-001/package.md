@@ -1,24 +1,26 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 03:51Z: whole release HOLD. Frozen production
-`cab702f64898625a20b999835588cb35bc57961a` passed all30 selected qualification
-commands, full3234/42skipped, protected workflows and four worker restart/replay
-pairs. The unchanged ordinary refreeze-v1 still FAILS through CLI and worker on
-day2 with NG-E-003 `resolved litter caloric branch`. Diagnostic evidence locates
-a rejected lower Hl=0 crossing, not an accepted lower event. Revision57 authority
-is adopted at7ccba85b1; production remains unchanged and unqualified for it.
-Current committed head7f36bb59dd423b78f36800055413db4d92129e28 freezes the reviewed
-reference protocol. First v4 execution failed before RHS on the separately pinned
-V2 thermal asset's loader identity. No scientific trajectory resulted. A minimal
-v5 loader correction follows the retained low-reference loader with strict hash
-checking and finally-restoration; input, physics and acceptance are unchanged.
-About354minutes are conservatively charged from21:57Z, concurrency counted once,
-no pure waits excluded; ceiling05:57Z, about126minutes remain. Next: one corrected
-reference execution after independent review, then numerical GO only on verified
-reference PASS. Original A–F, ordinary refreeze, private-history public/restart,
-original1800s physical exact-event, coldtwo-volume/generalcover and snow/frozen
-watershed obligations remain OPEN. Legacy Direct remains default; no publication
-or remote reproduction occurred. Full regression/control time remains reserved.
+Current checkpoint, 2026-12-24 04:39Z: whole release HOLD. The bounded private
+Revision-57 increment is independently reviewed and passes its frozen focused
+checks. Solver SHA-256 is
+`d35cf9cb66c12a3e1459c826555ca74ac1cd7ebc639729cd3268f57b2d88cd7b`.
+Both the same Sol correctness reviewer and Terra QA reviewer accepted all fixes
+and the source-bound 26-test, strict Clippy and formatting receipt. Full current-
+source qualification and protected/authentic reruns are next; no edits during
+those runs. The commit identity is captured by the qualification driver.
+Last fully qualified production remains `cab702f64898625a20b999835588cb35bc57961a`:
+all 30 selected commands, full 3,234/42 skipped, protected workflows and four
+worker restart/replay pairs passed. Its unchanged ordinary refreeze-v1 failed
+through CLI and worker on day 2 with NG-E-003 `resolved litter caloric branch`.
+That original case must be repeated against newly built binaries.
+About 402 minutes charged from 21:57Z, concurrent wall time counted once and no
+pure waits deducted; the unchanged 05:57Z ceiling leaves about 78 minutes.
+Original A–F acceptance, ordinary refreeze, public/restart phase history, the
+original 1800-second physical exact-event witness, cold two-volume/general-cover
+and broader watershed obligations remain open. Legacy Direct remains default.
+No publication or remote reproduction occurred. Required source, inputs, logs,
+binaries and the pinned environment remain retained; the reviewed relocation
+restored capacity without changing the 10 GB root/110 GB tmp admission checks.
 Runtime is nonblocking. Recovered500/750/1500/2500 microsecond completed OFE-day
 targets remain unestablished. Current failing refreeze CLI19.340s wall/19.314s
 user and worker19.424s wall/19.376s user are whole-run costs, not kernel budgets.
@@ -1726,3 +1728,152 @@ fixtures/package/integration/fullchecks. About356mincharged,124remain; reviews,
 45minfull and protected/authentic reruns remain reserved. Storage10GBroot
 admission is retained; exacttwooldreceiver-tree relocation proposal is being
 prepared read-only, with independent review required before any retirement.
+
+## Six-hour feasibility and bounded continuation, 03:57–04:04Z
+
+About367mincharged by04:04Z,113minremain until05:57Z; no wait deduction or
+allowance reset. ReviewedreferencePASS is a functional component milestone,
+not whole-release feasibility. OriginalA–F completion remains unestablished.
+Currentr57draft compiles and a partial actual-input event-time test runs, but
+full43coordinate/three-ledger/stage/guard evidence and meaningfulbaselineRED
+remain incomplete. Missing-helper compileFAIL and high-only-optics fixtureFAIL
+are retained as setup failures, not proof of missinglowerphysics. Implementer
+continues within04:23checkpoint; source draft and exact6a baseline preserved in
+externalphase57-implementation-01. Publichistoryjoin remains out of thisprivate
+amendment; no fullrelease acceptance or publication is authorized by itsPASS.
+
+Storage: rejected relocation03 drafts are retained/unexecuted (wrongsymlinkmapping,
+metadata/proc/lease/journal gaps). Root's corrected relocation04 executor
+SHAee981dde7711c25ea5b4faa6948b581353bd237d356ca25239ba6cba003b7f48
+has sameTerra QA execution-readinessPASS after correcting stalecapacity prose.
+Only6230files/2544directories in protected-01/receiver and protected-worker-02/receiver
+are copied byteexact to /workdir/.cache/openwepp/retained/release-domain-20261223-protected-receivers,
+verifiedbeforemanifest-bound original duplicate retirement, and originalpaths
+restoredviasymlinks. No source/input/output/binarybytes are released; allremainlive.
+Script pins inventories/helpers, verifiesactualheavylease andprivilegedread-only
+procusers, journalsintent/completion, verifiesmodes/mtime/bytes andalloriginalpath
+readback/protectedsiblings. Actualprelaunchworkdirfree2,900,840,448bytes, notearlier
+5.66GB; copyallocated2,146,275,328bytes leaves~755MB beforeothergrowth. Scriptmust
+abortbelowcopy+500MB; run-startreceiptgoverns. Rootfree8,360,636,416bytes; expected
+recovery~2.146GB onlyoncompletedverifiedrelocation. Existing10GBroot/110GBtmp
+qualificationadmission remainsunchanged. Relocationstartedunderpinnedheavycontrols;
+no completionclaimyet. Allfuturebuild/testcommandsuseexplicitretained/tmp target.
+
+04:04Z implementation reassessment: priorauthor repeatedly ended at incomplete
+checkpoints withoutfinishing assignedactualfixture/history/tests. Root preserved
+allsource/evidence andSTOPped thatwriter; freshTerra lower_phase_complete owns
+solver.rs completion through04:27internalcheckpoint under same05:57ceiling.
+This is not a budgetrenewal oracceptancenarrowing. Partialactualfixturetest
+matcheslower eventtime, but2tests remainplaceholders andthree-ledger/private
+result/coldendpoint obligations are incomplete; no implementationPASS. Ifbounded
+completion cannotbesupported, retain recoverable draft andunmetrequirements,
+notpublication. Root remains integration/review/validationowner.
+
+04:12:32Z relocation04 Ran PASS, exit0. Exact6230fileintents+6230retiredduplicates,
+2544directoryintent/completionpairs and2correctoriginalpathsymlinks. All6230
+originalpathsreadbackhashes match; protectedsiblingsbefore/afterbyteequal.
+ResultSHA7d0a1082ee7cba36483ddea0c6e95df335e1890ac6c4f3c8eeb931369592ea0b.
+Rootavailable10,472,460,288bytes;workdir739,311,616;tmp191,428,276,224.
+Existing10GBroot/110GBtmpadmissionnowfits, withnofloorchange. Authornotifiedactual
+heavy/targetrelease; allnewbuildsretainexplicit/tmp target. Requiredreceiverdata
+remainlive in /workdir/.cache/openwepp/retained/release-domain-20261223-protected-receivers,
+withoriginalabsolutepaths symlinkedthere. Packageownerretainstheseexactbytes until
+historicalreproduction/recovery obligations end; no scientific evidence released.
+Original03proposalrejected;04dry/executionlogs,pinnedmanifests,helpers,journaland
+hashreceipts retained underdurable storage-relocation-04. SameQAexecutionverification
+pending afterreviewerslotavailable. Broadcleanup remains unauthorized.
+
+04:13Z sameSol earlystaticreview of frozend2f948b6aa28700d82853dd695cae47538819867702321361d8c177790b737f4
+findsHIGH: PlateauTime lower-boundarysuspicion usedphysicalhp<=0 instead of
+caloric hp+upperoffset<=0; nonzeroupperresidual could triggerwrongside. MED:
+reject_publication lacked lower-snapshot reconstruction, lower-presentColdTime,
+lowerage/frostidentity and3intervaljoin custody validation. Acceptedfindings;
+implementerassignedfixes+nonzero-offsetregression andhistorymutationnegatives.
+SameSolmustverifyfinalfixes. Derivative/conversionlaws/fixedloweroffset/interval
+construction/publichold appear directionallyconsistent, notacceptance. Snapshot
+anddiff retainedexternalphase57-static-01; compiler/runtime stillpending.
+
+04:16Z sameSolfixverification clearsHIGHcaloricdetection. MEDprivatecustodyonly
+partial: lower-presentColdTime,upperprefixjoin,wholeownerjoins/completeledger,
+andexplicitlowerHl0/W0/I=M remainmissing. Assignedconcretefixesandmutationnegatives.
+FivefocusedtestsPASS8.785s is only2phase56+3phase57, notallprevious22coldcontrols.
+Broader25selection isrunning. InitialstrictclippyFAIL11errors andformatFAIL are
+retained; fixes/checksrequired beforefreeze. DerivedcoldD/C43operand stageproof
+andinternalzero-postlowercontrol remainrequired; originalphysical1800witnessOPEN.
+SameQAverifiedactualrelocationjournal/copy/readback/protected/lease/capacityPASS,
+clarifyingin-treefixtures/inputs/outputs/logs were relocated, never released.
+
+## 04:27 checkpoint and remaining bounded evidence fixes
+
+RootretrospectivebaselinebehavioralRED ran on exact6a544c production solver plus
+onlythecompletedactualfixturehelper/oneassertion. Nextestexit100,oneactualtest
+FAIL withUnsupported("resolved litter caloric branch"),13.368048653swall,
+28.901982suser/5.399124ssystem; candidatebebd753b1ecb0a1a7753814345b0d2c641e70496629ae821d3a7d4a49fe1f611
+restoredbyteexactinfinally. Artifactsphase57-baseline-red-01 containbothsource
+variants,command,rawFAIL,result. This is RETROSPECTIVEbaselinebehavioralevidence,
+notpreimplementationphysicsRED. Authority+frozenindependentreference+actualCLI/
+diagnosticfailurepredatedcode; namedtestsfirsthadmissinghelpercompileRED and
+becamecompletebehavioraltestsafterprototypework. Preserve this sequencinggap;
+do not rewrite chronology. Sol finds truthful retrospective evidence is not
+itself a numericalcorrectnessblocker becauseindependentauthority/referenceand
+originalactualfailurepredateimplementation.
+
+SameSolfinalstaticbebdclearsproductioncaloricoffset,lowerphase/Tf/completeSW
+andledgerjoins,one-sidedrates,zero-postlower/privatepublicationhold,sharedsolver.
+TwoMEDtestevidencefixesremain: is_err mutations aretautological sincevalid
+resultalreadyreturnsUnsupported; requireexactConservation privatecustodyerror.
+AssertfrozenreferenceSHAacda162ce68af32dedef82069ede383155e7750f47815a76619a2fc16b2ca95e
+beforeparsing (existing sha2dependency, no graphchange). SameQA additionally
+requiresnamedunsupportedguardsexcercisedthroughnewlowerchart/controllerpath;
+oldgenericcoldtestreusealone isinsufficient. Frozen26+lint/fmtterminalreceipt
+stillpending. EarlierclaimedlintPASSwithoutretainedpassinglogwasnotaccepted;
+clippy-final-02 nowhasactualexit0; historicalfmt/clippyFAILlogsremain.
+
+Concreteprogress supports boundedtest-onlycontinuation to04:38checkpoint:
+fixexactmutation/hashassertions andlower-pathsnow/suspension/common/capacity/
+soil/clock/capguards withoutchangingphysics oracceptedinputs. Bothreviewers
+verifyfinaldelta. Rootreserves45minfullplusprotected/authenticrerunsunderoriginal
+05:57ceiling; no renewal, publicjoin oracceptancenarrowing. About391mincharged
+by04:28Z,89remain. Lifecycle-only SC/indexwordingnowrecords executedreference
+andlinksimplementation/validationdispositionhere; no scientificscopechange.
+
+## Frozen lower-component candidate, 04:35:42Z
+
+Sole writer stopped. Final solver SHA-256 is
+`d35cf9cb66c12a3e1459c826555ca74ac1cd7ebc639729cd3268f57b2d88cd7b`.
+The exact-error mutation assertions and reference-byte hash binding are fixed.
+A test-only observation records the actual accepted prefix and anchor at the
+existing lower-chart transition. Its replay clears future lower-event metadata,
+restores the original clock limit, admits the valid entry, then tests trial-only
+snow phase, suspension/common admission, capacity, soil phase, clock overrun
+and over-cap rejection. Accepted ledger/history remain unchanged. This adds no
+production instrumentation, numerical branch, budget, fallback or public schema.
+Fresh strict crate Clippy `clippy-final-03` exited0 (9.05s); focused history passed.
+Development logs remain historical evidence; root now runs the frozen selection,
+strict lint and formatting with before/after source, diff, input and command
+custody. Both same reviewers verify the final delta, including lifecycle-only
+SC/index wording. No source edits during that batch or later full qualification.
+About399min charged,81min remain to05:57Z. Full45min and protected/authentic runs
+remain reserved. The private correction does not close original A–F acceptance.
+
+## Independent increment acceptance and full qualification intent, 04:39Z
+
+Both same reviewers accepted solver d35cf9cb and the source-bound receipt in
+`phase57-source-bound-01`: 26/26 tests PASS (85.432s test time; 86.794s command
+wall, 86.362s user CPU), strict all-target crate Clippy PASS (1.250s wall), and
+workspace format PASS (2.902s wall). HEAD, diff, index, solver, lockfile, driver
+and frozen reference identities match before/after; log hashes were checked.
+All prior correctness/QA findings are fixed and same-reviewer verified. The
+new lower-path controls use the actual captured entry; cap, clock, competing
+snow/suspension/common admission, capacity, soil, return/rate and custody holds
+remain bound. The same-byte comparator SHA is asserted before parsing.
+
+This accepts only the bounded private implementation increment. Preserve the
+retrospective RED chronology and every failed development result. Now freeze a
+local source commit and run the unchanged 30-command qualification driver into
+`qualification-lower-phase-05`, then unchanged protected workflows, four runner
+pairs and both original refreeze-v1 runners using newly archived default-feature
+binaries. Full source identity must remain stable. No public-history projection,
+ordinary refreeze success, original exact-1800, broader release or activation
+acceptance follows from component PASS. Publish only if original A–F acceptance
+passes; it remains HOLD. No allowance reset or prospective acceptance deferral.
