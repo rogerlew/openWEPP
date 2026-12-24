@@ -1668,3 +1668,25 @@ cardinality, wrongpositivecoldfreezeassertion andmissingexactage/zero-frost
 custody. A requestedcoldD/Cstage add-on mustnotreplace originaltwoeventarms.
 No these drafts were run oraccepted. Correctcompleteproducer/protocol willbe
 frozen andindependentlyreviewed beforeone plannedtwoarm+stage execution.
+
+03:46Z reference preparation checkpoint: complete v4producer SHA
+e42d7f7ba8513b3a242bea2a530198c265971ba52ac6fc525979d7bcc1874b67
+passes mechanicalprepare03 and same Sol/Terra static execution-readiness review.
+Root completed the outstanding guard/custody/preservation fixes after incomplete
+authorreturn; previousv1/v2/v3 and mechanicalv4KeyError(start_epoch_sfield) remain
+retained/unexecuted. Stagewise/candidate/endpointzero-frost supports emittedages
+at1e-9day; one-secondcoldtail stayswithin1800; pinnedraw/extractedowner/runtime
+request/sourcepacket27/params/sourcebinarycustody checked before reference
+moduleimports; create-only rawcompletearms/stages precede comparison/stage
+predicates, intrinsic failures retainpartialendpoints/lastTRIAL andhashreceipts.
+The separatecoldD/Cstagechecks may havefrost and carrynoage/trajectoryclaim.
+
+Bothreviewers authorize readinessonly forONE plannedtwoarm(.5/.25)+fixed1scold
+andtwoD/Cstage execution; no physicalrun hasyetoccurred and nopredicatetolerance
+changed. Execute now underpinnedheavy controls into reference-lower-phase-v4-run-01,
+retainfirstfailure, source/command/input hashes, rawartifactsandCPU/wall. At the
+03:45preparation checkpoint a complete reviewedproducer exists; continue this
+concreteboundednextaction, not anotherdesign/searchcycle. About349mincharged,
+131minremain until05:57Z. Productionimplementer isread-onlyprepared; numerical
+GO requiresreferencePASS and rawexecutionverification. Full45min+review/control
+reruns remain reserved; A–F/ordinary/publichistory/exact1800 acceptance unchanged.
