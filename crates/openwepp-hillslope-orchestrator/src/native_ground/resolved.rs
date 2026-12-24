@@ -409,6 +409,9 @@ pub struct NativeGroundCommonNodeContactProjection {
 #[allow(clippy::large_enum_variant)] // The public outcome carries one atomic common-node ledger without heap indirection.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GenericColdOutcome {
+    /// Revision 58 accepted separate-litter history.  It remains an internal
+    /// handoff until the record/receipt transaction validates every alias.
+    LitterPhaseV7(solver::LitterPhaseOutcome),
     Cold {
         report: NativeGroundNightReport,
         litter_condensation_kg_m2: f64,
@@ -896,6 +899,9 @@ pub struct NativeGroundGenericColdClock {
     pub(crate) clock: SnowCoverState,
     pub(crate) report: Option<NativeGroundNightReport>,
     pub(crate) phase: Option<NativeGroundPhaseReport>,
+    /// R58's owned raw phase history; this is deliberately distinct from the
+    /// pre-existing lossy `phase` diagnostic view.
+    pub(crate) litter_phase: Option<solver::LitterPhaseOutcome>,
     /// Present only for the V4 common-node continuation.  Its absence is
     /// authoritative for historic V1/V2/V3 clock records.
     pub(crate) common_node: Option<NativeGroundCommonNodeReport>,
@@ -1301,6 +1307,79 @@ impl NativeGroundConsumer {
         Ok(receipt)
     }
 
+    /// Map the R58 raw phase-history fold once into the ordinary receipt.
+    /// Its directional vapor and gross phase operands are never inferred from
+    /// the snow report's endpoint fields.
+    pub(super) fn generic_litter_phase_receipt(
+        history: &solver::LitterPhaseOutcome,
+    ) -> Result<NativeGroundReceipt, NativeGroundError> {
+        let raw = history.whole;
+        let faces = raw[31..41].to_vec();
+        let internal = faces[1..].to_vec();
+        Ok(NativeGroundReceipt {
+            energy_ownership: crate::native_ground::NativeGroundEnergyOwnership::SeparateLitter,
+            q_sw: history.litter_sw_j_m2,
+            q_lw: raw[27],
+            sensible: -raw[29],
+            top_conduction: faces[0],
+            internal_conduction: internal.clone(),
+            top_litter_debit: faces[0],
+            top_soil_credit: -faces[0],
+            internal_owner_debits: internal.clone(),
+            internal_receiver_credits: internal.iter().map(|value| -value).collect(),
+            soil_melt: vec![0.; 10],
+            soil_freeze: vec![0.; 10],
+            snow_contact_out: raw[30],
+            ledger: NativeGroundLedger {
+                liquid_in: raw[16],
+                liquid_out: raw[17],
+                ice_in: raw[18],
+                ice_out: raw[19],
+                liquid_energy_in: raw[22],
+                liquid_energy_out: raw[23],
+                ice_energy_in: raw[24],
+                ice_energy_out: raw[25],
+                vapor_energy_in: raw[22] + raw[24],
+                vapor_energy_out: raw[23] + raw[25],
+                melt: raw[41],
+                freeze: raw[42],
+                ..NativeGroundLedger::default()
+            },
+            capacity_contacts: Vec::new(),
+            accepted_steps: history.history.accepted_pairs,
+            warm_zero_ice_witness: false,
+        })
+    }
+
+    pub(super) fn generic_litter_phase_report(
+        history: &solver::LitterPhaseOutcome,
+    ) -> Result<NativeGroundNightReport, NativeGroundError> {
+        let raw = history.whole;
+        Ok(NativeGroundNightReport {
+            sublimation: mass(raw[15])?,
+            frost: mass(raw[14])?,
+            vapor_in: energy(raw[20])?,
+            vapor_out: energy(raw[21])?,
+            age_days: history.snow_age_days,
+            reversal_s: None,
+            snow_sw: energy(history.snow_sw_j_m2)?,
+            snow_lw: energy(raw[26])?,
+            snow_sensible: energy(raw[28])?,
+            snow_vapor: energy(raw[20] - raw[21])?,
+            litter_sw: energy(history.litter_sw_j_m2)?,
+            litter_lw: energy(raw[27])?,
+            litter_sensible: energy(raw[29])?,
+            litter_to_snow: energy(raw[30])?,
+            soil_faces: raw[31..41]
+                .iter()
+                .copied()
+                .map(energy)
+                .collect::<Result<_, _>>()?,
+            accepted_pairs: history.history.accepted_pairs,
+            rejected_pairs: history.history.rejected_pairs,
+        })
+    }
+
     fn generic_phase_receipt(
         phase: &NativeGroundPhaseReport,
     ) -> Result<NativeGroundReceipt, NativeGroundError> {
@@ -1537,6 +1616,7 @@ impl NativeGroundConsumer {
                 clock: next,
                 report: None,
                 phase: None,
+                litter_phase: None,
                 common_node: None,
                 history_receipts: Vec::new(),
                 bare: Some(bare.clone()),
@@ -1611,7 +1691,13 @@ impl NativeGroundConsumer {
         .map_err(|_| invalid.clone())?;
         let (state, mass_end, heat_end, outcome) =
             cold.solve(self, &interval, &event.snow, event.cover.fraction().get())?;
-        let (report, phase, ground_receipt, survivor_age) = match outcome {
+        let (report, phase, litter_phase, ground_receipt, survivor_age) = match outcome {
+            GenericColdOutcome::LitterPhaseV7(history) => {
+                let report = Self::generic_litter_phase_report(&history)?;
+                let receipt = Self::generic_litter_phase_receipt(&history)?;
+                let survivor_age = history.snow_age_days;
+                (Some(report), None, Some(history), receipt, survivor_age)
+            }
             GenericColdOutcome::Cold {
                 report,
                 litter_condensation_kg_m2,
@@ -1627,11 +1713,17 @@ impl NativeGroundConsumer {
                     litter_evaporation_energy_j_m2,
                 )?;
                 let age_days = report.age_days;
-                (Some(report), None, receipt, age_days)
+                (Some(report), None, None, receipt, age_days)
             }
             GenericColdOutcome::Phase(phase) => {
                 let receipt = Self::generic_phase_receipt(&phase)?;
-                (None, Some(phase.clone()), receipt, phase.post_age_days)
+                (
+                    None,
+                    Some(phase.clone()),
+                    None,
+                    receipt,
+                    phase.post_age_days,
+                )
             }
             GenericColdOutcome::CommonNode {
                 prefix_ground,
@@ -1861,6 +1953,7 @@ impl NativeGroundConsumer {
                     clock: cover,
                     report: None,
                     phase: None,
+                    litter_phase: None,
                     common_node: Some(common_node),
                     history_receipts,
                     bare,
@@ -1972,6 +2065,7 @@ impl NativeGroundConsumer {
             clock: cover,
             report,
             phase,
+            litter_phase,
             common_node: None,
             history_receipts: history_receipts.clone(),
             bare: None,

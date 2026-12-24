@@ -12,13 +12,29 @@ Concurrent work counts once; this continuation conservatively charges elapsed
 wall time without deducting command waits. Token and aggregate CPU usage remain
 UNOBSERVED. `continuation-01/execution-start.json` retains the separate ledger.
 
-**ACTIVE; whole release still HOLD.** Resume the same clean isolated checkout
-at evidence commit `3665cae89b79e88c0d17bfa26e7c52d64096f2a1`, whose production
-source is qualified `7c3e8f398a093997d49b6a0e991973d93459a165`. Prior actual
-refreeze-v1 CLI/worker failures and all passing protected evidence remain
-unchanged. No push, branch change or default activation. Legacy Direct remains
-default; C3 remains excluded; original A–F obligations and publication/remote
-reproduction prerequisites are unchanged.
+**ACTIVE; whole release still HOLD.** The continuation started at evidence
+commit `3665cae89b79e88c0d17bfa26e7c52d64096f2a1`, with qualified production
+`7c3e8f398a093997d49b6a0e991973d93459a165`. The R58 kernel increment derives from
+`327cfe0ccd214ecfbd1d4fef85610895a7ae001e`; its frozen source and subsequent
+local commit are bound in continuation-01/r58-kernel-review-03/identity.json. Revision58 authority and the
+independent full-clock reference are complete; public V7/shared accounting and
+restart implementation are pending. Recorded kernel slice
+`continuation-01/r58-kernel-finish-final-01` passed ten tests with stable source.
+Same-reviewer snapshot02 cleared all five prior findings, but raised one HIGH:
+independently reconstructed full-owner/age assertions must be fail-closed
+validated before returning the production outcome. Exact warm-wet old cold_v2
+regression and direct history/receipt/report count equality are still pending.
+Source is frozen after the completed assertion enforcement and count tests;
+root owns local preservation and immediate full regression. Both independent
+reviewers verify the final affected source and evidence before disposition. Root owns integration and this record. At12:15:17Z,
+141.150 charged minutes are consumed and338.850 remain; the17:54:08Z deadline
+is unchanged. Next: finish warm regression, enforce production assertions and
+count tests, same-reviewer verification, then public V7/reducer/restart work.
+
+Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
+remain unchanged. No push, branch change or default activation. Legacy Direct
+remains default; C3 remains excluded; original A–F obligations and publication/
+remote reproduction prerequisites are unchanged.
 
 First correction target: canonical public representation, independent validation
 and atomic publication/restart custody for accepted resolved-litter phase history.
@@ -2437,3 +2453,246 @@ parent identities/link exceptions correct, and compressed archive/restored copy
 live. ScopeB retirement is complete through the two retained journals; the original
 failed invocation remains FAIL and is not relabeled. Content remains recoverable
 under package custody, not released.
+
+### Initial R58 kernel milestone, 11:15Z
+
+Ran: focused nextest `phase58-nextest-06.log` selected3tests and passed all3
+in17.063s (991unselected). The original actual two-event fullclock and valid
+initial cold/plateau cases now return the new outcome. This is base327cfe0cc
+plus the moving implementation diff, not a frozen public candidate. Exact dirty
+source custody for this exploratory run is being reconciled; do not extrapolate
+the result to subsequent edits. Prior attempts03/04 retain behavioral failures,
+attempt05 retains a compilation failure, and earlier full output not redirected
+is explicitly identified in first-focused-cycle.md.
+
+Root inspected and required fixes to two consequential intermediate defects:
+initial phase selection was filtered out by enter_on_suspicion, and the old warm
+complete path was broadly reclassified as V7. The author corrected both before
+the06run. Three admission tests do not establish full history custody or all
+physical initial regimes. Continue with complete optional-anchor history,
+lower-only continuation, full owner snapshots/raw/SW/age/assertions and actual
+controller counts; then V7/shared-reducer/readback/restart. Public and original
+A–F acceptance remain HOLD. About81charged minutes used; no allowance reset.
+
+Ran: initial-lower-builder-nextest-02 passed3/3 with exact source recovery
+base327cfe0ccd214ecfbd1d4fef85610895a7ae001e plus
+r58-implementation/pre-zero-event-boundaries.diff SHA
+4b3ba5e0552e89c43b54d7dbd2285d57f61bb5d5f1757216eae4c214175fecab.
+The unchanged initial plateau fixture actually crosses the lower boundary; its
+new assertion correctly requires two intervals and the real lower anchor. Prior
+zero-event labeling of that fixture was incorrect, not evidence for zero-event
+plateau support. A distinct zero-event fixture and initial upper/lower tests are
+being added. Boundary-nextest-01 selected5: the original3passed, both newexact
+boundaries failed the caloric-branch guard. Boundary-nextest-02 was a filter
+parse failure with no selected tests. Full snapshot/assertion DTO, publicV7,
+shared reduction and restart remain pending; no component PASS closes A–F.
+
+### Independent partial-kernel review, 11:32Z
+
+Static: original correctness reviewer /root/release_correctness reviewed the
+frozen two-file snapshot in continuation-01/r58-kernel-review-01, base327cfe0cc,
+diff65f7c1ecc4a90e163d673c932499e792eb12588db28cc3af46edd2fff57fb72f.
+Review135a936883d9ab58e9dd1f9258cb4abe14ba6f318b79e920d260eb7fde7cf281
+is HOLD. Principal accepts all five concrete findings: shared ground's wet-only
+guard bypass broadens non-R58 callers; initial exact boundaries omit finite
+one-sided Dg<0/P<0 admission; boundary header regimes leak into interval phase;
+report/receipt counters are fabricated zeros; and initial lower-only fold uses
+energy tolerance for mass coordinates. Same author must fix and test these
+before public extension; same reviewer verifies fixes. Review accepts the shared
+controller/RK, zero initial offset, real lower anchor and structural raw/sign
+mapping subject to these fixes and later complete-history review. Known missing
+V7/restart/full snapshots and zero-event plateau remain open, not additional
+review findings or waived requirements.
+
+Ran: boundary-final-nextest-01 selected5 and passed5, preserving the earlier
+failed boundary runs. Zero-event plateau construction trials are exploratory
+and failed; logs are retained, while recovery of tried inputs and removed source
+attempts still requires author verification. No zero-event plateau success is claimed. Author is completing full explicit
+OwnerSnapshot and independently reconstructed interval/whole assertions.
+
+### Bounded kernel completion reassignment, 11:42Z
+
+The prior author repeatedly returned the same concrete age/whole-assertion task
+unfinished after compilation, without a technical blocker. Root stopped that
+author's writes and assigned fresh Terra implementer /root/r58_kernel_finish as
+sole source/test writer. First deliverable is canonical interval/whole assertions
+from actual owner snapshots and raw ledgers, with age/projection/poison tests;
+then all five accepted Sol findings and same-reviewer verification. Existing
+dirty source and failed/pass/interrupted evidence remain preserved. This is a
+change in execution approach, not a new allowance or reduced acceptance.
+
+Root rejected a provisional snapshot implementation that fabricated soil water
+and temperatures and conflated caloric/physical enthalpy. Its diff is retained
+as r58-implementation/rejected-snapshot-placeholder.diff. The author removed it;
+a focused run was interrupted after3/5passed and one SIGINT, not PASS. Current
+canonical snapshot plumbing compiles and uses actual states, canonical soil
+inversion and cumulative stage ages. The separately recorded snapshot-nextest-01
+exited0/source-stable on diff8b79a32e93e6a0d807828ad67f30d26f469d2395597980d6b23c32d2a91c0fe2,
+base327cfe0cc, before later Hphys repairs. No claim extends that result to the
+latest source. The explicit-command recorder record-focused.py retains future
+source patches, command/exit/log and time; it chooses no validation or authority.
+
+### Snapshot assertion milestone, 11:51Z
+
+Ran: fresh implementer completed full-snapshot interval and whole assertion
+reconstruction, including physical column energy, soil water, caloric projection
+and absolute age residuals. Recorded runs r58-kernel-finish-02/03 each passed
+5/5 tests with source stable. Run03 source is base327cfe0ccd214ecfbd1d4fef85610895a7ae001e
+plus diff79c51873d809146e98465f6618c00d8725625c9e17c623a181bc9464701e3829; wall32.575s including compilation.
+The expanded actual two-event test compares all43 interval coordinates to both
+frozen full-clock reference arms with unchanged dimensional tolerances. Run01
+failed because the test paired interval raw with cumulative end_43; root checked
+that the correction uses delta_43 for raw, retaining endpoint values for stores.
+No physical input or tolerance was changed. The retired cfg(test) publication
+hold shim is removed; affected component tests now exercise validation and
+retain corrupt-custody/competing negatives. Five accepted Sol fixes and their
+verification remain pending; no V7/public/restart or original A–F PASS follows.
+
+### Two-hour continuation reassessment, 11:54:32Z
+
+Charged continuation elapsed 120.414 minutes; 359.586 minutes remain to
+17:54:08Z. Prior458.213minutes remain separate. No waits are deducted, parallel
+work counts once, and no allowance resets. Supported progress is the accepted
+independent full-clock reference, preserved genuine RED, five positive physical
+initial/event cases, and full-snapshot interval/whole/raw/age/reference checks
+on recorded source. The latest completed assertion run is kernel-finish-05,
+5/5PASS/source-stable. Compilation after the subsequent legacy-guard repair is
+not yet a tested candidate.
+
+Continue with the concrete remaining Sol direction/guard/grammar/count/fold
+fixes and negative tests, then same-reviewer verification. Next substantive
+stage is the prescribed V7 shared reducer/render/readback and authenticated
+restart path; original runner qualification follows only a coherent candidate.
+Public V7/restart, zero-event plateau, physical endpoint witness, surviving-snow
+common refreeze and broader A–F remain open. Whole-release completion within
+the remaining allowance is unestablished; do not narrow acceptance or claim a
+functional ordinary-run milestone from component tests. Reassess feasibility
+at13:54:08Z regardless of these internal milestones. Runtime stays nonblocking
+under owner direction; focused test wall time is not an OFE-day cost.
+
+Exploratory recovery notes now identify missing exact source/exit evidence and
+the unavailable full interrupted-run log; root corrected the first-log name
+and unsupported numeric exit claims in exploratory-recovery.md. Future recorded
+checks also bind frozen package artifact/input diffs and the recorder bytes.
+
+### Frozen old-path regression control
+
+Before its new unit invocation, select the already qualified7c3 public day-2
+clock0 (cold_v2, ordinal48,86400–88200s) from protected-lower-phase-05/protected/
+dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-2.json, SHA
+3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c. Role: REGRESSION_CONTROL; modeled input,
+not empirical validation. Copy exact request0 and the complete clock, with
+provenance; derive only the existing first1800s half-clock from the retained
+3600s request. Use the same static parameter family with identity checked.
+Preserve the old Cold outcome and frozen physical endpoints under existing
+dimensional checks; no new phase history. Full protected reproduction still
+requires unchanged daily bytes later. Root prepares this exact fixture; the
+sole implementer then owns its Rust test.
+
+This addresses the actual regression risk from replacing qualified
+`ground(...,!carries_wet_generic_litter())` call-site flags with `true`. The
+qualified flags are restored while the shared ground method retains its old
+all-liquid guard. No forcing search or tolerance change is authorized.
+
+Fixture preparation verifies the qualified input native_parameters exactly
+equal the existing full-clock reference parameter map. The minimal fixture
+retains this map and the source input SHA, before any new run. Frozen fixture
+SHA e0f62a3fb5c97a8edb74a7866e7ed0102367a7da59c0a46facb34c4b43f25191; no parameters or forcing values are fitted or changed.
+
+### Kernel review freeze and bounded test wiring
+
+Ran: kernel-finish-final-01 passed10tests, exit0/source-stable,45.431s wall.
+The frozen kernel-review-02 snapshot is solver75a2ebcb82b91e8afec7b6b1da9855ca831e1e653c3b9efbfd341a5ccced15e3
+and resolved153583f120408069a8c29dadd7db1291d1433e3492e9e41c82ad4fec82250977,
+base327cfe0cc. Same Sol reviewer is checking the five fixes plus full owned
+snapshots and independent interval/whole assertions. Public V7/restart and
+zero-event plateau remain outside this partial disposition and open.
+
+The main implementer returned the mechanical fixture wiring unfinished without
+a concrete schema blocker. Root prepared the exact source-bound fixture and
+paused that writer. /root/r58_warm_regression now owns cfg(test)-only wiring
+in solver.rs; production remains frozen for review. It must copy all fields
+and use canonical constructors, with no invented physics or fixture changes.
+Root retains package/integration ownership; no nested agents or concurrent
+production writers. Direct receipt/report count equality still needs evidence
+beyond static source mapping. This is execution reassignment, not acceptance
+relaxation or another allowance.
+
+### Same-reviewer kernel snapshot02 disposition
+
+Static: Sol (/root/release_correctness) cleared all five snapshot01 findings
+and confirmed physical/caloric lineage at the frozen snapshot above. Review
+`continuation-01/r58-kernel-review-02/review.md` retains the exact evidence.
+One new HIGH remains: reconstructed full-owner and snow-age assertions are not
+validated before production outcome return. Existing compact caloric checks do
+not cover these operands. Accepted correction: centralized finite and canonical
+limit validation for every interval and independently reconstructed whole, on
+all construction routes, retaining finite caloric projection as lineage rather
+than forcing zero. Mutation negatives must reach actual outcome construction.
+Exact warm old-path and direct history/report/receipt count tests remain required.
+The same reviewer will verify the fix. No broader qualification claim follows
+from the ten-test component slice.
+
+At12:17Z, main implementer /root/r58_kernel_finish has read-only preparation
+authority while the cfg(test) worker owns source. Source ownership transfers
+only after that worker finishes; no parallel source edits are authorized.
+
+### Warm control completed; enforcement ownership restored,12:18Z
+
+Ran: `warm-regression-11` passed1test, exit0,12.270s wall, stable source
+base327cfe0cc+diff7bc43d95ddccaf1f428754c3683b5937017c3cd1134c796b73d44e7eb5f20c01.
+Fixture SHA remains e0f62a3fb5c97a8edb74a7866e7ed0102367a7da59c0a46facb34c4b43f25191.
+The test copies frozen parameters/forcing/state, retains the old Cold outcome,
+and checks litter/soil/snow endpoints including cached temperatures and age.
+Earlier01–05 failed from omitted shortwave request fields in test wiring;
+10 failed compilation from a test-only wrong soil_phase import. All receipts
+are retained; later passing tests do not relabel those failures. Root confirmed
+production solver prefix and resolved.rs remained exactly snapshot02 during
+that test-only assignment.
+
+Source ownership returned to /root/r58_kernel_finish for the accepted guard
+fix and real count equality. A complementary /root/release_qa read-only review
+checks frozen evidence, reference coverage and regression/test custody. Root
+continues to own package/integration. No release claim or publication occurred.
+
+### Immediate critical-regression intent
+
+The R58 kernel increment changes physical owner operand lineage and production
+admission, so testing-and-gate-strategy Critical applies. After focused assertion
+fix tests, freeze source and run the unchanged full-workspace nextest full profile
+before authorizing V7 source edits. Reviewers may inspect that frozen source
+concurrently; the implementer may only prepare next-stage mapping read-only.
+Prior exact7c3 full runtime was28min04s including build (3238passed/42existing
+skips); this is planning cost evidence, not current correctness or OFE-day speed.
+Current full source identity, raw log, exit and before/after custody will be
+recorded. This increment run does not replace final exact-head release checks,
+public V7/restart qualification or original A–F runner obligations.
+
+Static/inspected Ran: complementary QA report
+`continuation-01/r58-kernel-qa-01.md` confirms frozen reference and warm-fixture
+provenance, retaining the same construction-path mutation/count coverage gaps
+and requiring final-source rebind. These fixes are assigned, not yet complete.
+Guard-only `r58-assertion-guard-01` passed11tests (60.193s recorder wall), but
+the implementer returned prematurely without those tests; root restored source
+ownership to finish the explicit assignment before full regression. Optional
+upstream fixture rehash inside unit tests is not adopted: independent provenance
+hashing plus the committed fixture digest avoids an absolute cache dependency.
+No required check is waived.
+
+### Final kernel fix slice and full-regression freeze
+
+Ran: `r58-assertion-guard-final-01` passed16tests, exit0,47.875s wall,
+source-stable. Actual component-to-outcome construction rejects mutated accepted
+physical-energy ledger and absolute snow age with typed Conservation. A nonfinite
+assertion test returns Numerical. The real report projection was extracted
+without arithmetic changes and direct receipt/report/history counts compare.
+The exact warm wet-litter control is included. Final solver SHA
+f4e82ae176b401fa663d72477b841e08d6f1c701988069cc5d6f4acd7dd48f9d,
+resolved SHA db882b01d8793c46c07f60e7cfb1253a56cb06c6111b15ed801a4374d20e0767.
+Root ran pinned `cargo fmt --all -- --check`: exit0. Diff whitespace passes.
+
+Preserve this increment in a local commit, snapshot03 and immediate exact-source
+full-workspace run; no push or release acceptance. Both original reviewers
+verify affected fixes against snapshot03 while source remains frozen. The final
+V7/shared-reducer/restart implementation is still pending and no actual original
+refreeze/publication claim follows from this internal kernel increment.

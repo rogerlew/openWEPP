@@ -1,0 +1,484 @@
+{
+  "role": "REGRESSION_CONTROL",
+  "evidence_class": "modeled qualified old-path output, not empirical validation",
+  "qualified_source_commit": "7c3e8f398a093997d49b6a0e991973d93459a165",
+  "source_document_sha256": "3a3e255fb6f12d6849ff2811b495091e5fa2d4fad2e3951571a2dfc3cb49090c",
+  "source_document": "protected-lower-phase-05/protected/dry-snow/snow-uninterrupted/native-days/20240501/lane-000/day-2.json",
+  "source_binding": {
+    "area_id": "OFE-ground",
+    "area_m2": 1.0,
+    "calendar": "proleptic_gregorian_utc",
+    "epoch_utc": "2024-05-01T00:00:00Z",
+    "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+    "run_id": 20240501,
+    "source_id": "native-b-prescribed-20240501",
+    "tile_id": "RME-DouglasFir-NRP1-native-ground"
+  },
+  "request": {
+    "area_id": "OFE-ground",
+    "boundary": {
+      "area_id": "OFE-ground",
+      "canopy_provider_id": null,
+      "displacement_m": 0.0,
+      "emissivity_1": 0.96,
+      "ground_roughness_m": 0.01,
+      "momentum_roughness_m": 0.01,
+      "neutral": true,
+      "nir_albedo_1": 0.18,
+      "pai_1": 0.0,
+      "pressure_pa": 81840.62187500001,
+      "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+      "reference_height_m": 10.0,
+      "vis_albedo_1": 0.1,
+      "wind_m_s": 9.971238639206266
+    },
+    "duration_s": 3600,
+    "forcing": {
+      "boundary_temperature_k": 277.1,
+      "ground_snow_kg_m2": 0.0,
+      "lw_down_w_m2": 247.7,
+      "rain_kg_m2_s": 0.0,
+      "specific_humidity_kg_kg": 0.00208983532409668,
+      "sw_diffuse_nir_w_m2": 123.79245813660506,
+      "sw_diffuse_vis_w_m2": 123.35346290519462,
+      "sw_direct_nir_w_m2": 48.574855021975345,
+      "sw_direct_vis_w_m2": 33.65317060482896,
+      "terminal_packet": false
+    },
+    "interval_id": 25,
+    "provenance": {
+      "assumptions": [
+        "ASSUMED_FOR_EXECUTION; modeled plant-free cold continuation, not observation"
+      ],
+      "method": "ASSUMED_FOR_EXECUTION modeled cold continuation: validated May-1 forcing carried under regenerated May-2 UTC identities; not observed May-2 weather",
+      "producer_id": "native-b-full-may-input-preparation-r1",
+      "source_uri": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt:row:0"
+    },
+    "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1",
+    "start_epoch_s": 86400,
+    "trace": false
+  },
+  "clock": {
+    "cold": {
+      "cover_proposal_id": 1097,
+      "endpoint_receipt": null,
+      "ground": {
+        "internal_owner_debits_j_m2": [
+          10719.51185489238,
+          9590.696768511503,
+          1873.2683393460466,
+          -1007.0542896080595,
+          2321.124659269273,
+          3706.0241873948407,
+          3478.569360844374,
+          2771.030056023309,
+          1609.7931678000689
+        ],
+        "internal_receiver_credits_j_m2": [
+          -10719.51185489238,
+          -9590.696768511503,
+          -1873.2683393460466,
+          1007.0542896080595,
+          -2321.124659269273,
+          -3706.0241873948407,
+          -3478.569360844374,
+          -2771.030056023309,
+          -1609.7931678000689
+        ],
+        "ledger": {
+          "drain_energy_out_j_m2": 0.0,
+          "drain_mass_out_kg_m2": 0.0,
+          "ice_energy_in_j_m2": 0.0,
+          "ice_energy_out_j_m2": 0.0,
+          "ice_in_kg_m2": 0.0,
+          "ice_out_kg_m2": 0.0,
+          "liquid_energy_in_j_m2": 0.0,
+          "liquid_energy_out_j_m2": 0.0,
+          "liquid_in_kg_m2": 0.0,
+          "liquid_out_kg_m2": 0.0,
+          "litter_freeze_kg_m2": 0.0,
+          "litter_melt_kg_m2": 0.0,
+          "q_lw_j_m2": -160672.08269194607,
+          "q_sw_j_m2": 501527.6626308608,
+          "rain_energy_in_j_m2": 0.0,
+          "rain_mass_in_kg_m2": 0.0,
+          "sensible_j_m2": 349331.11577740975,
+          "vapor_energy_in_j_m2": 0.0,
+          "vapor_energy_out_j_m2": 0.0
+        },
+        "post_state": {
+          "litter": {
+            "capacity_state": "Free",
+            "enthalpy_j_m2": 65635.42182051168,
+            "ice_kg_m2": 0.0,
+            "liquid_kg_m2": 0.14405903373251985,
+            "temperature_k": 278.62965940637645,
+            "total_water_kg_m2": 0.14405903373251985
+          },
+          "soil": [
+            {
+              "enthalpy_j_m2": 5574766.794745214,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 14.771471244819153,
+              "temperature_k": 278.6763229694838,
+              "total_water_kg_m2": 14.771471244819153
+            },
+            {
+              "enthalpy_j_m2": 5966034.219309956,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 15.99855055291679,
+              "temperature_k": 278.49085887368335,
+              "total_water_kg_m2": 15.99855055291679
+            },
+            {
+              "enthalpy_j_m2": 11762795.27897763,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 31.645661352127934,
+              "temperature_k": 278.1889013605651,
+              "total_water_kg_m2": 31.645661352127934
+            },
+            {
+              "enthalpy_j_m2": 11289677.003609955,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 30.280453775735015,
+              "temperature_k": 278.10202891813856,
+              "total_water_kg_m2": 30.280453775735015
+            },
+            {
+              "enthalpy_j_m2": 23790869.072102997,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 63.92206372980854,
+              "temperature_k": 278.1510597336515,
+              "total_water_kg_m2": 63.92206372980854
+            },
+            {
+              "enthalpy_j_m2": 20850923.7122622,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 55.393488127895985,
+              "temperature_k": 277.9921955755305,
+              "total_water_kg_m2": 55.393488127895985
+            },
+            {
+              "enthalpy_j_m2": 20441575.868069552,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 54.437615640797276,
+              "temperature_k": 277.7750718899808,
+              "total_water_kg_m2": 54.437615640797276
+            },
+            {
+              "enthalpy_j_m2": 12079538.492280677,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 30.91843826417368,
+              "temperature_k": 277.6038294794561,
+              "total_water_kg_m2": 30.91843826417368
+            },
+            {
+              "enthalpy_j_m2": 13753728.859832449,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 35.380993491330344,
+              "temperature_k": 277.4752905809318,
+              "total_water_kg_m2": 35.380993491330344
+            },
+            {
+              "enthalpy_j_m2": 14299292.636208743,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 36.213044096422365,
+              "temperature_k": 277.3923002786979,
+              "total_water_kg_m2": 36.213044096422365
+            }
+          ]
+        },
+        "pre_state": {
+          "litter": {
+            "capacity_state": "Free",
+            "enthalpy_j_m2": 75366.29033596745,
+            "ice_kg_m2": 0.0,
+            "liquid_kg_m2": 0.14405903373251985,
+            "temperature_k": 281.66321744689805,
+            "total_water_kg_m2": 0.14405903373251985
+          },
+          "soil": [
+            {
+              "enthalpy_j_m2": 5585747.832039356,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 14.771471244819153,
+              "temperature_k": 278.77011645422624,
+              "total_water_kg_m2": 14.771471244819153
+            },
+            {
+              "enthalpy_j_m2": 5964905.404223575,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 15.99855055291679,
+              "temperature_k": 278.48127281569043,
+              "total_water_kg_m2": 15.99855055291679
+            },
+            {
+              "enthalpy_j_m2": 11755077.850548465,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 31.645661352127934,
+              "temperature_k": 278.15665117389466,
+              "total_water_kg_m2": 31.645661352127934
+            },
+            {
+              "enthalpy_j_m2": 11286796.680981,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 30.280453775735015,
+              "temperature_k": 278.09002384333473,
+              "total_water_kg_m2": 30.280453775735015
+            },
+            {
+              "enthalpy_j_m2": 23794197.251051873,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 63.92206372980854,
+              "temperature_k": 278.157808014026,
+              "total_water_kg_m2": 63.92206372980854
+            },
+            {
+              "enthalpy_j_m2": 20852308.611790325,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 55.393488127895985,
+              "temperature_k": 277.99502311635507,
+              "total_water_kg_m2": 55.393488127895985
+            },
+            {
+              "enthalpy_j_m2": 20441348.413243003,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 54.437615640797276,
+              "temperature_k": 277.77461072884375,
+              "total_water_kg_m2": 54.437615640797276
+            },
+            {
+              "enthalpy_j_m2": 12078830.952975856,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 30.91843826417368,
+              "temperature_k": 277.6020442125386,
+              "total_water_kg_m2": 30.91843826417368
+            },
+            {
+              "enthalpy_j_m2": 13752567.622944226,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 35.380993491330344,
+              "temperature_k": 277.4727156751631,
+              "total_water_kg_m2": 35.380993491330344
+            },
+            {
+              "enthalpy_j_m2": 14297682.843040943,
+              "ice_kg_m2": 0.0,
+              "liquid_kg_m2": 36.213044096422365,
+              "temperature_k": 277.3892221388905,
+              "total_water_kg_m2": 36.213044096422365
+            }
+          ]
+        },
+        "snow_contact_out_j_m2": 1516.8581162103442,
+        "soil_freeze_kg_m2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "soil_melt_kg_m2": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "top_litter_debit_j_m2": -261.52543924957195,
+        "top_soil_credit_j_m2": 261.52543924957195
+      },
+      "identity": {
+        "exact_end_seconds": 88200,
+        "exact_start_seconds": 86400,
+        "ordinal": 48,
+        "provider": 0,
+        "tile": 0
+      },
+      "post_cover": {
+        "fraction": 0.019367890952278866,
+        "history_kg_m2": 2020.512218382663,
+        "next_clock": {
+          "exact_end_seconds": 90000,
+          "exact_start_seconds": 88200,
+          "ordinal": 49,
+          "provider": 0,
+          "tile": 0
+        },
+        "prior_drainage_kg_m2": 0.0,
+        "shape_exponent": 8.0,
+        "sigma_topo_m": 25.0
+      },
+      "post_snow": {
+        "age_days": 0.2249524610955135,
+        "density_kg_m3": 100.0,
+        "enthalpy_j_m2": -59.250194722983196,
+        "mass_kg_m2": 0.026681323248426616,
+        "temperature_k": 272.0925420104987,
+        "thickness_m": 0.0002668132324842662
+      },
+      "pre_cover": {
+        "fraction": 0.02023025974153636,
+        "history_kg_m2": 2020.512218382663,
+        "next_clock": {
+          "exact_end_seconds": 88200,
+          "exact_start_seconds": 86400,
+          "ordinal": 48,
+          "provider": 0,
+          "tile": 0
+        },
+        "prior_drainage_kg_m2": 0.0006932966226988886,
+        "shape_exponent": 8.0,
+        "sigma_topo_m": 25.0
+      },
+      "pre_snow": {
+        "age_days": 0.20411912776217989,
+        "density_kg_m3": 100.0,
+        "enthalpy_j_m2": -1.465084826560739,
+        "mass_kg_m2": 0.029421908169882743,
+        "temperature_k": 273.1262877568242,
+        "thickness_m": 0.0002942190816988274
+      },
+      "radiation": {
+        "carried_fraction": 0.02023025974153636,
+        "clock_sw_w_m2": [
+          33.65317060482896,
+          123.35346290519462,
+          48.574855021975345,
+          123.79245813660506
+        ],
+        "daylight_clock_mask": [
+          true,
+          true
+        ],
+        "effective_cosine": 0.40795647090571224,
+        "hour_start_epoch_s": 86400,
+        "hourly_sw_w_m2": [
+          33.65317060482896,
+          123.35346290519462,
+          48.574855021975345,
+          123.79245813660506
+        ],
+        "latitude_deg": 43.068584402488334,
+        "longitude_deg": 243.24110665529216,
+        "lw_down_w_m2": 247.7,
+        "raw_basis_sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+        "utc_day_of_year": 123,
+        "utc_year": 2024
+      },
+      "request_interval_id": 25,
+      "snow": {
+        "contact_in_j_m2": 1516.8581162103442,
+        "frost_kg_m2": 0.0,
+        "lw_j_m2": -1205.2051387865101,
+        "sensible_in_j_m2": 6265.279138921222,
+        "sublimation_kg_m2": 0.0027405849214561274,
+        "sw_j_m2": 1128.5537766305451,
+        "vapor_in_j_m2": 0.0,
+        "vapor_out_j_m2": 7763.271002872023
+      },
+      "thermal_interval_id": 1096
+    },
+    "kind": "cold_v2"
+  },
+  "source_input_sha256": "d8b9a3a554e513ba73308418f36c455d3ee9c6601af65e7865cc8e7f4b6d4012",
+  "native_parameters": {
+    "litter_depth_m": 0.03,
+    "litter_dry_density_kg_m3": 45.0,
+    "litter_specific_heat_j_kg_k": 1926.0,
+    "soil_b": [
+      6.382454524404216,
+      5.914105440221073,
+      5.228766372116805,
+      6.205569197036454,
+      6.5451571984986545,
+      6.721066772939946,
+      7.607966976442549,
+      28.566125331553557,
+      59.81338158991019,
+      33.35631003714316
+    ],
+    "soil_depth_m": [
+      0.05,
+      0.05,
+      0.1,
+      0.1,
+      0.2,
+      0.2,
+      0.2,
+      0.15,
+      0.17,
+      0.2
+    ],
+    "soil_dry_k_w_m_k": [
+      0.14056988631544667,
+      0.12830690081882862,
+      0.13701051269507078,
+      0.15274009840379635,
+      0.1542088964462373,
+      0.20432287372238614,
+      0.22607317463422502,
+      0.4242953208500671,
+      0.42097854596479306,
+      0.4951711241847324
+    ],
+    "soil_porosity": [
+      0.5166287373435655,
+      0.5556070333963388,
+      0.5353090633168106,
+      0.5042671778337926,
+      0.5066284106728882,
+      0.4305433035298354,
+      0.41090685471031163,
+      0.25170348154036876,
+      0.2538217655351204,
+      0.2183501625366622
+    ],
+    "soil_solid_heat_capacity_j_m3_k": [
+      2266195.714514493,
+      2262593.6235035514,
+      2277154.841586037,
+      2263365.7116529127,
+      2265695.193592079,
+      2248982.8475622027,
+      2237372.4528082386,
+      2369001.4177542785,
+      2378750.8202163577,
+      2368255.8194680414
+    ],
+    "soil_solid_k_w_m_k": [
+      5.630034954358619,
+      5.713764208137845,
+      5.380821912350599,
+      5.696966447546045,
+      5.644506585400029,
+      6.028638830393669,
+      6.295936952211387,
+      3.2855591819404144,
+      3.0625552079378706,
+      3.3028123645204754
+    ],
+    "soil_suction_m": [
+      0.09502434764269103,
+      0.12872342859858416,
+      0.2154456315475915,
+      0.1420665385912583,
+      0.16501885001464317,
+      0.17351555396746215,
+      0.14660382345692172,
+      0.011182377562615088,
+      2.3476719806157926e-05,
+      0.006524248234792116
+    ]
+  }
+}
