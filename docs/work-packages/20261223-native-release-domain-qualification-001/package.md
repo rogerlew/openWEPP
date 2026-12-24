@@ -1,17 +1,23 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 00:30Z: whole release HOLD. Kernel/worker source
+Current checkpoint, 2026-12-24 01:54Z: whole release HOLD. Production
 875a236464f176fe8f099eae05d1329baf91d45b passed all30 selected qualification
 commands, protected workflows and four actual worker restart/replay pairs.
-The independent v6 derived phase-reference pair also passes, but production
-resolved-litter phase admission, ordinary refreeze and cold two-volume/remapping
-remain open. Legacy Direct remains default; no publication or remote
-reproduction has occurred. About153 minutes are conservatively charged from
-21:57Z, concurrent work counted once, no pure waits excluded; the unchanged
-eight-hour ceiling is05:57Z. Runtime remains non-blocking by this assignment.
-The recovered500/750/1500/2500 microsecond completed-OFE-day targets remain
-unestablished: current two-day worker snow cost is20.946s wall/20.794s user CPU,
-not a completed-OFE-day kernel measurement or deployability proof.
+The new bounded litter component now passes both frozen v6 reference arms,
+all43 coordinates, timing/age and prefix/post/whole closure; frozen D/C43
+nonzero stage comparisons and added negative controls pass. Canonical56-A
+named-boundary entry preserves existing cold-time/snow-first paths and passes
+22focused controls. StrictcrateClippy, A0,34bindings, units and anti-evasion pass.
+This new source is frozen for two independent implementation reviews and the
+required full qualification, neither complete yet. It is not covered by875's
+full regression. Public phase-history/restart joins, ordinary refreeze,
+cold two-volume/remapping and remaining original domain obligations remain open.
+Legacy Direct remains default; no publication or remote reproduction occurred.
+About237 minutes are conservatively charged from21:57Z, concurrent work counted
+once and no pure waits excluded; ceiling05:57Z. Runtime remains nonblocking.
+Recovered500/750/1500/2500 microsecond completed OFE-day targets remain
+unestablished: qualified two-day worker snow20.946s wall/20.794s user is not a
+kernel OFE-day/deployability measurement.
 
 ## Commissioned execution and source
 
@@ -949,3 +955,416 @@ strict sign predicates precede its run; QA readiness review is pending. It
 exports stage rates, not a trajectory or a new reference algorithm. Actual
 production comparison, separate analytic checks, ledger negatives and owner
 closures remain implementation acceptance obligations.
+
+
+Ran: the frozen D/C independent raw stage extraction completed once, exit0,
+at00:39Z under the pinned environment with reference-only dependencies. Same
+QA reviewer accepted fixes before execution: exact adopted canonical authority
+and unchanged v6 source hashes are checked before/after; explicit failures
+remain active under Python optimization; exclusive raw-unvalidated.json is
+separate from the success receipt. Original exporter v1 and its failed static
+review remain retained. Executed exporter SHA256
+`1862849fce969381c88642876b5d3f7a5e3935ef2b28ed6ecefa71ef03b14b11`.
+
+Raw vector D has ice-vapor output3.7112954771486075e-5 kg m^-2 s^-1 and
+105.20038159525443 W m^-2; C has ice-vapor input0.0002698407454398375
+kg m^-2 s^-1 and773.2840003947441 W m^-2, with gross melt
+0.009168010682944415 kg m^-2 s^-1. Opposite ice directions are zero and
+C gross freeze is zero. Fixed sign and saturation predicates pass. Complete
+43rates, states, donor energies and source/input authority are copied unchanged
+to artifacts/reference-phase-stage-v1/result.json; exporter is retained there
+and at the original durable path. This is independent raw-stage expected data,
+not a trajectory, production comparison or accepted public phase history.
+Rust author has these fixtures; actual comparisons/negatives/closures remain open.
+
+
+Static next-join mapping by science adviser refreeze_science (read-only,
+independent of acceptance reviewers): existing NativeGroundLedger/GroundClock
+already represent liquid/ice vapor, donor energies, melt/freeze, material states,
+contact and soil faces; serializers and public closure reader already carry
+these operands. Immediate producer loss is GenericColdOutcome Cold/common-node
+resolved-prefix four-liquid-scalar custody and generic_occupied_receipt/phase
+constructors leaving other operands zero. Do not duplicate existing wire fields
+or mislabel litter events as snow warming/drainage. Existing checkpoint states
+already carry M/W/I/H/T, occupied snow and cover. The missing event-ordering
+supplement still needs an explicit public/private custody decision and, if
+public, closed grammar/emitter/reader/aggregation/authenticated restore authority.
+V5/V6 are occupied, with V6 specifically bare vegetation; do not repurpose them.
+
+The separate live-common-node gap remains: current consumer rejects surviving
+node.snow_ice; V4/NG47 require merge then retirement within clock, and NG49
+restart retains historical retired S=0 state only. Original unchanged refreeze
+must show positive accepted in-clock litter freeze while snow survives with
+actual reverse transfer; resolved freeze, instantaneous contact freeze or later
+bare freeze cannot substitute. An actual surviving node at a clock boundary
+would require live-owner lifetime/restart authority. Phase56 alone does not
+admit further litter/competing snow events. This mapping is future integration
+preparation, not permission to remove its publication hold or claim A–F PASS.
+
+
+Same QA reviewer inspected the executed D/C export and verified unchanged
+custody, raw/result agreement except post-validation status, byte-identical
+package fixture, directional signs, C positive melt and saturation ordering.
+This closes only the independent raw-stage fixture preparation scope.
+
+Ran: first new positive actual-stage D assertion failed (0passed/1failed)
+against the existing resolved-litter phase exclusion; raw log is under
+phase56-implementation-01/raw. Its initial fixture adaptation had not yet
+explicitly reconciled all ten soil temperatures and parameter/water identity
+with frozen D. Root requested this correction plus exact per-run source custody,
+and a positive v6 event/history RED before production driver edits. This first
+failure demonstrates absent stage support, not complete frozen-vector or
+phase-event qualification. No production green or public support is claimed.
+
+
+Ran: the corrected D stage test, with explicitly matched v6 parameters, water
+and all ten soil temperatures, fails at actual Clock::stage with
+Unsupported("resolved litter phase");0passed/1failed. Its separate raw log is
+red-phase56-d-stage-v6-fixture.log. Earlier fixture/diagnostic failures remain
+retained. Positive event-level RED and full history/closure tests precede the
+production controller changes; no full-phase green is claimed.
+
+
+In-progress stage implementation: the explicit private litter branch now
+reaches actual rates while the ordinary stage path retains its old guard.
+The first stage-admission test passes; this is not event integration or a
+production reference comparison. The first numerical comparison then fails
+with0.06680331858867494 versus3.7112954771486075e-5: exactly the1800-second
+normalized-coordinate scale. Root identified the unit mismatch; convert the
+production derivative by its integrated seconds before applying the frozen
+h=.001s comparison. No physical input or tolerance change is authorized.
+Both initial pass and comparison failure logs remain retained. New branch
+warnings are incomplete integration, not waived lint; strict checks follow
+complete canonical flow and typed publication hold.
+
+
+Ran: corrected stage dimensional comparison passes. A separate retained
+v6/publication assertion fails because old generic integration still returns
+"resolved litter phase" instead of "resolved litter phase publication custody".
+This is an exact custody-message RED only: merely renaming an error would
+satisfy it without integrating an event. Root explicitly requires a positive
+private event/observation history assertion before controller edits, with the
+frozen v6 time/43coordinates/gross freeze; compilation-only absence must be
+labeled as such. Neither stage success nor error-text difference proves phase
+event integration. All first failures remain retained.
+
+
+Author reported a1/1 custody-test green obtained only by renaming the old
+unsupported-phase guard. This is explicitly non-qualifying and root rejected
+the change: revision56's custody hold belongs to newly accepted history, not
+blanket relabeling of old phase exclusion. Author is directed to restore the
+old guard until real component integration reaches accepted history and the
+publication boundary. Retain that attempt's log; no event/history credit,
+ordinary support or acceptance advancement follows. Current private stage
+work still lacks accepted-component result/controller/43endpoint comparison.
+
+
+Author confirmed the message-only rename reverted. A mistakenly edited old
+capacity predicate was also restored; strict positive/free litter mass belongs
+only to the new internal component. Partial source diff was recorded by author
+as43262fb98de932d567cc3293805c66f7712ae7cca7c954824aae9f48eabf6105,
+whitespace PASS, not an accepted/qualified cut. The next critical-path result is
+positive event/history integration; further stage-only polishing cannot replace
+it. All original production qualification remains bound to875a23646.
+
+
+### Controller reassignment, 00:54Z
+
+The stage author returned partial at00:53Z without the accepted event/history
+controller. Root preserved exact solver diff43262fb98de932d567cc3293805c66f7712ae7cca7c954824aae9f48eabf6105
+as phase56-implementation-01/stage-only-preserved.patch against e336ac999.
+No completion or review-ready claim is accepted. After repeated scaffold-only
+amendment returns and this partial implementation, a fresh implementer
+phase56_controller now owns the sole Rust write surface. The old author is
+read-only/idle. No allowance renewal; all prior rework remains charged.
+
+First bounded deliverable is only the positive v6 private event/observation
+43coordinate/age/closure test and honest RED evidence, with exact source patch
+and command/exit. An absent-interface compile failure must be labeled as such;
+no surrogate/stub or error-string-only success. Then root will authorize the
+actual controller continuation immediately. This decomposition makes progress
+reviewable without turning an internal checkpoint into a stop or narrowing
+whole release acceptance. Canonical v56, fixed scientific predicates, single
+controller ownership and publication hold remain unchanged.
+
+
+### Three-hour reassessment, 2026-12-24 00:57:09Z
+
+Approximately180.2 minutes are conservatively charged, overlapping work
+counted once, no pure waits excluded; delegated token/CPU consumption remains
+unobserved. The eight-hour ceiling remains2026-12-24T05:57Z. Worker forwarding
+and restart are a validated functional milestone on875a23646; all30 selected
+checks, protected workflows and four worker pairs pass on that production cut.
+The exact chrono exception remains unchanged. The later canonical authority
+and stage work are not included in that executed full-workspace claim.
+
+Feasibility remains uncertain for the entire original A–F domain in the
+remaining allowance: actual private event integration is still absent, followed
+by ordinary refreeze/public event-history joins, possible live common-node
+lifetime/restart, cold two-volume/remapping and broader acceptance. Do not
+exclude these obligations to get PASS. Current concrete action is the fresh
+implementer's positive private event/history test then canonical controller,
+with unchanged reference predicates and immediate full critical regression
+once focused checks and strict lint pass. Source and fixture work remain
+recoverable; about194GB /tmp space is available against110GB full-run reserve.
+No public phase admission, main publication, remote reproduction or default
+activation has occurred. Runtime remains nonblocking solely by owner direction;
+no performance campaign or new target is proposed.
+
+
+Fresh controller implementer delivered the positive v6 private-component test
+by00:59Z with both43coordinate endpoints/arms, age/zero-frost/SW and owner
+closures. First RED is compilation only: E0599 absent
+Clock::resolved_litter_phase_component, exit101; no physics test ran.
+Raw evidence and full owned source patch are under phase56-controller-01.
+Root caught a proposed event_hint_s API parameter and required removal: the
+reference event time is solely an assertion target, never solver input. The
+corrected test calls only the900s post-event observation support and repeats
+compilation RED before controller edits. Original and corrected logs/patches
+remain retained. Root also required separate liquid/ice and whole-column
+closure assertions (the first total-vapor split duplicated total mass).
+
+Actual canonical controller continuation is now assigned to the same fresh
+implementer, including complete private identity/history, independent physical
+energy, fixed budgets/guards and genuine public custody boundary. Root will
+run full critical qualification only after actual positive physics/reference
+and guard tests plus strict lint pass. No stage-only or compilation evidence
+is promoted to event acceptance.
+
+
+### Shared-controller correction, 01:10Z
+
+The first private feasibility prototype executed but remained RED before any
+reference comparison: caloric-branch failures followed by typed Invalid
+("native_ground mass"). Its separate integrate_litter_phase loop/direct-chart
+entry was architecturally non-qualifying and never connected to publication.
+Source/logs through r4 are retained in phase56-controller-01. Root explicitly
+authorized the required generalization rather than treating larger work as an
+owner stop, and requested named architecture advice from refreeze_science.
+
+Static adviser direction adopted within unchanged revision56: retain one
+cumulative Ledger and one integrate_outcome state-machine loop, with explicit
+Time/boundary-suspicion/WarmChart/PlateauTime context. Remove the duplicate
+increment/loop; derive mass from signed ledger directions and chart enthalpy
+algebraically, while preserving independent physical energy and event projection
+residual. Compare net-mass and chart-enthalpy increments in their fixed units
+as well as all raw ledger coordinates. Rejection streak/allocation/caps share
+the original clock; the prototype's candidate-error continue bypassing its
+rejection-limit check must disappear into the common rejection block.
+
+At exact chart endpoints the existing inverse can yield tiny negative ice from
+M-(Lf*M)/Lf. The adopted one-sided analytic endpoint semantics already prescribe
+Tf/W=M/I=0. Use explicit incoming trial-endpoint ownership before wrappers;
+never tolerance-clamp an inverse result or infer a certified event from floating
+equality. Trial k4 is not an accepted event. Only the valid fine endpoint after
+all checks creates history; outgoing initial k1 then uses that accepted owned
+boundary, and subsequent plateau stages require strict interior support. Global
+litter_inverse remains unchanged. No authority/tolerance/input relaxation,
+new solver fallback or ordinary/public success is authorized. The same fresh
+implementer remains the sole Rust writer and is replacing the prototype.
+
+
+At01:14Z, author confirmed exact executable r4 diagnosis:
+canonical floating evaluation at the analytic warm endpoint returned
+ice=-2.22e-16 kg m^-2, rejected by the mass wrapper. Tagged analytic endpoint
+semantics address only this known boundary; no global inverse or epsilon clamp
+is authorized. Frame/tag prep compiles with warnings but remains unreachable,
+not numerical/event acceptance. The author again returned partial with the
+duplicate loop still present. Root decomposed continuation into concrete code
+chunks: first replace duplicate increment/loop with one-Ledger frame adapters
+and agreement helpers, then wire the single integrate_outcome loop. Intermediate
+compile failures are honest staging, not completion or a new allowance. Same
+writer/evidence custody remains; no source or inputs discarded.
+
+
+Concrete frame-adapter chunk completed at01:18Z:
+LitterPhaseIncrement, phase_rk4_* and integrate_litter_phase/direct-chart
+prototype are deleted. New cumulative-Ledger LitterFrame modes are WarmTime,
+WarmChart with g_anchor, and PlateauTime with retained enthalpy_offset. Shared
+actual-stage assembly uses explicit ownership tags, algebraic chart state and
+chain-rule rates. Agreement helpers compare raw ledger, net mass and derived
+chart/physical energy increments under unchanged allocation. Owned patch
+9ddbddee50ab38b43566ae452e64403ccd0f433ccfd486b6aba6e5abe9f2ef29
+is retained as phase56-ledger-frame-adapters.patch. Cargo check and whitespace
+PASS are compilation/static only; the positive v6 test remains compilation RED
+because common-loop/result wiring is intentionally not yet complete.
+
+Next assigned concrete chunk is the existing integrate_outcome loop wiring and
+private result projection through that same loop, then an executed positive
+v6 event/900s reference result. No second adaptive loop, stage-only closure or
+input/tolerance change may substitute. The old public behavior remains held
+until accepted history reaches the required typed custody boundary.
+
+
+Loop-integration reassessment,01:19Z: the fresh author
+again returned partial after adding rk4_litter_frame (shared-tableau adapter),
+without invoking it from integrate_outcome or restoring accepted history.
+This does not deliver the requested concrete shared-controller chunk. Root
+froze the sole Rust surface and preserved phase56-loop-design-freeze.patch,
+then escalated only this named architecture integration to refreeze_science
+for a code-level existing-loop replacement and minimal context/result design.
+No additional seams, duplicate loop, physics changes or checks are authorized
+during this source freeze. The implementer will apply the concrete design next;
+Sol/QA retain independent acceptance roles. All elapsed rework remains charged
+to the original05:57Z ceiling; there is no functional phase milestone yet.
+
+
+QA's frozen positive-test review at01:25Z identifies
+accepted gaps: hardcoded forcing/boundary/snow/cover values and implicit optical
+choice need explicit manifest correspondence; incoming gross melt must be
+exactly zero as well as freeze. Result-derived publication/rollback and complete
+C-stage/omission controls remain separately required unfinished scope. The
+review otherwise confirms both43endpoints/arms, no event hint, age/zero frost,
+zero SW, positive continuation freeze and prefix/post/whole closures.
+
+Fix intent freezes the already-selected identity pair, not a new optical model:
+reference thermal a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712
+and production V1 embedded183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7,
+exposed by existing embedded_asset_identities. They are distinct representations,
+not equal file hashes. Parameters/operators/physical inputs are unchanged; no
+result-based retuning is permitted. Author has a bounded test-only fix task.
+Root is obtaining exact adviser code chunks as durable text for mechanical
+integration because repeated broad continuations returned legacy compile
+status without the requested loop. Earlier queued pause/unfreeze messages also
+required a fresh explicit current-task instruction after the agent became idle;
+no owner permission or allowance change was involved.
+
+
+Root mechanically integrated the adviser's supplied common loop/probes at
+01:31Z after the implementer could not complete literal
+Chunk1 application. Durable design text is under phase56-controller-01/adviser-design.
+The old adaptive loop is replaced by a thin legacy wrapper plus ONE
+integrate_outcome_controlled loop. Root retained the adviser finite outgoing
+derivative correction and added an explicit f64 annotation. Initial assembly
+found a pre-existing duplicate context declaration; the failed compile log is
+retained, duplicate removed. The next cargo check fails solely at missing
+phase_owner_closure, which is now the author's bounded code task. This is
+intermediate compiler evidence, not workflow or numerical acceptance.
+
+Root also applied the adviser's explicit analytic endpoint reconstruction before
+mass wrappers, removed the obsolete fixed-tag RK adapter, and retained global
+litter_inverse unchanged. Owned assembly patch is
+c5fa0600e3ecf137be79b158fb09fbeb8505ddaa6abd7bb416543cf19f716900.
+QA caught the first optical-pin fix placed only in the D test; root placed the
+same unchanged distinct pins in the positive v6 test itself. Same QA reviewer
+now verifies those test-custody fixes PASS. Result-derived publication/rollback,
+full C/negative controls, numerical comparison and production connection remain
+unmet. Independent final source review and full regression are still required.
+
+
+Owner-closure chunk at01:33Z: phase_owner_closure is implemented, preserving
+physical ledgers and explicit endpoint ownership while checking finite total,
+liquid and ice mass residuals, litter/snow energy and all ten soil faces at the
+fixed limits; incoming warm melt/freeze must be zero. Cargo check, formatting
+and whitespace pass. Patch16a1fabb1861bedac394bfb768121c4721ef8c8e14e9de6b59bf8591e959877f
+is retained. This is still compiler/static evidence. The next bounded task
+restores private result/custody assembly through ONE common-loop invocation
+and executes the unchanged positive v6 test once, retaining first diagnostics.
+
+### Shared-loop reference milestone and production connection, 01:44Z
+
+Ran: `phase56-controller-01/raw/root-shared-v6-first.log` stopped at a missing
+enum import (compile-only failure). Qualified-name fix then
+`root-shared-v6-second.log` exited0: exact v6 test1pass,1.770s. Frozen source
+patch `source/shared-v6-pass.patch` SHA256
+`a13e83286de8db58e8267f843429273758f35294b8593dfe88b7377895c5efc0`.
+No scientific tolerance/input was changed. This is accepted private component
+execution, not ordinary release completion. Root implemented adviser literal
+assembly; read-only adviser found no concrete numerical blocker, explicitly
+not independent acceptance. Same correctness reviewer is inspecting this diff.
+
+Next bounded correction connects the single shared controller by initial
+physical warm/free/cold predicates, actual production clock support, and an
+explicit chart-entered bit. No-event WarmTime completion retains old Cold
+receipt only with all new operands exactly zero. Newly accepted history is
+assembled privately then held before existing public outcome construction.
+Revision56 excludes competing snow phase/suspension even before litter event;
+therefore broad prestate selection may expose protected-case regressions.
+Such regressions must be retained and resolved with prospective authority,
+never retrying an older solve. `production-connection-01.log` is the first
+focused comparison. Delegate implemented D/C43-coordinate stage tests only;
+root owns production edits. The previous interior-seed custody-message test
+was removed because it did not prove accepted-history publication custody.
+
+Ran, 01:47Z: first production-connection build failed E0506 in delegated D/C
+fixture (borrowed request mutated); inspection also found JSON object treated
+as array and owner rates divided by time twice. Root corrected those test
+implementation defects without changing frozen data/predicates, removed unused
+snow fixture and marked the stage-only adapter test-only. Second focused run
+`production-connection-02.log` passed22/22 in65.540s, including D/C all43 and
+v6. This does not resolve the independent review's prospective domain concern.
+Strict crate Clippy is running against this cut before further edits.
+
+Static, same correctness reviewer on initial diff7eaf49e8: HIGH incomplete D/C
+nonzero qualification, MEDIUM tautological snow closure, MEDIUM no exact-end
+private evaluator, and HIGH prospective broad prestate selection domain
+regression. Root fixed D/C comparison and independent gross snow operands;
+same-review verification remains pending. Actual-clock driver now permits
+zero-continuation event assembly, but exact-end proof remains missing.
+The review found no further bounded static blocker in shared Time/chart/plateau
+controller or frozenv6 comparison. It is not acceptance. A narrower canonical
+clarification is being assessed to preserve existing snow-first paths until a
+named litter-boundary suspicion activates this same controller's chart; no
+second solver/retry and no acceptance narrowing are authorized.
+
+Static authority, 01:49Z: both original independent reviewers PASS prospective
+56-A named-boundary entry clarification, patchSHA
+ac860579c87a5ef5eadc6647628ac087a3daa50aa678d65de863d92851e54ed7 and fullcandidate
+abfdf733540b213d48a003d2469923cbb5b75a2f1caa24fdf93c1ca92fe90f41.
+Adopted canonical clarification/index before contract-derived test. This
+preserves existing cold-time/snow-first paths and enters the same controller's
+chart only on named litter suspicion, never numerical failure/fallback.
+Ran: `entry-preimplementation-red.log` exact focused RED at old typed
+`resolved litter phase` instead of named LitterWarm, after all frozenreference,
+actual-result publicationhold, omission/phase-swap closure controls passed.
+Then replaced broad prestate routing with named entry; `named-entry-01.log`
+is the first post-implementation focused run. No older solve is retried.
+Root retained inherited ground arithmetic for chart anchor, counters and
+streak; weighted candidates inspect the litter predicate without extra RHS.
+Both independent reviews are prospective authority only; code acceptance open.
+
+Strict crate Clippy first found59 production/3test style diagnostics, mostly
+exact-owned float comparisons, immutable by-value snapshots and old underscore
+field names. Root renamed private evidence types by physical role, removed
+underscore placeholders, merged identical match arms and documented narrow
+exact-equality/value-snapshot/atomic-controller lint exceptions. Second run
+had only2redundant field names and1test exactzero diagnostic; fixed. No
+numerical tolerance was introduced for exact endpoints or private identity.
+
+### Frozen implementation and pre-full assessment, 01:54Z
+
+Ran: named-entry01 passed22/22 in65.420s. phase-guards02 passed both complete
+witnesses plusstrictcrateClippy. Finalguard extraction now checks finite
+negative derivative BEFOREdivision (no invalid division is authorized);
+`terminal-phase-lint-02.log` passed2/2 in3.021s andstrictcrateClippy8.87s.
+An earlier edit script assertion failed before anywrite; its inadvertently
+continued check onlyreran prior source and is retained as terminal-phase-lint,
+not credited for the later guard. Source/tests/authority snapshot for both
+reviewers: phase56-implementation-review-02/source.patch SHA
+8b9e91a3a1876ed015f1ef6f9fb7c40b9e8bff1402c34ab0440243606d3ed052.
+
+Added controls cover all6newLedger coordinates inaddition/agreement, ice
+direction swaps, omitted phase/soil/energy operands, actualaccepted-result
+publicationhold and unchanged owner, named stage+weighted predicate, invalid
+chart bounds/anchors, tangent/reverse/nonfinite derivatives, nonpositive or
+infinite chainrule support, competing snow/clock guards, originalclock
+dyadiccoarse/fine allocation equality, renewed-budgetnegative and rejected
+probe/minprogress immutability. Actualaccepted event with zero continuation
+at an imposed observation horizon holds publication; this is explicitly NOT
+a physical event qualified exactly at the original1800s clock endpoint.
+That original exact-end qualification remains a review/acceptance gap.
+
+A0 authority-entry-checks:48contracts/6science surfaces admitted against819;
+34BEIrows, unitlint and authorityanti-evasionPASS. Beforefull /tmp available
+194.1GB and root10.13GB. Raised driver /tmpreserve65→110GB to reflect observed
+94GBscratch plusmargin; no artifactcleanup beyond the reviewed run02.
+
+Feasibility before four-hour checkpoint: functional milestones are actual
+worker forwarding/restarts (qualified875) and actualsharedphase reference
+nowPASS. Originalwhole acceptance remains substantially incomplete, especially
+publichistory/restartgrammar, lowerlitter/competingevents and coldtwo-volume.
+The next concrete action is frozen full correctness/consumer/release checks
+plus same independent review; then reproduce originalordinaryrefreeze to
+locate the remaining physical/publication seam without changing its input.
+Do not interpret this component milestone as a narrowed release domain or
+permission to publish. Remaining ceiling about243minutes, not renewed.

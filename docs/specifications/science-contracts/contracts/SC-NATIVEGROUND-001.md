@@ -3706,6 +3706,47 @@ The `g=Hl` chart remains test-only revision-55-A authority; this revision does n
 
 All stages use the existing actual-forcing prepared thermal and solar responses on their existing supported material domains. A source, temperature or material outside those domains is a typed failure. This amendment does not widen optical support.
 
+### Entry from the existing cold-time controller
+
+Revision 56 does not replace the existing GenericCold physical-time entrance
+or its snow-first continuations. Before any litter-chart entry, retain the
+existing RK4 evaluation, accepted-prefix arithmetic, snow-boundary dispatch
+and revision-40/45 continuation behavior.
+
+For an initially admitted warm/free/all-liquid GenericCold litter receiver,
+detect a named LitterWarm boundary suspicion before evaluating an invalid
+litter state, and at each applicable weighted candidate. Preserve the existing
+snow-boundary checks and their dispatch order. A suspicion is neither an
+accepted event nor permission to retain any trial operand. This preserves
+existing dispatch; it does not certify event chronology from source-code order.
+
+Only a LitterWarm suspicion selects this revision's directed litter chart,
+inside the same controller loop and from the immutable accepted prefix.
+Retain its actual owner state, cumulative ledger, elapsed time, counters
+and rejection streak. Do not restart the cold solve, select a solver by success
+or failure, or replay the prefix. Anchor the chart to the actual accepted
+litter state using the existing reconstruction arithmetic. Retain its independent
+physical-energy ledger and any caloric discrepancy for closure.
+
+The existing physical-time prefix uses the original 1800-second normalized
+coordinate. Its accepted support remains charged to that original clock;
+chart entry creates no new allowance. Subsequent litter-chart and plateau
+proposals use this revision's prescribed original-clock allocation. Confirm
+that retained coarse/fine elapsed increments establish the equivalence of the
+inherited physical-time allocation and elapsed support; no discrepancy may be
+hidden by introducing a tolerance floor. This clarification does not change
+existing snow localizers or their scientific authority.
+
+After litter-chart entry, the existing revision-56 competing-boundary and
+publication holds apply without exception. No chart-entered or newly admitted
+phase history may reach an existing public outcome.
+
+Preservation qualification requires existing snow-first warming and suspension
+controls, the frozen litter-first v6 witness, named stage and weighted-candidate
+litter suspicions with unchanged accepted prefixes, retained rejection streak,
+and original-clock allocation equivalence. A numerical/domain error is never
+a named boundary suspicion and cannot select this chart.
+
 ### State, rates and directional ledgers
 
 At every stage reconstruct the actual litter state using the canonical `litter_inverse` and set all of `total_water`, `liquid`, `ice`, `enthalpy` and `temperature`. Do not retain `liquid=total_water` after entering the plateau.
@@ -3951,6 +3992,7 @@ Exercise nonzero comparison indices `18/19/24/25/41` through ledger addition/agr
 | 2026-12-21 | 54 | Narrowly superseded revision-45/46 warm fixed-mass/active-vapor support with variable-mass prefix and analytic scaled-Jacobian certificate; all other regimes and controller authority retained. |
 | 2026-12-23 | 55-A | Added test-only resolved-litter caloric-chart witness authority and mechanical shared-tableau exposure; no production reachability or runtime behavior adopted. |
 | 2026-12-24 | 56 | Added bounded internal Cold/time resolved-litter warm-to-plateau composition with the existing RK4, complete private directional/phase history, original-clock adaptive allocation and typed publication hold; broader qualification remains open. |
+| 2026-12-24 | 56-A | Clarified entry only on a named litter-boundary suspicion within the existing cold-time controller; preserved existing snow-first dispatch, prefix arithmetic and original-clock custody. |
 
 ## Binding Exposure Index
 

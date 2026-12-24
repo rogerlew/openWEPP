@@ -577,7 +577,60 @@ struct Ledger {
     phase_evaporation_energy: f64,
     litter_condensation_energy: f64,
     litter_evaporation_energy: f64,
+    // Revision 56 retains the ice-vapor directions independently from the
+    // historic liquid-vapor receipt and from the net litter vapor energy.
+    litter_ice_vapor_in: f64,
+    litter_ice_vapor_out: f64,
+    litter_ice_vapor_in_energy: f64,
+    litter_ice_vapor_out_energy: f64,
+    litter_melt: f64,
+    litter_freeze: f64,
     age_days: f64,
+}
+
+#[derive(Clone)]
+struct LitterPhaseInterval {
+    start_owner: [f64; 14],
+    end_owner: [f64; 14],
+    ledger: [f64; 43],
+    snow_shortwave_j_m2: f64,
+    litter_shortwave_j_m2: f64,
+}
+
+#[derive(Clone)]
+struct LitterPhaseSnapshot {
+    elapsed_s: f64,
+    coordinates: [f64; 43],
+    mean_age_days: f64,
+    gross_frost_kg_m2: f64,
+}
+
+#[derive(Clone)]
+struct LitterPhaseCustody<'a> {
+    owner: &'a NativeGroundConsumer,
+    interval: &'a NativeGroundRunRequest,
+    prepared: Option<&'a ColdThermalPrepared>,
+    solar_prepared: Option<&'a ColdSolarPrepared>,
+    fraction: f64,
+    snow_mass: f64,
+    snow_enthalpy: f64,
+    age_days: f64,
+    density_kg_m3: f64,
+}
+
+#[derive(Clone)]
+struct LitterPhaseComponentResult<'a> {
+    custody: LitterPhaseCustody<'a>,
+    accepted_prefix: Ledger,
+    accepted_end: Ledger,
+    event_state: NativeGroundState,
+    observation_state: NativeGroundState,
+    frame: LitterFrame,
+    event: LitterPhaseSnapshot,
+    observation: LitterPhaseSnapshot,
+    prefix: LitterPhaseInterval,
+    post_event: LitterPhaseInterval,
+    whole: LitterPhaseInterval,
 }
 
 impl Ledger {
@@ -615,6 +668,12 @@ impl Ledger {
         self.phase_evaporation_energy += factor * other.phase_evaporation_energy;
         self.litter_condensation_energy += factor * other.litter_condensation_energy;
         self.litter_evaporation_energy += factor * other.litter_evaporation_energy;
+        self.litter_ice_vapor_in += factor * other.litter_ice_vapor_in;
+        self.litter_ice_vapor_out += factor * other.litter_ice_vapor_out;
+        self.litter_ice_vapor_in_energy += factor * other.litter_ice_vapor_in_energy;
+        self.litter_ice_vapor_out_energy += factor * other.litter_ice_vapor_out_energy;
+        self.litter_melt += factor * other.litter_melt;
+        self.litter_freeze += factor * other.litter_freeze;
         self.age_days += factor * other.age_days;
         for (value, change) in self
             .water
@@ -654,9 +713,19 @@ impl Ledger {
                 d.phase_evaporation_energy,
                 d.litter_condensation_energy,
                 d.litter_evaporation_energy,
+                d.litter_ice_vapor_in_energy,
+                d.litter_ice_vapor_out_energy,
             ]
             .iter()
             .all(|x| x.abs() <= fraction * 1e-6)
+            && [
+                d.litter_ice_vapor_in,
+                d.litter_ice_vapor_out,
+                d.litter_melt,
+                d.litter_freeze,
+            ]
+            .iter()
+            .all(|x| x.abs() <= fraction * 1e-9)
             && d.age_days.abs() <= fraction * 1e-9
             && d.snow
                 .iter()
@@ -712,6 +781,7 @@ struct Clock<'a> {
 struct StageInput<'a> {
     ledger: &'a Ledger,
     segment: Segment,
+    litter_branch: Option<LitterBranch>,
     cold: bool,
     state: NativeGroundState,
     ground: super::super::StageRates,
@@ -749,6 +819,46 @@ struct StagePhaseOperands {
 enum StageBoundary {
     ColdCrossing,
     Suspension,
+    LitterWarm,
+    ClockSupport,
+}
+
+#[derive(Clone, Copy)]
+enum LitterBranch {
+    Warm,
+    Plateau,
+}
+
+#[derive(Clone, Copy)]
+enum LitterPhaseTag {
+    WarmInterior,
+    IncomingWarmEndpoint,
+    OutgoingPlateauStart,
+    PlateauInterior,
+}
+
+#[derive(Clone, Copy)]
+enum LitterFrame {
+    /// Physical time before the event. The independent physical energy is
+    /// also the caloric owner state in this frame.
+    WarmTime,
+    /// The directed event chart. `g_anchor` belongs to the immutable accepted
+    /// left prefix; the physical energy remains in the cumulative ledger.
+    WarmChart { g_anchor: f64 },
+    /// Physical time after the accepted event. The offset preserves the
+    /// chart-versus-physical-energy discrepancy rather than repairing it.
+    PlateauTime { enthalpy_offset: f64 },
+}
+
+#[derive(Clone, Copy)]
+struct LitterController {
+    frame: LitterFrame,
+    chart_entered: bool,
+    enter_on_suspicion: bool,
+    event: Option<Ledger>,
+    event_h: Option<f64>,
+    stop_s: f64,
+    observation_after_event_s: Option<f64>,
 }
 
 #[derive(Clone, Copy)]
@@ -796,6 +906,60 @@ impl Clock<'_> {
         }
         l.total_water = mass(total)?;
         l.liquid = l.total_water;
+        l.enthalpy = energy(h)?;
+        l.temperature = temp(t)?;
+        for (i, soil) in state.soil.iter_mut().enumerate() {
+            let outgoing = if i == 9 { 0. } else { y.faces[i + 1] };
+            let h = soil.enthalpy.as_j_m2() + (y.faces[i] - outgoing);
+            let (t, _, ice) = soil_inverse(h, soil.total_water.as_kg_m2(), p, i)?;
+            require_thawed_soil(t, ice)?;
+            soil.enthalpy = energy(h)?;
+            soil.temperature = temp(t)?;
+        }
+        state.validate(p)?;
+        Ok(state)
+    }
+
+    /// Revision 56's private component reconstruction.  The legacy ground
+    /// path deliberately remains all-liquid; only this explicitly selected
+    /// internal branch owns litter ice and the associated directional ledger.
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    fn ground_with_litter_phase(
+        &self,
+        y: &Ledger,
+        chart_litter: Option<(f64, f64)>,
+        phase_tag: Option<LitterPhaseTag>,
+    ) -> Result<NativeGroundState, Error> {
+        let p = &self.owner.parameters;
+        let mut state = self.owner.state.clone();
+        let l = &mut state.litter;
+        let [_, _, drain, incoming, outgoing] = y.water;
+        let (total, h) = chart_litter.unwrap_or_else(|| {
+            (
+                l.total_water.as_kg_m2() + drain + incoming - outgoing + y.litter_ice_vapor_in
+                    - y.litter_ice_vapor_out,
+                l.enthalpy.as_j_m2() + y.litter.iter().sum::<f64>() + LF * drain
+                    - y.contact
+                    - y.faces[0],
+            )
+        });
+        if !(total > 0. && total < 1000. * 0.12 * p.litter_depth_m) {
+            return Err(Error::Unsupported("resolved litter water"));
+        }
+        let (t, liquid, ice) = if matches!(
+            phase_tag,
+            Some(LitterPhaseTag::IncomingWarmEndpoint | LitterPhaseTag::OutgoingPlateauStart)
+        ) {
+            if h != LF * total {
+                return Err(Error::Unsupported("resolved litter endpoint ownership"));
+            }
+            (TF, total, 0.)
+        } else {
+            litter_inverse(h, total, 0., p)?
+        };
+        l.total_water = mass(total)?;
+        l.liquid = mass(liquid)?;
+        l.ice = mass(ice)?;
         l.enthalpy = energy(h)?;
         l.temperature = temp(t)?;
         for (i, soil) in state.soil.iter_mut().enumerate() {
@@ -917,11 +1081,58 @@ impl Clock<'_> {
         self.stage_with_endpoint(y, segment, x, false, rates)
     }
 
+    #[cfg(test)]
+    fn stage_litter_phase(
+        &self,
+        y: &Ledger,
+        segment: Segment,
+        branch: LitterBranch,
+        x: f64,
+        rates: &mut Ledger,
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+        self.stage_with_endpoint_for_litter_branch(
+            y,
+            segment,
+            Some(branch),
+            Some(LitterPhaseTag::PlateauInterior),
+            None,
+            x,
+            false,
+            rates,
+        )
+    }
+
     #[allow(clippy::too_many_lines)] // Endpoint custody remains adjacent to the resolved stage's physical operands.
     fn stage_with_endpoint(
         &self,
         y: &Ledger,
         segment: Segment,
+        x: f64,
+        one_sided_suspension_endpoint: bool,
+        rates: &mut Ledger,
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+        self.stage_with_endpoint_for_litter_branch(
+            y,
+            segment,
+            None,
+            None,
+            None,
+            x,
+            one_sided_suspension_endpoint,
+            rates,
+        )
+    }
+
+    #[allow(clippy::too_many_lines)] // Endpoint custody remains adjacent to the resolved stage's physical operands.
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    #[allow(clippy::too_many_arguments)] // Explicit physical and caloric endpoint ownership.
+    fn stage_with_endpoint_for_litter_branch(
+        &self,
+        y: &Ledger,
+        segment: Segment,
+        litter_branch: Option<LitterBranch>,
+        litter_phase_tag: Option<LitterPhaseTag>,
+        chart_litter: Option<(f64, f64)>,
         x: f64,
         one_sided_suspension_endpoint: bool,
         rates: &mut Ledger,
@@ -947,7 +1158,37 @@ impl Clock<'_> {
         {
             return Ok(std::ops::ControlFlow::Break(StageBoundary::Suspension));
         }
-        let state = self.ground(y, cold_litter)?;
+        if litter_branch.is_none()
+            && self.litter_chart_eligible(segment)
+            && self.litter_warm_suspicion(y)?
+        {
+            return Ok(std::ops::ControlFlow::Break(StageBoundary::LitterWarm));
+        }
+        let state = if litter_branch.is_some() {
+            self.ground_with_litter_phase(y, chart_litter, litter_phase_tag)?
+        } else {
+            self.ground(y, cold_litter)?
+        };
+        if let Some(branch) = litter_branch {
+            let m = state.litter.total_water.as_kg_m2();
+            let h = state.litter.enthalpy.as_j_m2();
+            let admitted = match (branch, litter_phase_tag) {
+                (LitterBranch::Warm, Some(LitterPhaseTag::WarmInterior)) => {
+                    state.litter.ice.as_kg_m2() == 0. && h > LF * m
+                }
+                (LitterBranch::Warm, Some(LitterPhaseTag::IncomingWarmEndpoint))
+                | (LitterBranch::Plateau, Some(LitterPhaseTag::OutgoingPlateauStart)) => {
+                    h == LF * m && state.litter.ice.as_kg_m2() == 0.
+                }
+                (LitterBranch::Plateau, Some(LitterPhaseTag::PlateauInterior)) => {
+                    h > 0. && h < LF * m
+                }
+                _ => false,
+            };
+            if !admitted {
+                return Err(Error::Unsupported("resolved litter caloric branch"));
+            }
+        }
         let p = &self.owner.parameters;
         let b = &self.interval.boundary;
         let forcing = &self.interval.forcing;
@@ -958,6 +1199,7 @@ impl Clock<'_> {
         let input = StageInput {
             ledger: y,
             segment,
+            litter_branch,
             cold,
             state,
             ground: r,
@@ -1045,6 +1287,7 @@ impl Clock<'_> {
         )
     }
 
+    #[allow(clippy::too_many_lines)] // Keep the atomic stage/controller or complete frozen witness together.
     fn finish_stage(
         &self,
         input: StageInput<'_>,
@@ -1054,6 +1297,7 @@ impl Clock<'_> {
         let StageInput {
             ledger: y,
             segment,
+            litter_branch,
             cold,
             state,
             ground: r,
@@ -1082,31 +1326,34 @@ impl Clock<'_> {
         {
             return Err(Error::Unsupported("resolved isothermal heating"));
         }
-        if !power.is_finite() || r.ei != 0. {
+        if !power.is_finite() || (r.ei != 0. && litter_branch.is_none()) {
             return Err(Error::Unsupported("resolved snow phase"));
         }
-        let (seconds, ice_vapor, condensation, drain) =
+        let (seconds, snow_ice_vapor, condensation, drain) =
             self.segment_rates(segment, power, vapor)?;
         let exposed = 1. - fraction;
-        let (incoming, outgoing) = if r.el > 0. {
-            (0., exposed * r.el)
-        } else {
-            (-exposed * r.el, 0.)
-        };
+        let liquid_vapor = -exposed * r.el;
+        let litter_ice_vapor = -exposed * r.ei;
+        let (incoming, outgoing) = (liquid_vapor.max(0.), (-liquid_vapor).max(0.));
         let litter_lw = if matches!(optics, Optics::GenericCold) {
             infrared
         } else {
             r.qlw + infrared
         };
+        let litter_vapor_energy = liquid_vapor * r.hv_l + litter_ice_vapor * r.hv_i;
         *rates = Ledger {
             seconds: 1.,
-            water: [ice_vapor, condensation, drain, incoming, outgoing],
+            water: [snow_ice_vapor, condensation, drain, incoming, outgoing],
             snow,
             litter: [
                 r.qsw + change,
                 litter_lw,
                 -exposed * r.sensible,
-                -exposed * r.el * r.hv_l,
+                if litter_branch.is_some() {
+                    litter_vapor_energy
+                } else {
+                    liquid_vapor * r.hv_l
+                },
             ],
             contact,
             faces: r
@@ -1116,10 +1363,29 @@ impl Clock<'_> {
             ..Ledger::default()
         };
         if incoming > 0. {
-            rates.litter_condensation_energy = rates.litter[3];
+            rates.litter_condensation_energy = liquid_vapor * r.hv_l;
         }
         if outgoing > 0. {
-            rates.litter_evaporation_energy = -rates.litter[3];
+            rates.litter_evaporation_energy = -liquid_vapor * r.hv_l;
+        }
+        if let Some(branch) = litter_branch {
+            if litter_ice_vapor > 0. {
+                rates.litter_ice_vapor_in = litter_ice_vapor;
+                rates.litter_ice_vapor_in_energy = litter_ice_vapor * r.hv_i;
+            } else {
+                rates.litter_ice_vapor_out = -litter_ice_vapor;
+                rates.litter_ice_vapor_out_energy = -litter_ice_vapor * r.hv_i;
+            }
+            let litter_power = rates.litter.iter().sum::<f64>() - contact - rates.faces[0];
+            let conversion = match branch {
+                LitterBranch::Warm => litter_ice_vapor,
+                LitterBranch::Plateau => litter_power / LF - liquid_vapor,
+            };
+            if !conversion.is_finite() {
+                return Err(Error::Numerical("resolved litter phase rate"));
+            }
+            rates.litter_melt = conversion.max(0.);
+            rates.litter_freeze = (-conversion).max(0.);
         }
         self.apply_stage_phase(
             StagePhaseOperands {
@@ -1285,6 +1551,60 @@ impl Clock<'_> {
         Self::rk4_tableau(start, x, dx, result, |state, coordinate, rates| {
             self.stage(state, segment, coordinate, rates)
         })
+    }
+
+    fn litter_phase_stage(
+        &self,
+        accepted: &Ledger,
+        segment: Segment,
+        frame: LitterFrame,
+        tag: LitterPhaseTag,
+        coordinate: f64,
+        rates: &mut Ledger,
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+        let mass = litter_phase_mass(&self.owner.state, *accepted);
+        let physical_h = litter_phase_physical_enthalpy(&self.owner.state, *accepted);
+        let (branch, mut h) = match frame {
+            LitterFrame::WarmTime => (LitterBranch::Warm, physical_h),
+            LitterFrame::WarmChart { g_anchor } => {
+                (LitterBranch::Warm, LF * mass + g_anchor * (1. - coordinate))
+            }
+            LitterFrame::PlateauTime { enthalpy_offset } => {
+                (LitterBranch::Plateau, physical_h + enthalpy_offset)
+            }
+        };
+        if matches!(
+            tag,
+            LitterPhaseTag::IncomingWarmEndpoint | LitterPhaseTag::OutgoingPlateauStart
+        ) {
+            h = LF * mass;
+        }
+        let mut physical = Ledger::default();
+        let outcome = self.stage_with_endpoint_for_litter_branch(
+            accepted,
+            segment,
+            Some(branch),
+            Some(tag),
+            Some((mass, h)),
+            coordinate,
+            false,
+            &mut physical,
+        )?;
+        let std::ops::ControlFlow::Continue(cap) = outcome else {
+            return Ok(outcome);
+        };
+        if let LitterFrame::WarmChart { g_anchor } = frame {
+            let seconds = physical.seconds;
+            if !(seconds.is_finite() && seconds > 0.) {
+                return Err(Error::Numerical("resolved litter stage time"));
+            }
+            let a = litter_phase_net_mass(physical) / seconds;
+            let power = litter_phase_power(physical) / seconds;
+            let dt_dx = litter_chart_time_scale(g_anchor, power - LF * a)?;
+            physical = Ledger::default().add(physical, dt_dx / seconds);
+        }
+        *rates = physical;
+        Ok(std::ops::ControlFlow::Continue(cap))
     }
 
     #[allow(clippy::too_many_arguments)] // The mass-coordinate stage explicitly names every canonical tableau operand.
@@ -1545,6 +1865,135 @@ impl Clock<'_> {
     }
 }
 
+fn phase56_owner_coordinates(
+    state: &NativeGroundState,
+    snow_mass: f64,
+    snow_enthalpy: f64,
+) -> [f64; 14] {
+    let mut owner = [0.; 14];
+    owner[0] = snow_mass;
+    owner[1] = snow_enthalpy;
+    owner[2] = state.litter.total_water.as_kg_m2();
+    owner[3] = state.litter.enthalpy.as_j_m2();
+    for (index, soil) in state.soil.iter().enumerate() {
+        owner[4 + index] = soil.enthalpy.as_j_m2();
+    }
+    owner
+}
+
+fn litter_chart_time_scale(anchor: f64, derivative: f64) -> Result<f64, Error> {
+    if !(anchor.is_finite() && anchor > 0. && derivative.is_finite() && derivative < 0.) {
+        return Err(Error::Unsupported("resolved litter directed event"));
+    }
+    let scale = -anchor / derivative;
+    if !(scale.is_finite() && scale > 0.) {
+        return Err(Error::Unsupported("resolved litter directed event"));
+    }
+    Ok(scale)
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn litter_phase_mass(initial: &NativeGroundState, ledger: Ledger) -> f64 {
+    initial.litter.total_water.as_kg_m2() + ledger.water[2] + ledger.water[3] - ledger.water[4]
+        + ledger.litter_ice_vapor_in
+        - ledger.litter_ice_vapor_out
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn litter_phase_power(ledger: Ledger) -> f64 {
+    ledger.litter.iter().sum::<f64>() - ledger.contact - ledger.faces[0]
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn litter_phase_physical_enthalpy(initial: &NativeGroundState, ledger: Ledger) -> f64 {
+    initial.litter.enthalpy.as_j_m2() + litter_phase_power(ledger) + LF * ledger.water[2]
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn litter_phase_net_mass(ledger: Ledger) -> f64 {
+    ledger.water[2] + ledger.water[3] - ledger.water[4] + ledger.litter_ice_vapor_in
+        - ledger.litter_ice_vapor_out
+}
+
+/// Agreement additions for the shared controller.  These are increment
+/// comparisons only: no cumulative owner energy is subtracted here.
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn litter_phase_agrees(
+    fine: Ledger,
+    coarse: Ledger,
+    frame: LitterFrame,
+    g_anchor: f64,
+    dx: f64,
+    w: f64,
+) -> bool {
+    if !(w.is_finite() && w > 0. && fine.agrees(coarse, w)) {
+        return false;
+    }
+    let fine_mass = litter_phase_net_mass(fine);
+    let coarse_mass = litter_phase_net_mass(coarse);
+    if (fine_mass - coarse_mass).abs() > w * 1e-9 {
+        return false;
+    }
+    let (fine_h, coarse_h) = match frame {
+        LitterFrame::WarmChart { .. } => (
+            LF * fine_mass - g_anchor * dx,
+            LF * coarse_mass - g_anchor * dx,
+        ),
+        LitterFrame::WarmTime | LitterFrame::PlateauTime { .. } => {
+            (litter_phase_power(fine), litter_phase_power(coarse))
+        }
+    };
+    (fine_h - coarse_h).abs() <= w * 1e-6
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn phase56_ledger_coordinates(ledger: Ledger) -> [f64; 43] {
+    let mut coordinates = [0.; 43];
+    coordinates[14] = ledger.frost;
+    coordinates[15] = ledger.sublimation;
+    coordinates[16] = ledger.water[3];
+    coordinates[17] = ledger.water[4];
+    coordinates[18] = ledger.litter_ice_vapor_in;
+    coordinates[19] = ledger.litter_ice_vapor_out;
+    coordinates[20] = ledger.vapor_in;
+    coordinates[21] = ledger.vapor_out;
+    coordinates[22] = ledger.litter_condensation_energy;
+    coordinates[23] = ledger.litter_evaporation_energy;
+    coordinates[24] = ledger.litter_ice_vapor_in_energy;
+    coordinates[25] = ledger.litter_ice_vapor_out_energy;
+    coordinates[26] = ledger.snow[1];
+    coordinates[27] = ledger.litter[1];
+    coordinates[28] = ledger.snow[2];
+    coordinates[29] = ledger.litter[2];
+    coordinates[30] = ledger.contact;
+    coordinates[31..41].copy_from_slice(&ledger.faces);
+    coordinates[41] = ledger.litter_melt;
+    coordinates[42] = ledger.litter_freeze;
+    coordinates
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn phase56_coordinates(owner: [f64; 14], ledger: Ledger) -> [f64; 43] {
+    let mut coordinates = phase56_ledger_coordinates(ledger);
+    coordinates[..14].copy_from_slice(&owner);
+    coordinates
+}
+
+#[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+fn phase56_interval(
+    start_owner: [f64; 14],
+    end_owner: [f64; 14],
+    ledger: Ledger,
+) -> LitterPhaseInterval {
+    LitterPhaseInterval {
+        start_owner,
+        end_owner,
+        ledger: phase56_ledger_coordinates(ledger),
+        snow_shortwave_j_m2: ledger.snow[0],
+        litter_shortwave_j_m2: ledger.litter[0],
+    }
+}
+
 #[derive(Default)]
 struct Counts {
     reversal_s: Option<f64>,
@@ -1659,92 +2108,713 @@ fn generic_phase_report(
 }
 
 impl Clock<'_> {
-    #[allow(clippy::too_many_lines)] // Coarse/two-half adaptive acceptance remains one auditable solver transaction.
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    #[cfg(test)]
+    fn run_litter_clock(
+        &self,
+        observation_after_event_s: Option<f64>,
+    ) -> Result<(Ledger, LitterController, Counts), Error> {
+        let initial = &self.owner.state;
+        let litter = &initial.litter;
+        let total = litter.total_water.as_kg_m2();
+        if !(observation_after_event_s
+            .is_none_or(|post| post.is_finite() && post > 0. && post < 1800.)
+            && self.interval.duration_s == 1800.
+            && total > 0.
+            && total < 1000. * 0.12 * self.owner.parameters.litter_depth_m
+            && litter.ice.as_kg_m2() == 0.
+            && litter.enthalpy.as_j_m2() > LF * total
+            && matches!(
+                litter.capacity_state,
+                super::super::NativeGroundCapacityState::Free
+            )
+            && self.initial_heat < 0.
+            && self.initial_ice / self.fraction > 1.
+            && self.interval.forcing.rain_kg_m2_s == 0.
+            && self.interval.forcing.ground_snow_kg_m2 == 0.
+            && self.prepared.is_some()
+            && self.solar_prepared.is_some())
+        {
+            return Err(Error::Unsupported("resolved litter component admission"));
+        }
+        initial.validate(&self.owner.parameters)?;
+        let mut context = LitterController {
+            frame: LitterFrame::WarmTime,
+            chart_entered: false,
+            enter_on_suspicion: false,
+            event: None,
+            event_h: None,
+            stop_s: self.interval.duration_s,
+            observation_after_event_s,
+        };
+        let mut counts = Counts::default();
+        let outcome = self.integrate_outcome_controlled(
+            Segment::Cold {
+                optics: Optics::GenericCold,
+                initial_age: self.initial_age,
+            },
+            &Ledger::default(),
+            &mut counts,
+            Some(&mut context),
+        )?;
+        let IntegrateOutcome::Complete(end) = outcome else {
+            return Err(Error::Unsupported("resolved litter competing boundary"));
+        };
+        Ok((end, context, counts))
+    }
+
+    #[cfg(test)]
+    fn resolved_litter_phase_component(
+        &self,
+        post_event_s: f64,
+    ) -> Result<LitterPhaseComponentResult<'_>, Error> {
+        let (end, context, _) = self.run_litter_clock(Some(post_event_s))?;
+        self.litter_phase_result(end, context)
+    }
+
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    #[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+    fn litter_phase_result(
+        &self,
+        end: Ledger,
+        context: LitterController,
+    ) -> Result<LitterPhaseComponentResult<'_>, Error> {
+        let initial = &self.owner.state;
+        let event = context
+            .event
+            .ok_or(Error::Unsupported("resolved litter event not reached"))?;
+        let event_h = context
+            .event_h
+            .ok_or(Error::Conservation("resolved litter event custody"))?;
+        let LitterFrame::PlateauTime { enthalpy_offset } = context.frame else {
+            return Err(Error::Conservation("resolved litter event custody"));
+        };
+        let event_state = self.ground_with_litter_phase(
+            &event,
+            Some((litter_phase_mass(initial, event), event_h)),
+            Some(LitterPhaseTag::IncomingWarmEndpoint),
+        )?;
+        let observation_state = if end.seconds == event.seconds {
+            event_state.clone()
+        } else {
+            self.ground_with_litter_phase(
+                &end,
+                Some((
+                    litter_phase_mass(initial, end),
+                    litter_phase_physical_enthalpy(initial, end) + enthalpy_offset,
+                )),
+                Some(LitterPhaseTag::PlateauInterior),
+            )?
+        };
+        let pre_owner = phase56_owner_coordinates(initial, self.initial_ice, self.initial_heat);
+        let event_owner = phase56_owner_coordinates(
+            &event_state,
+            event.ice(self.initial_ice),
+            self.initial_heat + event.heat(),
+        );
+        let observation_owner = phase56_owner_coordinates(
+            &observation_state,
+            end.ice(self.initial_ice),
+            self.initial_heat + end.heat(),
+        );
+        let prefix = phase56_interval(pre_owner, event_owner, event);
+        let post_event = phase56_interval(event_owner, observation_owner, end.add(event, -1.));
+        let whole = phase56_interval(pre_owner, observation_owner, end);
+        prefix.validate_closure()?;
+        post_event.validate_closure()?;
+        whole.validate_closure()?;
+        Ok(LitterPhaseComponentResult {
+            custody: LitterPhaseCustody {
+                owner: self.owner,
+                interval: self.interval,
+                prepared: self.prepared,
+                solar_prepared: self.solar_prepared,
+                fraction: self.fraction,
+                snow_mass: self.initial_ice,
+                snow_enthalpy: self.initial_heat,
+                age_days: self.initial_age,
+                density_kg_m3: self.density_kg_m3,
+            },
+            accepted_prefix: event,
+            accepted_end: end,
+            event_state,
+            observation_state,
+            frame: context.frame,
+            event: LitterPhaseSnapshot {
+                elapsed_s: event.seconds,
+                coordinates: phase56_coordinates(event_owner, event),
+                mean_age_days: self.initial_age + event.age_days,
+                gross_frost_kg_m2: event.frost,
+            },
+            observation: LitterPhaseSnapshot {
+                elapsed_s: end.seconds,
+                coordinates: phase56_coordinates(observation_owner, end),
+                mean_age_days: self.initial_age + end.age_days,
+                gross_frost_kg_m2: end.frost,
+            },
+            prefix,
+            post_event,
+            whole,
+        })
+    }
+}
+
+impl LitterPhaseComponentResult<'_> {
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    fn reject_publication(&self) -> Result<(), Error> {
+        let custody = &self.custody;
+        custody.owner.state.validate(&custody.owner.parameters)?;
+        if !(custody.interval.duration_s == 1800.
+            && custody
+                .prepared
+                .is_some_and(|p| p.cover_fraction() == custody.fraction)
+            && custody
+                .solar_prepared
+                .is_some_and(|p| p.cover_fraction() == custody.fraction)
+            && custody.snow_mass > custody.fraction
+            && custody.snow_enthalpy < 0.
+            && custody.density_kg_m3 == 100.
+            && self.event.elapsed_s == self.accepted_prefix.seconds
+            && self.observation.elapsed_s == self.accepted_end.seconds
+            && self.observation.elapsed_s >= self.event.elapsed_s
+            && self.observation.elapsed_s <= custody.interval.duration_s
+            && self.event.mean_age_days == custody.age_days + self.accepted_prefix.age_days
+            && self.observation.mean_age_days == custody.age_days + self.accepted_end.age_days
+            && self.event.gross_frost_kg_m2 == self.accepted_prefix.frost
+            && self.observation.gross_frost_kg_m2 == self.accepted_end.frost
+            && matches!(self.frame, LitterFrame::PlateauTime { .. }))
+        {
+            return Err(Error::Conservation("resolved litter private custody"));
+        }
+        let event_owner = phase56_owner_coordinates(
+            &self.event_state,
+            self.accepted_prefix.ice(custody.snow_mass),
+            custody.snow_enthalpy + self.accepted_prefix.heat(),
+        );
+        let end_owner = phase56_owner_coordinates(
+            &self.observation_state,
+            self.accepted_end.ice(custody.snow_mass),
+            custody.snow_enthalpy + self.accepted_end.heat(),
+        );
+        if self.event.coordinates != phase56_coordinates(event_owner, self.accepted_prefix)
+            || self.observation.coordinates != phase56_coordinates(end_owner, self.accepted_end)
+            || self.prefix.start_owner
+                != phase56_owner_coordinates(
+                    &custody.owner.state,
+                    custody.snow_mass,
+                    custody.snow_enthalpy,
+                )
+        {
+            return Err(Error::Conservation("resolved litter private custody"));
+        }
+        self.prefix.validate_closure()?;
+        self.post_event.validate_closure()?;
+        self.whole.validate_closure()?;
+        Err(Error::Unsupported(
+            "resolved litter phase publication custody",
+        ))
+    }
+}
+
+impl LitterPhaseInterval {
+    fn validate_closure(&self) -> Result<(), Error> {
+        let a = &self.start_owner;
+        let b = &self.end_owner;
+        let q = &self.ledger;
+        if a.iter().chain(b).chain(q).any(|v| !v.is_finite()) {
+            return Err(Error::Conservation("resolved litter interval closure"));
+        }
+        let phases = |owner: &[f64; 14]| -> Result<(f64, f64), Error> {
+            let mass = owner[2];
+            let h = owner[3];
+            if !(mass > 0. && h > 0.) {
+                return Err(Error::Unsupported("resolved litter interval material"));
+            }
+            let liquid = if h >= LF * mass { mass } else { h / LF };
+            Ok((liquid, mass - liquid))
+        };
+        let (wa, ia) = phases(a)?;
+        let (wb, ib) = phases(b)?;
+        let mass = [
+            b[0] - a[0] - q[14] + q[15],
+            b[2] - a[2] - q[16] + q[17] - q[18] + q[19],
+            wb - wa - q[16] + q[17] - q[41] + q[42],
+            ib - ia - q[18] + q[19] + q[41] - q[42],
+        ];
+        if mass.iter().any(|v| !v.is_finite() || v.abs() > 1e-9) {
+            return Err(Error::Conservation("resolved litter interval mass"));
+        }
+        let snow_h = b[1] - a[1] - self.snow_shortwave_j_m2 - q[26] - q[28] - q[20] + q[21] - q[30];
+        let litter_h = b[3] - a[3] - self.litter_shortwave_j_m2 - q[27] - q[29] - q[22] + q[23]
+            - q[24]
+            + q[25]
+            + q[30]
+            + q[31];
+        let heat_ok = |v: f64| v.is_finite() && v.abs() <= 1e-6;
+        if !heat_ok(snow_h) || !heat_ok(litter_h) {
+            return Err(Error::Conservation("resolved litter interval energy"));
+        }
+        let mut whole_delta = b[1] - a[1] + b[3] - a[3];
+        for i in 0..10 {
+            let delta = b[4 + i] - a[4 + i];
+            let out = if i == 9 { 0. } else { q[32 + i] };
+            if !heat_ok(delta - q[31 + i] + out) {
+                return Err(Error::Conservation("resolved litter interval soil"));
+            }
+            whole_delta += delta;
+        }
+        if !heat_ok(
+            whole_delta
+                - self.snow_shortwave_j_m2
+                - self.litter_shortwave_j_m2
+                - q[26]
+                - q[27]
+                - q[28]
+                - q[29]
+                - q[20]
+                + q[21]
+                - q[22]
+                + q[23]
+                - q[24]
+                + q[25],
+        ) {
+            return Err(Error::Conservation("resolved litter interval column"));
+        }
+        Ok(())
+    }
+}
+
+impl Clock<'_> {
+    fn litter_chart_eligible(&self, segment: Segment) -> bool {
+        let l = &self.owner.state.litter;
+        matches!(
+            segment,
+            Segment::Cold {
+                optics: Optics::GenericCold,
+                ..
+            }
+        ) && self.initial_heat < 0.
+            && self.interval.duration_s.to_bits() == 1800_f64.to_bits()
+            && l.total_water.as_kg_m2() > 0.
+            && l.total_water.as_kg_m2() < 1000. * 0.12 * self.owner.parameters.litter_depth_m
+            && l.ice.as_kg_m2() == 0.
+            && l.enthalpy.as_j_m2() > LF * l.total_water.as_kg_m2()
+            && matches!(
+                l.capacity_state,
+                super::super::NativeGroundCapacityState::Free
+            )
+            && self.interval.forcing.rain_kg_m2_s == 0.
+            && self.interval.forcing.ground_snow_kg_m2 == 0.
+            && self.prepared.is_some()
+            && self.solar_prepared.is_some()
+    }
+
+    fn litter_warm_suspicion(&self, y: &Ledger) -> Result<bool, Error> {
+        let l = &self.owner.state.litter;
+        let [_, _, drain, incoming, outgoing] = y.water;
+        // Identical to the inherited ground reconstruction, including parentheses.
+        let total = l.total_water.as_kg_m2() + drain + incoming - outgoing;
+        let h = l.enthalpy.as_j_m2() + y.litter.iter().sum::<f64>() + LF * drain
+            - y.contact
+            - y.faces[0];
+        if !(total.is_finite() && h.is_finite()) {
+            return Err(Error::Numerical("resolved litter stage state"));
+        }
+        if !(total > 0. && total < 1000. * 0.12 * self.owner.parameters.litter_depth_m) {
+            return Err(Error::Unsupported("resolved litter water"));
+        }
+        if h <= LF * total {
+            return Ok(true);
+        }
+        let (temperature, _, ice) = litter_inverse(h, total, 0., &self.owner.parameters)?;
+        Ok(temperature <= TF || ice != 0.)
+    }
+
+    #[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+    fn controller_probe(
+        &self,
+        left: &Ledger,
+        segment: Segment,
+        mode: Option<LitterController>,
+        x: f64,
+        dx: f64,
+        result: &mut Ledger,
+    ) -> Result<Option<std::ops::ControlFlow<StageBoundary>>, Error> {
+        let Some(mode) = mode else {
+            let status = self.rk4(left, segment, x, dx, result)?;
+            if matches!(status, Some(std::ops::ControlFlow::Continue(())))
+                && self.litter_chart_eligible(segment)
+                && self.litter_warm_suspicion(&left.add(*result, 1.))?
+            {
+                return Ok(Some(std::ops::ControlFlow::Break(
+                    StageBoundary::LitterWarm,
+                )));
+            }
+            return Ok(status);
+        };
+        if !(dx > 0. && x + dx / 2. > x) {
+            return Err(Error::Numerical("resolved coordinate support"));
+        }
+        let status = Self::rk4_tableau(left, x, dx, result, |y, u, rates| {
+            self.controller_phase_stage(y, segment, mode, u, rates)
+        })?;
+        if !matches!(status, Some(std::ops::ControlFlow::Continue(()))) {
+            return Ok(status);
+        }
+        let candidate = left.add(*result, 1.);
+        let mut ignored = Ledger::default();
+        match self.controller_phase_stage(&candidate, segment, mode, x + dx, &mut ignored)? {
+            std::ops::ControlFlow::Break(b) => Ok(Some(std::ops::ControlFlow::Break(b))),
+            std::ops::ControlFlow::Continue(_) => Ok(status),
+        }
+    }
+
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    #[allow(clippy::large_types_passed_by_value)] // Immutable value snapshots keep rejected probes isolated.
+    fn controller_phase_stage(
+        &self,
+        y: &Ledger,
+        segment: Segment,
+        mode: LitterController,
+        x: f64,
+        rates: &mut Ledger,
+    ) -> Result<std::ops::ControlFlow<StageBoundary, f64>, Error> {
+        let mass = litter_phase_mass(&self.owner.state, *y);
+        let hp = litter_phase_physical_enthalpy(&self.owner.state, *y);
+        if !(mass.is_finite() && hp.is_finite() && y.seconds.is_finite()) {
+            return Err(Error::Numerical("resolved litter stage state"));
+        }
+        if y.seconds > mode.stop_s || y.seconds > self.interval.duration_s {
+            return Ok(std::ops::ControlFlow::Break(StageBoundary::ClockSupport));
+        }
+        let hs = self.initial_heat + y.heat();
+        let snow = y.ice(self.initial_ice);
+        if !(hs.is_finite() && snow.is_finite()) {
+            return Err(Error::Numerical("resolved litter snow stage"));
+        }
+        if hs >= 0. || snow / self.fraction <= 1. {
+            return Err(Error::Unsupported("resolved litter competing boundary"));
+        }
+        let tag = match mode.frame {
+            LitterFrame::WarmTime => {
+                if hp <= LF * mass {
+                    return Ok(std::ops::ControlFlow::Break(StageBoundary::LitterWarm));
+                }
+                LitterPhaseTag::WarmInterior
+            }
+            LitterFrame::WarmChart { .. } => {
+                if !(0. ..=1.).contains(&x) {
+                    return Err(Error::Numerical("resolved litter chart support"));
+                }
+                if x == 1. {
+                    LitterPhaseTag::IncomingWarmEndpoint
+                } else {
+                    LitterPhaseTag::WarmInterior
+                }
+            }
+            LitterFrame::PlateauTime { .. } => {
+                if mode
+                    .event
+                    .is_some_and(|e| x == e.seconds / 1800. && y.seconds == e.seconds)
+                {
+                    LitterPhaseTag::OutgoingPlateauStart
+                } else {
+                    LitterPhaseTag::PlateauInterior
+                }
+            }
+        };
+        self.litter_phase_stage(y, segment, mode.frame, tag, x, rates)
+    }
+}
+
+impl Clock<'_> {
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    fn phase_owner_closure(&self, y: &Ledger, frame: LitterFrame, x: f64) -> Result<(), Error> {
+        let total = litter_phase_mass(&self.owner.state, *y);
+        let physical_h = litter_phase_physical_enthalpy(&self.owner.state, *y);
+        let (h, tag) = match frame {
+            LitterFrame::WarmTime => (physical_h, LitterPhaseTag::WarmInterior),
+            LitterFrame::WarmChart { g_anchor: _ } if x == 1. => {
+                (LF * total, LitterPhaseTag::IncomingWarmEndpoint)
+            }
+            LitterFrame::WarmChart { g_anchor } => (
+                LF * total + g_anchor * (1. - x),
+                LitterPhaseTag::WarmInterior,
+            ),
+            LitterFrame::PlateauTime { enthalpy_offset } => (
+                physical_h + enthalpy_offset,
+                LitterPhaseTag::PlateauInterior,
+            ),
+        };
+        let state = self.ground_with_litter_phase(y, Some((total, h)), Some(tag))?;
+        let heat_ok = |value: f64| value.is_finite() && value.abs() <= 1e-6;
+        let mass_ok = |value: f64| value.is_finite() && value.abs() <= 1e-9;
+        let initial = &self.owner.state;
+        let liquid_delta = state.litter.liquid.as_kg_m2() - initial.litter.liquid.as_kg_m2();
+        let ice_delta = state.litter.ice.as_kg_m2() - initial.litter.ice.as_kg_m2();
+        let snow_mass = y.ice(self.initial_ice) - self.initial_ice;
+        let snow_h = self.initial_heat + y.heat();
+        let phase_event = matches!(tag, LitterPhaseTag::IncomingWarmEndpoint);
+        if !mass_ok(
+            state.litter.total_water.as_kg_m2()
+                - initial.litter.total_water.as_kg_m2()
+                - litter_phase_net_mass(*y),
+        ) || !mass_ok(
+            liquid_delta - (y.water[3] - y.water[4] + y.water[2] + y.litter_melt - y.litter_freeze),
+        ) || !mass_ok(
+            ice_delta
+                - (y.litter_ice_vapor_in - y.litter_ice_vapor_out - y.litter_melt
+                    + y.litter_freeze),
+        ) || !heat_ok(
+            state.litter.enthalpy.as_j_m2()
+                - initial.litter.enthalpy.as_j_m2()
+                - (litter_phase_power(*y) + LF * y.water[2]),
+        ) || !mass_ok(snow_mass - (y.frost - y.sublimation + y.water[1] - y.water[2]))
+            || !heat_ok(
+                snow_h - self.initial_heat - y.snow[0] - y.snow[1] - y.snow[2] - y.vapor_in
+                    + y.vapor_out
+                    - y.contact,
+            )
+            || (phase_event && (y.litter_melt != 0. || y.litter_freeze != 0.))
+        {
+            return Err(Error::Conservation("resolved litter owner closure"));
+        }
+        for (index, (before, after)) in initial.soil.iter().zip(&state.soil).enumerate() {
+            let outgoing = if index == 9 { 0. } else { y.faces[index + 1] };
+            if !heat_ok(
+                after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2() - y.faces[index] + outgoing,
+            ) {
+                return Err(Error::Conservation("resolved litter owner closure"));
+            }
+        }
+        Ok(())
+    }
+
     fn integrate_outcome(
         &self,
         segment: Segment,
         start: &Ledger,
         counts: &mut Counts,
     ) -> Result<IntegrateOutcome, Error> {
+        if !self.litter_chart_eligible(segment) {
+            return self.integrate_outcome_controlled(segment, start, counts, None);
+        }
+        let mut context = LitterController {
+            frame: LitterFrame::WarmTime,
+            chart_entered: false,
+            enter_on_suspicion: true,
+            event: None,
+            event_h: None,
+            stop_s: self.interval.duration_s,
+            observation_after_event_s: None,
+        };
+        let outcome =
+            self.integrate_outcome_controlled(segment, start, counts, Some(&mut context))?;
+        if context.chart_entered {
+            let IntegrateOutcome::Complete(end) = outcome else {
+                return Err(Error::Unsupported("resolved litter competing boundary"));
+            };
+            self.litter_phase_result(end, context)?
+                .reject_publication()?;
+        }
+        Ok(outcome)
+    }
+
+    #[allow(clippy::float_cmp)] // Canonical owned endpoints and custody identities require exact equality.
+    #[allow(clippy::too_many_lines)] // Keep the atomic stage/controller or complete frozen witness together.
+    fn integrate_outcome_controlled(
+        &self,
+        segment: Segment,
+        start: &Ledger,
+        counts: &mut Counts,
+        mut litter: Option<&mut LitterController>,
+    ) -> Result<IntegrateOutcome, Error> {
         let mut start = *start;
-        let mut x = 0.;
-        let mut dx = if matches!(segment, Segment::Cold { .. }) {
+        let mut x = if litter.is_some() {
+            start.seconds / 1800.
+        } else {
+            0.
+        };
+        let mut dx: f64 = if matches!(segment, Segment::Cold { .. }) {
             1. / 64.
         } else {
             1. / 32.
         };
-        let mut streak = 0;
-        while x < 1. {
-            if x + dx / 2. <= x {
-                return Err(Error::Numerical("resolved coordinate support"));
-            }
-            let mut coarse_rates = Ledger::default();
-            let coarse = match self.rk4(&start, segment, x, dx, &mut coarse_rates)? {
-                Some(std::ops::ControlFlow::Continue(())) => Some(coarse_rates),
-                Some(std::ops::ControlFlow::Break(boundary)) => {
-                    return Ok(match boundary {
-                        StageBoundary::ColdCrossing => IntegrateOutcome::ColdCrossing(start),
-                        StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
-                    });
-                }
-                None => None,
+        let mut streak = 0_usize;
+        loop {
+            let mut mode = litter.as_deref().copied().filter(|m| !m.enter_on_suspicion);
+            let end = match mode {
+                Some(LitterController {
+                    frame: LitterFrame::WarmChart { .. },
+                    ..
+                })
+                | None => 1.,
+                Some(m) => m.stop_s / 1800.,
             };
-            let mut first_rates = Ledger::default();
-            let first = match self.rk4(&start, segment, x, dx / 2., &mut first_rates)? {
-                Some(std::ops::ControlFlow::Continue(())) => Some(first_rates),
-                Some(std::ops::ControlFlow::Break(boundary)) => {
-                    return Ok(match boundary {
-                        StageBoundary::ColdCrossing => IntegrateOutcome::ColdCrossing(start),
-                        StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
-                    });
-                }
-                None => None,
-            };
-            let last = match first {
-                Some(first) => {
-                    let mut last_rates = Ledger::default();
-                    match self.rk4(
-                        &start.add(first, 1.),
-                        segment,
-                        x + dx / 2.,
-                        dx / 2.,
-                        &mut last_rates,
-                    )? {
-                        Some(std::ops::ControlFlow::Continue(())) => Some(last_rates),
-                        Some(std::ops::ControlFlow::Break(boundary)) => {
-                            return Ok(match boundary {
-                                StageBoundary::ColdCrossing => {
-                                    IntegrateOutcome::ColdCrossing(start)
-                                }
-                                StageBoundary::Suspension => IntegrateOutcome::Suspension(start),
-                            });
-                        }
-                        None => None,
+            if x >= end {
+                if let Some(m) = mode {
+                    if m.event.is_none() && m.chart_entered {
+                        return Err(Error::Unsupported("resolved litter event not reached"));
                     }
                 }
-                None => None,
+                return Ok(IntegrateOutcome::Complete(start));
+            }
+            dx = dx.min(end - x);
+            if !(dx > 0. && x + dx / 2. > x) {
+                return Err(Error::Numerical("resolved coordinate support"));
+            }
+
+            // Preserve the old coarse/first/last evaluation order, including
+            // the independent first-half probe when coarse hit a cap.
+            let (coarse, first, last, boundary) = 'pair: {
+                macro_rules! probe {
+                    ($left:expr, $px:expr, $width:expr) => {{
+                        let mut inc = Ledger::default();
+                        match self.controller_probe($left, segment, mode, $px, $width, &mut inc)? {
+                            Some(std::ops::ControlFlow::Continue(())) => Some(inc),
+                            Some(std::ops::ControlFlow::Break(b)) => {
+                                break 'pair (None, None, None, Some(b));
+                            }
+                            None => None,
+                        }
+                    }};
+                }
+                let coarse = probe!(&start, x, dx);
+                let first = probe!(&start, x, dx / 2.);
+                let last = if let Some(first) = first {
+                    probe!(&start.add(first, 1.), x + dx / 2., dx / 2.)
+                } else {
+                    None
+                };
+                (coarse, first, last, None)
             };
-            if let Some(coarse) = coarse
-                && let Some(first) = first
-                && let Some(last) = last
-                && let fine = first.add(last, 1.)
-                && fine.agrees(coarse, dx)
-                && (!fine.crosses() || fine.seconds <= 5e-7)
-            {
+
+            if let Some(boundary) = boundary {
+                if matches!(boundary, StageBoundary::LitterWarm)
+                    && mode.is_none()
+                    && let Some(context) = litter.as_deref_mut()
+                    && context.enter_on_suspicion
+                {
+                    context.enter_on_suspicion = false;
+                    mode = Some(*context);
+                }
+                if mode.is_none() {
+                    return match boundary {
+                        StageBoundary::ColdCrossing => Ok(IntegrateOutcome::ColdCrossing(start)),
+                        StageBoundary::Suspension => Ok(IntegrateOutcome::Suspension(start)),
+                        _ => Err(Error::Unsupported("litter boundary outside component")),
+                    };
+                }
+                // Every discarded phase proposal charges the same streak.
+                counts.rejected += 1;
+                streak += 1;
+                if streak > 64 {
+                    return Err(Error::Numerical("resolved refinement"));
+                }
+                match (boundary, mode.map(|m| m.frame)) {
+                    (StageBoundary::LitterWarm, Some(LitterFrame::WarmTime)) => {
+                        let accepted = self.ground(&start, false)?;
+                        let mass = accepted.litter.total_water.as_kg_m2();
+                        let h = accepted.litter.enthalpy.as_j_m2();
+                        let g = h - LF * mass;
+                        if !(g.is_finite() && g > 0.) {
+                            return Err(Error::Unsupported("resolved litter warm anchor"));
+                        }
+                        let mut r = Ledger::default();
+                        let outcome = self.litter_phase_stage(
+                            &start,
+                            segment,
+                            LitterFrame::WarmTime,
+                            LitterPhaseTag::WarmInterior,
+                            x,
+                            &mut r,
+                        )?;
+                        if !(matches!(outcome, std::ops::ControlFlow::Continue(_))
+                            && r.seconds > 0.
+                            && r.seconds.is_finite())
+                        {
+                            return Err(Error::Unsupported("resolved litter anchor support"));
+                        }
+                        let dg =
+                            (litter_phase_power(r) - LF * litter_phase_net_mass(r)) / r.seconds;
+                        if !(dg.is_finite() && dg < 0.) {
+                            return Err(Error::Unsupported("resolved litter directed event"));
+                        }
+                        if let Some(m) = litter.as_deref_mut() {
+                            m.frame = LitterFrame::WarmChart { g_anchor: g };
+                            m.chart_entered = true;
+                        }
+                        x = 0.;
+                        dx = (dx / 2.).min(1.);
+                        continue;
+                    }
+                    _ => return Err(Error::Unsupported("resolved litter competing boundary")),
+                }
+            }
+
+            let pair = match (coarse, first, last) {
+                (Some(c), Some(a), Some(b)) => Some((c, a.add(b, 1.))),
+                _ => None,
+            };
+            let mut accepted_pair = None;
+            if let Some((coarse, fine)) = pair {
+                let w = if mode.is_some() {
+                    dx.min(coarse.seconds / 1800.).min(fine.seconds / 1800.)
+                } else {
+                    dx
+                };
+                let agrees = match mode {
+                    Some(m) => litter_phase_agrees(
+                        fine,
+                        coarse,
+                        m.frame,
+                        match m.frame {
+                            LitterFrame::WarmChart { g_anchor } => g_anchor,
+                            _ => 0.,
+                        },
+                        dx,
+                        w,
+                    ),
+                    None => fine.agrees(coarse, dx),
+                };
+                if agrees && (!fine.crosses() || fine.seconds <= 5e-7) {
+                    accepted_pair = Some((coarse, fine, w));
+                }
+            }
+            if let Some((coarse, fine, w)) = accepted_pair {
                 if fine.seconds < 1e-9 || !fine.seconds.is_finite() {
                     return Err(Error::Numerical("resolved time support"));
                 }
-                let historical_vapor_guard = Self::historical_vapor_guard(segment);
-                if historical_vapor_guard && fine.crosses() {
+                let candidate = start.add(fine, 1.);
+                if let Some(m) = mode {
+                    self.phase_owner_closure(&candidate, m.frame, x + dx)?;
+                }
+                let historical = Self::historical_vapor_guard(segment);
+                if historical && fine.crosses() {
                     if counts.reversal_s.is_some() || start.frost > 0. {
                         return Err(Error::Unsupported("multiple cold vapor reversals"));
                     }
                     counts.reversal_s = Some(start.seconds + fine.seconds / 2.);
                 }
-                if historical_vapor_guard && start.frost > 0. && fine.sublimation > 0. {
+                if historical && start.frost > 0. && fine.sublimation > 0. {
                     return Err(Error::Unsupported("reverse frost trajectory"));
                 }
-                start = start.add(fine, 1.);
+                let grow = streak == 0
+                    && match mode {
+                        Some(m) => litter_phase_agrees(
+                            fine,
+                            coarse,
+                            m.frame,
+                            match m.frame {
+                                LitterFrame::WarmChart { g_anchor } => g_anchor,
+                                _ => 0.,
+                            },
+                            dx,
+                            w / 32.,
+                        ),
+                        None => fine.agrees(coarse, dx / 32.),
+                    };
+                start = candidate;
                 x += dx;
                 counts.accepted += 1;
                 #[cfg(test)]
@@ -1752,13 +2822,68 @@ impl Clock<'_> {
                     segment,
                     self.interval.start_time_s,
                     true,
-                    dx * self.interval.duration_s,
+                    if mode.is_some() {
+                        fine.seconds
+                    } else {
+                        dx * self.interval.duration_s
+                    },
                 );
-                if streak == 0 && fine.agrees(coarse, dx / 32.) {
+                if grow {
                     dx *= 2.;
                 }
-                dx = dx.min(1. - x);
                 streak = 0;
+
+                if let Some(m) = mode {
+                    if matches!(m.frame, LitterFrame::WarmChart { .. }) && x == 1. {
+                        let mass = litter_phase_mass(&self.owner.state, start);
+                        let h_event = LF * mass;
+                        let offset =
+                            h_event - litter_phase_physical_enthalpy(&self.owner.state, start);
+                        let stop = match m.observation_after_event_s {
+                            Some(post) => start.seconds + post,
+                            None => self.interval.duration_s,
+                        };
+                        if !(stop.is_finite()
+                            && stop >= start.seconds
+                            && stop <= self.interval.duration_s)
+                        {
+                            return Err(Error::Unsupported("resolved litter observation horizon"));
+                        }
+                        let next = LitterFrame::PlateauTime {
+                            enthalpy_offset: offset,
+                        };
+                        if stop > start.seconds {
+                            let mut r = Ledger::default();
+                            let outgoing = self.litter_phase_stage(
+                                &start,
+                                segment,
+                                next,
+                                LitterPhaseTag::OutgoingPlateauStart,
+                                start.seconds / 1800.,
+                                &mut r,
+                            )?;
+                            if !(matches!(outgoing, std::ops::ControlFlow::Continue(_))
+                                && r.seconds.is_finite()
+                                && r.seconds > 0.)
+                            {
+                                return Err(Error::Unsupported("resolved litter outgoing plateau"));
+                            }
+                            let dg_out =
+                                (litter_phase_power(r) - LF * litter_phase_net_mass(r)) / r.seconds;
+                            if !(dg_out.is_finite() && dg_out < 0.) {
+                                return Err(Error::Unsupported("resolved litter outgoing plateau"));
+                            }
+                        }
+                        if let Some(c) = litter.as_deref_mut() {
+                            c.event = Some(start);
+                            c.event_h = Some(h_event);
+                            c.frame = next;
+                            c.stop_s = stop;
+                        }
+                        x = start.seconds / 1800.;
+                        dx = (fine.seconds / 1800.) * if grow { 2. } else { 1. };
+                    }
+                }
             } else {
                 streak += 1;
                 counts.rejected += 1;
@@ -1775,7 +2900,6 @@ impl Clock<'_> {
                 dx /= 2.;
             }
         }
-        Ok(IntegrateOutcome::Complete(start))
     }
 }
 
@@ -3694,6 +4818,798 @@ mod tests {
             trace: false,
         };
         (owner, interval, snow, f)
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // Keep the atomic stage/controller or complete frozen witness together.
+    fn phase56_dc_actual_stages_match_all_frozen_operands() {
+        // Frozen revision-56 D vector: an interior plateau state.  This is
+        // not an ordinary-run seed; it proves the actual stage reaches
+        // `stage_rates` before the caller is held from publication.
+        let reference = frozen_json(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261223-native-release-domain-qualification-001/artifacts/reference-phase-v6/result.json"
+        ));
+        let manifest = &reference["manifest"];
+        assert_eq!(
+            manifest["thermal"]["sha256"].as_str(),
+            Some("a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"),
+            "frozen reference thermal identity"
+        );
+        let (raw_v1_id, raw_v1_sha, _, _, _, _) =
+            crate::native_ground::resolved::embedded_asset_identities();
+        assert_eq!(raw_v1_id, "OPENWEPP_COLD_RAW_BASIS_V1");
+        assert_eq!(
+            raw_v1_sha, "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+            "production raw optics V1 identity"
+        );
+        let parameters = &manifest["parameters"];
+        let parameters = NativeGroundParameters {
+            litter_depth_m: frozen_f64(parameters, &["litter_depth_m"]),
+            litter_dry_density_kg_m3: frozen_f64(parameters, &["litter_dry_density_kg_m3"]),
+            litter_specific_heat_j_kg_k: frozen_f64(parameters, &["litter_specific_heat_j_kg_k"]),
+            soil_depth_m: frozen_f64s(parameters, &["soil_depth_m"]),
+            soil_porosity: frozen_f64s(parameters, &["soil_porosity"]),
+            soil_solid_heat_capacity_j_m3_k: frozen_f64s(
+                parameters,
+                &["soil_solid_heat_capacity_j_m3_k"],
+            ),
+            soil_suction_m: frozen_f64s(parameters, &["soil_suction_m"]),
+            soil_b: frozen_f64s(parameters, &["soil_b"]),
+            soil_solid_k_w_m_k: frozen_f64s(parameters, &["soil_solid_k_w_m_k"]),
+            soil_dry_k_w_m_k: frozen_f64s(parameters, &["soil_dry_k_w_m_k"]),
+        };
+        let seed = frozen_f64s(manifest, &["candidate", "initial_state"]);
+        let water = frozen_f64s(manifest, &["candidate", "soil_water_kg_m2"]);
+        let state = project_native_ground_seed(
+            &parameters,
+            &NativeGroundSeed {
+                litter_enthalpy: AreaEnergy::try_new(seed[3]).expect("v6 litter H"),
+                litter_raw_liquid: AreaMass::try_new(1.8).expect("v6 litter M"),
+                litter_raw_ice: AreaMass::try_new(0.).expect("v6 litter I"),
+                soil_total_water: water
+                    .iter()
+                    .copied()
+                    .map(|value| AreaMass::try_new(value).expect("v6 soil M"))
+                    .collect(),
+                soil_enthalpy: seed[4..14]
+                    .iter()
+                    .copied()
+                    .map(|value| AreaEnergy::try_new(value).expect("v6 soil H"))
+                    .collect(),
+            },
+        )
+        .expect("v6 seed");
+        let mut owner = NativeGroundConsumer::new(parameters, state).expect("v6 owner");
+        let (_, mut interval, _, _) = generic_cold_fixture();
+        let f = frozen_f64(manifest, &["candidate", "cover"]);
+        assert_eq!(f.to_bits(), 0.04_f64.to_bits(), "frozen v6 cover");
+        let request = &manifest["request"];
+        interval.interval.interval_id = request["interval_id"].as_u64().expect("v6 interval");
+        interval.interval.provider_id = request["boundary"]["provider_id"]
+            .as_str()
+            .expect("v6 provider")
+            .into();
+        interval.interval.area_id = request["boundary"]["area_id"]
+            .as_str()
+            .expect("v6 area")
+            .into();
+        interval.start_time_s = request["start_epoch_s"].as_f64().expect("v6 start");
+        interval.boundary.provider_id = interval.interval.provider_id.clone();
+        interval.boundary.area_id = interval.interval.area_id.clone();
+        owner.state.litter.total_water = AreaMass::try_new(1.8).expect("D M");
+        owner.state.litter.liquid = AreaMass::try_new(0.9).expect("D W");
+        owner.state.litter.ice = AreaMass::try_new(0.9).expect("D I");
+        owner.state.litter.enthalpy = AreaEnergy::try_new(LF * 0.9).expect("D H");
+        owner.state.litter.temperature = TemperatureKelvin::try_new(TF).expect("D Tf");
+        owner.state.litter.capacity_state = NativeGroundCapacityState::Free;
+        interval.duration_s = 1800.;
+        interval.forcing.boundary_temperature = TemperatureKelvin::try_new(269.).expect("D air");
+        interval.forcing.specific_humidity_kg_kg = 0.;
+        interval.forcing.lw_down_w_m2 = 200.;
+        interval.forcing.sw_direct_vis_w_m2 = 0.;
+        interval.forcing.sw_diffuse_vis_w_m2 = 0.;
+        interval.forcing.sw_direct_nir_w_m2 = 0.;
+        interval.forcing.sw_diffuse_nir_w_m2 = 0.;
+        interval.boundary.pressure_pa = 81_881.056_250_000_01;
+        interval.boundary.wind_m_s = 7.853_725_230_742_415;
+        let prepared = crate::ColdThermalPrepared::from_actual_longwave(
+            ColdRawBasis::embedded().expect("D raw basis"),
+            f,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("D prepared longwave");
+        let solar = generic_cold_solar(f);
+        let stage_reference = frozen_json(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261223-native-release-domain-qualification-001/artifacts/reference-phase-stage-v1/result.json"
+        ));
+        for name in ["D", "C"] {
+            let vector = &stage_reference["vectors"][name];
+            interval.forcing.boundary_temperature =
+                TemperatureKelvin::try_new(vector["air_k"].as_f64().expect("air")).expect("air T");
+            interval.forcing.specific_humidity_kg_kg = vector["specific_humidity_kg_kg"]
+                .as_f64()
+                .expect("humidity");
+            let clock = Clock {
+                owner: &owner,
+                interval: &interval,
+                fraction: f,
+                initial_heat: 2100. * 0.24 * (270. - TF),
+                initial_ice: 0.24,
+                initial_age: 0.,
+                density_kg_m3: 100.,
+                prepared: Some(&prepared),
+                solar_prepared: Some(&solar),
+            };
+            let mut rates = Ledger::default();
+            let result = clock.stage_litter_phase(
+                &Ledger::default(),
+                Segment::Cold {
+                    optics: Optics::GenericCold,
+                    initial_age: 0.,
+                },
+                super::LitterBranch::Plateau,
+                0.,
+                &mut rates,
+            );
+            assert!(
+                matches!(result, Ok(std::ops::ControlFlow::Continue(_))),
+                "actual D/C stage: {result:?}"
+            );
+            let mut owner_rate = [0.; 14];
+            owner_rate[0] = rates.water[0] + rates.water[1] - rates.water[2];
+            owner_rate[1] = rates.heat();
+            owner_rate[2] = super::litter_phase_net_mass(rates);
+            owner_rate[3] = super::litter_phase_power(rates);
+            for soil in 0..10 {
+                owner_rate[4 + soil] =
+                    rates.faces[soil] - if soil == 9 { 0. } else { rates.faces[soil + 1] };
+            }
+            let actual =
+                super::phase56_coordinates(owner_rate, rates).map(|value| value / rates.seconds);
+            let expected = vector["rates_per_second"].as_array().expect("43 rates");
+            assert_eq!(expected.len(), 43);
+            for (index, value) in actual.iter().enumerate() {
+                let scale = frozen_f64(&stage_reference, &["comparison", "dimensional_support_s"]);
+                let tolerance = if matches!(index, 0 | 2 | 14..=19 | 41 | 42) {
+                    1e-9
+                } else {
+                    1e-6
+                };
+                let expected = expected[index].as_f64().expect("rate");
+                assert!(
+                    (value - expected).abs() * scale <= tolerance,
+                    "stage coordinate {index}"
+                );
+                if expected.to_bits() == 0_f64.to_bits() {
+                    assert_eq!(
+                        value.to_bits(),
+                        0_f64.to_bits(),
+                        "zero stage coordinate {index}"
+                    );
+                }
+                if expected > 0. {
+                    assert!(*value > 0., "positive stage coordinate {index}");
+                }
+                if expected < 0. {
+                    assert!(*value < 0., "negative stage coordinate {index}");
+                }
+            }
+            let fields: [fn(&mut Ledger) -> &mut f64; 6] = [
+                |q| &mut q.litter_ice_vapor_in,
+                |q| &mut q.litter_ice_vapor_out,
+                |q| &mut q.litter_ice_vapor_in_energy,
+                |q| &mut q.litter_ice_vapor_out_energy,
+                |q| &mut q.litter_melt,
+                |q| &mut q.litter_freeze,
+            ];
+            for field in fields {
+                let mut original = rates;
+                let value = *field(&mut original);
+                if value > 0. {
+                    let mut omitted = rates;
+                    *field(&mut omitted) = 0.;
+                    assert!(!rates.agrees(omitted, 1.), "omitted active phase operand");
+                    let mut half = Ledger::default().add(rates, 0.5);
+                    assert_eq!(
+                        field(&mut half).to_bits(),
+                        (value * 0.5).to_bits(),
+                        "tableau addition carries phase operand"
+                    );
+                }
+            }
+            let mut swapped = rates;
+            std::mem::swap(
+                &mut swapped.litter_ice_vapor_in,
+                &mut swapped.litter_ice_vapor_out,
+            );
+            std::mem::swap(
+                &mut swapped.litter_ice_vapor_in_energy,
+                &mut swapped.litter_ice_vapor_out_energy,
+            );
+            assert!(!rates.agrees(swapped, 1.), "ice vapor direction swap");
+            let donor = &vector["donor_energy_per_mass"];
+            if actual[19] > 0. {
+                assert_close(
+                    actual[25] / actual[19],
+                    donor["out"].as_f64().expect("out donor"),
+                );
+            }
+            if actual[18] > 0. {
+                assert_close(
+                    actual[24] / actual[18],
+                    donor["in"].as_f64().expect("in donor"),
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // Keep the atomic stage/controller or complete frozen witness together.
+    fn phase56_v6_warm_to_plateau_component_matches_both_arms_through_post_event_history() {
+        // This is deliberately a private-component test.  It freezes the v6
+        // component input and asks for accepted history, rather than using an
+        // old public outcome (which has no custody for this phase history).
+        let reference = frozen_json(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261223-native-release-domain-qualification-001/artifacts/reference-phase-v6/result.json"
+        ));
+        let manifest = &reference["manifest"];
+        assert_eq!(
+            manifest["thermal"]["sha256"]
+                .as_str()
+                .expect("reference thermal identity"),
+            "a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712"
+        );
+        let (basis_id, basis_sha, _, _, _, _) =
+            super::super::raw_optics::embedded_asset_identities();
+        assert_eq!(basis_id, "OPENWEPP_COLD_RAW_BASIS_V1");
+        assert_eq!(
+            basis_sha,
+            "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+        );
+
+        let parameters = &manifest["parameters"];
+        let parameters = NativeGroundParameters {
+            litter_depth_m: frozen_f64(parameters, &["litter_depth_m"]),
+            litter_dry_density_kg_m3: frozen_f64(parameters, &["litter_dry_density_kg_m3"]),
+            litter_specific_heat_j_kg_k: frozen_f64(parameters, &["litter_specific_heat_j_kg_k"]),
+            soil_depth_m: frozen_f64s(parameters, &["soil_depth_m"]),
+            soil_porosity: frozen_f64s(parameters, &["soil_porosity"]),
+            soil_solid_heat_capacity_j_m3_k: frozen_f64s(
+                parameters,
+                &["soil_solid_heat_capacity_j_m3_k"],
+            ),
+            soil_suction_m: frozen_f64s(parameters, &["soil_suction_m"]),
+            soil_b: frozen_f64s(parameters, &["soil_b"]),
+            soil_solid_k_w_m_k: frozen_f64s(parameters, &["soil_solid_k_w_m_k"]),
+            soil_dry_k_w_m_k: frozen_f64s(parameters, &["soil_dry_k_w_m_k"]),
+        };
+        let seed = frozen_f64s(manifest, &["candidate", "initial_state"]);
+        let water = frozen_f64s(manifest, &["candidate", "soil_water_kg_m2"]);
+        let state = project_native_ground_seed(
+            &parameters,
+            &NativeGroundSeed {
+                litter_enthalpy: AreaEnergy::try_new(seed[3]).expect("v6 litter H"),
+                litter_raw_liquid: AreaMass::try_new(1.8).expect("v6 litter M"),
+                litter_raw_ice: AreaMass::try_new(0.).expect("v6 litter I"),
+                soil_total_water: water
+                    .iter()
+                    .copied()
+                    .map(|value| AreaMass::try_new(value).expect("v6 soil M"))
+                    .collect(),
+                soil_enthalpy: seed[4..14]
+                    .iter()
+                    .copied()
+                    .map(|value| AreaEnergy::try_new(value).expect("v6 soil H"))
+                    .collect(),
+            },
+        )
+        .expect("v6 warm seed");
+        let owner = NativeGroundConsumer::new(parameters, state).expect("v6 warm owner");
+        let (_, mut interval, mut snow, _) = generic_cold_fixture();
+        let f = 0.04;
+        let request = &manifest["request"];
+        interval.interval.interval_id = request["interval_id"].as_u64().expect("v6 interval");
+        interval.interval.provider_id = request["boundary"]["provider_id"]
+            .as_str()
+            .expect("v6 provider")
+            .into();
+        interval.interval.area_id = request["boundary"]["area_id"]
+            .as_str()
+            .expect("v6 area")
+            .into();
+        interval.start_time_s = request["start_epoch_s"].as_f64().expect("v6 start");
+        interval.boundary.provider_id = interval.interval.provider_id.clone();
+        interval.boundary.area_id = interval.interval.area_id.clone();
+        interval.duration_s = frozen_f64(manifest, &["clock_duration_s"]);
+        let forcing = &request["forcing"];
+        interval.forcing.boundary_temperature =
+            TemperatureKelvin::try_new(frozen_f64(forcing, &["boundary_temperature_k"]))
+                .expect("v6 air");
+        interval.forcing.specific_humidity_kg_kg =
+            frozen_f64(forcing, &["specific_humidity_kg_kg"]);
+        interval.forcing.lw_down_w_m2 = frozen_f64(forcing, &["lw_down_w_m2"]);
+        interval.forcing.sw_direct_vis_w_m2 = frozen_f64(forcing, &["sw_direct_vis_w_m2"]);
+        interval.forcing.sw_diffuse_vis_w_m2 = frozen_f64(forcing, &["sw_diffuse_vis_w_m2"]);
+        interval.forcing.sw_direct_nir_w_m2 = frozen_f64(forcing, &["sw_direct_nir_w_m2"]);
+        interval.forcing.sw_diffuse_nir_w_m2 = frozen_f64(forcing, &["sw_diffuse_nir_w_m2"]);
+        interval.forcing.rain_kg_m2_s = frozen_f64(forcing, &["rain_kg_m2_s"]);
+        interval.forcing.ground_snow_kg_m2 = frozen_f64(forcing, &["ground_snow_kg_m2"]);
+        let boundary = &request["boundary"];
+        interval.boundary.pressure_pa = frozen_f64(boundary, &["pressure_pa"]);
+        interval.boundary.wind_m_s = frozen_f64(boundary, &["wind_m_s"]);
+        interval.boundary.reference_height_m = frozen_f64(boundary, &["reference_height_m"]);
+        interval.boundary.displacement_m = frozen_f64(boundary, &["displacement_m"]);
+        interval.boundary.momentum_roughness_m = frozen_f64(boundary, &["momentum_roughness_m"]);
+        interval.boundary.ground_roughness_m = frozen_f64(boundary, &["ground_roughness_m"]);
+        interval.boundary.pai = frozen_f64(boundary, &["pai_1"]);
+        interval.boundary.vis_albedo = frozen_f64(boundary, &["vis_albedo_1"]);
+        interval.boundary.nir_albedo = frozen_f64(boundary, &["nir_albedo_1"]);
+        interval.boundary.emissivity = frozen_f64(boundary, &["emissivity_1"]);
+        interval.boundary.neutral = boundary["neutral"].as_bool().expect("v6 neutral");
+        snow.upper_mass =
+            AreaMass::try_new(frozen_f64(manifest, &["candidate", "snow_tile_mass_kg_m2"]))
+                .expect("v6 snow M");
+        let snow_t = frozen_f64(manifest, &["candidate", "snow_temperature_k"]);
+        snow.upper_enthalpy =
+            AreaEnergy::try_new(2100. * snow.upper_mass.as_kg_m2() * (snow_t - TF))
+                .expect("v6 snow H");
+        snow.layer.settle_day_count = 0.;
+        let prepared = crate::ColdThermalPrepared::from_actual_longwave(
+            ColdRawBasis::embedded().expect("v6 raw basis"),
+            f,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("v6 prepared longwave");
+        let solar = generic_cold_solar(f);
+        let clock = Clock {
+            owner: &owner,
+            interval: &interval,
+            fraction: f,
+            initial_heat: snow.upper_enthalpy.as_j_m2(),
+            initial_ice: snow.upper_mass.as_kg_m2(),
+            initial_age: 0.,
+            density_kg_m3: 100.,
+            prepared: Some(&prepared),
+            solar_prepared: Some(&solar),
+        };
+
+        // Proposed private result API: this evaluator owns the complete
+        // accepted component history and never constructs GenericColdOutcome.
+        let result = clock
+            .resolved_litter_phase_component(900.)
+            .expect("v6 accepted private component");
+
+        let mass_coordinate = |index| matches!(index, 0 | 2 | 14..=19 | 41 | 42);
+        let assert_endpoint = |actual: &[f64; 43], expected: &serde_json::Value, label: &str| {
+            let expected = expected.as_array().expect("frozen 43-coordinate endpoint");
+            assert_eq!(expected.len(), 43, "{label} reference layout");
+            for (index, value) in actual.iter().enumerate() {
+                let tolerance = if mass_coordinate(index) { 1e-9 } else { 1e-6 };
+                assert!(
+                    (*value - expected[index].as_f64().expect("frozen coordinate")).abs()
+                        <= tolerance,
+                    "{label} coordinate {index}"
+                );
+            }
+        };
+        macro_rules! assert_interval_closure {
+            ($interval:expr) => {{
+                let interval = $interval;
+                let start = &interval.start_owner;
+                let end = &interval.end_owner;
+                let ledger = &interval.ledger;
+                let close_mass = |left: f64, right: f64, label: &str| {
+                    assert!((left - right).abs() <= 1e-9, "{label}");
+                };
+                let close_energy = |left: f64, right: f64, label: &str| {
+                    assert!((left - right).abs() <= 1e-6, "{label}");
+                };
+                close_mass(end[0] - start[0], ledger[14] - ledger[15], "snow mass");
+                close_mass(
+                    end[2] - start[2],
+                    ledger[16] - ledger[17] + ledger[18] - ledger[19],
+                    "litter mass",
+                );
+                close_mass(
+                    end[2] - start[2] - (ledger[16] - ledger[17]),
+                    ledger[18] - ledger[19],
+                    "litter total vapor split",
+                );
+                let liquid = |mass: f64, enthalpy: f64| {
+                    assert!(mass > 0. && enthalpy > 0., "supported litter inventory");
+                    if enthalpy > LF * mass {
+                        mass
+                    } else {
+                        enthalpy / LF
+                    }
+                };
+                let start_liquid = liquid(start[2], start[3]);
+                let end_liquid = liquid(end[2], end[3]);
+                let start_ice = start[2] - start_liquid;
+                let end_ice = end[2] - end_liquid;
+                close_mass(
+                    end_liquid - start_liquid,
+                    ledger[16] - ledger[17] + ledger[41] - ledger[42],
+                    "litter liquid",
+                );
+                close_mass(
+                    end_ice - start_ice,
+                    ledger[18] - ledger[19] - ledger[41] + ledger[42],
+                    "litter ice",
+                );
+                close_energy(
+                    end[1] - start[1],
+                    ledger[26] + ledger[28] + ledger[20] - ledger[21] + ledger[30],
+                    "snow energy",
+                );
+                close_energy(
+                    end[3] - start[3],
+                    ledger[27] + ledger[29] + ledger[22] - ledger[23] + ledger[24]
+                        - ledger[25]
+                        - ledger[30]
+                        - ledger[31],
+                    "litter energy",
+                );
+                for soil in 0..10 {
+                    let outgoing = if soil == 9 { 0. } else { ledger[32 + soil] };
+                    close_energy(
+                        end[4 + soil] - start[4 + soil],
+                        ledger[31 + soil] - outgoing,
+                        "soil face closure",
+                    );
+                }
+                close_energy(
+                    (end[1] - start[1])
+                        + (end[3] - start[3])
+                        + (4..14).map(|soil| end[soil] - start[soil]).sum::<f64>(),
+                    ledger[20] - ledger[21] + ledger[22] - ledger[23] + ledger[24] - ledger[25]
+                        + ledger[26]
+                        + ledger[27]
+                        + ledger[28]
+                        + ledger[29],
+                    "whole column energy",
+                );
+                assert_eq!(
+                    interval.snow_shortwave_j_m2.to_bits(),
+                    0_f64.to_bits(),
+                    "zero snow SW"
+                );
+                assert_eq!(
+                    interval.litter_shortwave_j_m2.to_bits(),
+                    0_f64.to_bits(),
+                    "zero litter SW"
+                );
+            }};
+        }
+
+        for arm in reference["arms"].as_array().expect("two frozen arms") {
+            assert!(
+                (result.event.elapsed_s - arm["event_s"].as_f64().expect("event s")).abs() <= 1e-6
+            );
+            assert!(
+                (result.observation.elapsed_s - arm["post_end_s"].as_f64().expect("post s")).abs()
+                    <= 1e-6
+            );
+            assert_endpoint(&result.event.coordinates, &arm["event_state"], "event");
+            assert_endpoint(
+                &result.observation.coordinates,
+                &arm["post_state"],
+                "observation",
+            );
+        }
+        assert_eq!(
+            result.event.gross_frost_kg_m2.to_bits(),
+            0_f64.to_bits(),
+            "event frost"
+        );
+        assert_eq!(
+            result.observation.gross_frost_kg_m2.to_bits(),
+            0_f64.to_bits(),
+            "observation frost"
+        );
+        assert!((result.event.mean_age_days - result.event.elapsed_s / 86_400.).abs() <= 1e-9);
+        assert!(
+            (result.observation.mean_age_days - result.observation.elapsed_s / 86_400.).abs()
+                <= 1e-9
+        );
+        assert_eq!(
+            result.event.coordinates[42].to_bits(),
+            0_f64.to_bits(),
+            "warm prefix freeze"
+        );
+        assert_eq!(
+            result.event.coordinates[41].to_bits(),
+            0_f64.to_bits(),
+            "warm prefix melt"
+        );
+        assert!(result.post_event.ledger[42] > 0., "positive plateau freeze");
+        assert_interval_closure!(&result.prefix);
+        assert_interval_closure!(&result.post_event);
+        assert_interval_closure!(&result.whole);
+        let before = owner.state.clone();
+        assert_eq!(
+            result.reject_publication(),
+            Err(Error::Unsupported(
+                "resolved litter phase publication custody"
+            ))
+        );
+        assert_eq!(
+            owner.state, before,
+            "accepted history hold leaves owner unchanged"
+        );
+        for index in [15, 17, 21, 23, 27, 29, 30, 31, 42] {
+            let mut omitted = result.post_event.clone();
+            assert!(
+                omitted.ledger[index].abs()
+                    > if matches!(index, 15 | 17 | 42) {
+                        1e-9
+                    } else {
+                        1e-6
+                    }
+            );
+            omitted.ledger[index] = 0.;
+            assert!(
+                omitted.validate_closure().is_err(),
+                "omitted directional/phase operand {index}"
+            );
+        }
+        let mut swapped = result.post_event.clone();
+        swapped.ledger.swap(41, 42);
+        assert!(swapped.validate_closure().is_err(), "melt/freeze swap");
+        let mut incoming = Ledger::default();
+        incoming.litter[2] =
+            LF * owner.state.litter.total_water.as_kg_m2() - owner.state.litter.enthalpy.as_j_m2();
+        let mut rates = Ledger {
+            seconds: 42.,
+            ..Ledger::default()
+        };
+        let suspicion = clock.stage(
+            &incoming,
+            Segment::Cold {
+                optics: Optics::GenericCold,
+                initial_age: 0.,
+            },
+            0.,
+            &mut rates,
+        );
+        assert!(
+            matches!(
+                suspicion,
+                Ok(std::ops::ControlFlow::Break(
+                    super::StageBoundary::LitterWarm
+                ))
+            ),
+            "named litter suspicion: {suspicion:?}"
+        );
+        assert_eq!(
+            rates.seconds.to_bits(),
+            42_f64.to_bits(),
+            "rejected stage has no rate publication"
+        );
+        assert_eq!(owner.state, before);
+        let segment = Segment::Cold {
+            optics: Optics::GenericCold,
+            initial_age: 0.,
+        };
+        let context = super::LitterController {
+            frame: super::LitterFrame::WarmChart { g_anchor: 0. },
+            chart_entered: true,
+            enter_on_suspicion: false,
+            event: None,
+            event_h: None,
+            stop_s: 1800.,
+            observation_after_event_s: None,
+        };
+        for anchor in [0., -1., f64::NAN, f64::INFINITY] {
+            let mode = super::LitterController {
+                frame: super::LitterFrame::WarmChart { g_anchor: anchor },
+                ..context
+            };
+            assert!(
+                clock
+                    .controller_phase_stage(
+                        &Ledger::default(),
+                        segment,
+                        mode,
+                        0.,
+                        &mut Ledger::default()
+                    )
+                    .is_err(),
+                "invalid chart anchor {anchor}"
+            );
+        }
+        for derivative in [0., -0., 1., f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                super::litter_chart_time_scale(1., derivative).is_err(),
+                "tangent/reverse/nonfinite derivative"
+            );
+        }
+        assert!(
+            super::litter_chart_time_scale(f64::MAX, -f64::MIN_POSITIVE).is_err(),
+            "overflow chain rule"
+        );
+        assert!(
+            super::litter_chart_time_scale(f64::from_bits(1), -f64::MAX).is_err(),
+            "zero progress chain rule"
+        );
+        let anchor =
+            owner.state.litter.enthalpy.as_j_m2() - LF * owner.state.litter.total_water.as_kg_m2();
+        let mode = super::LitterController {
+            frame: super::LitterFrame::WarmChart { g_anchor: anchor },
+            ..context
+        };
+        for coordinate in [-0.1, 1.1, f64::NAN] {
+            assert!(
+                clock
+                    .controller_phase_stage(
+                        &Ledger::default(),
+                        segment,
+                        mode,
+                        coordinate,
+                        &mut Ledger::default()
+                    )
+                    .is_err(),
+                "chart coordinate {coordinate}"
+            );
+        }
+        let late = Ledger {
+            seconds: 1800. + 1.,
+            ..Ledger::default()
+        };
+        assert!(matches!(
+            clock.controller_phase_stage(&late, segment, mode, 0., &mut Ledger::default()),
+            Ok(std::ops::ControlFlow::Break(
+                super::StageBoundary::ClockSupport
+            ))
+        ));
+        let mut competing = Ledger::default();
+        competing.snow[2] = -clock.initial_heat;
+        assert_eq!(
+            clock.controller_phase_stage(&competing, segment, mode, 0., &mut Ledger::default()),
+            Err(Error::Unsupported("resolved litter competing boundary"))
+        );
+        let mut bad = Ledger::default();
+        bad.litter[0] = f64::NAN;
+        assert!(
+            clock
+                .controller_phase_stage(&bad, segment, mode, 0., &mut Ledger::default())
+                .is_err()
+        );
+        let mut reverse_request = interval.clone();
+        reverse_request.forcing.boundary_temperature =
+            TemperatureKelvin::try_new(290.).expect("reverse air");
+        reverse_request.forcing.specific_humidity_kg_kg = 0.01;
+        let reverse_clock = Clock {
+            interval: &reverse_request,
+            ..clock
+        };
+        assert_eq!(
+            reverse_clock.controller_phase_stage(
+                &Ledger::default(),
+                segment,
+                mode,
+                0.,
+                &mut Ledger::default()
+            ),
+            Err(Error::Unsupported("resolved litter directed event"))
+        );
+        // The inherited dyadic physical-time tableau allocates exactly its
+        // original-clock support; switching to the chart cannot renew it.
+        for exponent in [16, 20, 24] {
+            let dx = 2_f64.powi(-exponent);
+            let mut whole = Ledger::default();
+            let mut first = Ledger::default();
+            let mut last = Ledger::default();
+            assert!(matches!(
+                clock.rk4(&Ledger::default(), segment, 0., dx, &mut whole),
+                Ok(Some(std::ops::ControlFlow::Continue(())))
+            ));
+            assert!(matches!(
+                clock.rk4(&Ledger::default(), segment, 0., dx / 2., &mut first),
+                Ok(Some(std::ops::ControlFlow::Continue(())))
+            ));
+            assert!(matches!(
+                clock.rk4(&first, segment, dx / 2., dx / 2., &mut last),
+                Ok(Some(std::ops::ControlFlow::Continue(())))
+            ));
+            assert_eq!((whole.seconds / 1800.).to_bits(), dx.to_bits());
+            assert_eq!(
+                ((first.seconds + last.seconds) / 1800.).to_bits(),
+                dx.to_bits()
+            );
+        }
+        assert!(
+            clock
+                .litter_warm_suspicion(&incoming)
+                .expect("weighted candidate predicate")
+        );
+        {
+            let _cap = super::GenericColdStageCapOverride::new(1e-12);
+            let mut counts = Counts::default();
+            let failure = clock.integrate_outcome(segment, &Ledger::default(), &mut counts);
+            assert!(matches!(
+                failure,
+                Err(Error::Numerical("resolved time support"))
+            ));
+            assert_eq!(
+                counts.accepted, 0,
+                "discarded half probes are not accepted prefixes"
+            );
+            assert!(counts.rejected > 0 && counts.rejected <= 65);
+            assert_eq!(owner.state, before);
+        }
+        let mut coarse = Ledger {
+            seconds: 0.001,
+            ..Ledger::default()
+        };
+        let w = coarse.seconds / 1800.;
+        let mut fine = coarse;
+        fine.litter_ice_vapor_in_energy = 2. * w * 1e-6;
+        assert!(!super::litter_phase_agrees(
+            fine,
+            coarse,
+            super::LitterFrame::PlateauTime {
+                enthalpy_offset: 0.
+            },
+            0.,
+            0.001,
+            w
+        ));
+        assert!(
+            super::litter_phase_agrees(
+                fine,
+                coarse,
+                super::LitterFrame::PlateauTime {
+                    enthalpy_offset: 0.
+                },
+                0.,
+                0.001,
+                1.
+            ),
+            "renewed-budget negative control"
+        );
+        coarse.litter_ice_vapor_in_energy = f64::NAN;
+        assert!(!fine.agrees(coarse, 1.));
+        // Actual accepted event, zero continuation at an imposed observation
+        // horizon: this exercises completion/publication custody, not a claim
+        // that the frozen physical event occurred at the original 1800s end.
+        let mut zero_context = super::LitterController {
+            frame: result.frame,
+            chart_entered: true,
+            enter_on_suspicion: false,
+            event: Some(result.accepted_prefix),
+            event_h: Some(result.event_state.litter.enthalpy.as_j_m2()),
+            stop_s: result.event.elapsed_s,
+            observation_after_event_s: None,
+        };
+        let mut counts = Counts::default();
+        let zero = clock
+            .integrate_outcome_controlled(
+                segment,
+                &result.accepted_prefix,
+                &mut counts,
+                Some(&mut zero_context),
+            )
+            .expect("zero continuation");
+        let super::IntegrateOutcome::Complete(end) = zero else {
+            panic!("zero continuation completed")
+        };
+        let zero = clock
+            .litter_phase_result(end, zero_context)
+            .expect("retained event custody");
+        assert_eq!(counts.accepted, 0);
+        assert_eq!(counts.rejected, 0);
+        assert!(zero.post_event.ledger.iter().all(|v| *v == 0.));
+        assert_eq!(
+            zero.reject_publication(),
+            Err(Error::Unsupported(
+                "resolved litter phase publication custody"
+            ))
+        );
+        assert_eq!(owner.state, before);
     }
 
     /// NG40's independently reconstructed, already-isothermal vapor-arm fixture.

@@ -28,7 +28,7 @@ PY
 .venv/bin/python - "$out/capacity-before.json" <<'PY' || exit 2
 import datetime, json, os, pathlib, sys
 rows = {}
-for root, reserve in [('/home/roger', 10_000_000_000), ('/tmp', 65_000_000_000)]:
+for root, reserve in [('/home/roger', 10_000_000_000), ('/tmp', 110_000_000_000)]:
     stats = os.statvfs(root)
     rows[root] = dict(device=os.stat(root).st_dev,
                       available_bytes=stats.f_bavail * stats.f_frsize,
