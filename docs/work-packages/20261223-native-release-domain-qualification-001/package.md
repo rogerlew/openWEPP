@@ -1,33 +1,34 @@
 # Native release domain qualification
 
-Current checkpoint, 2026-12-24 04:39Z: whole release HOLD. The bounded private
-Revision-57 increment is independently reviewed and passes its frozen focused
-checks. Solver SHA-256 is
-`d35cf9cb66c12a3e1459c826555ca74ac1cd7ebc639729cd3268f57b2d88cd7b`.
-Both the same Sol correctness reviewer and Terra QA reviewer accepted all fixes
-and the source-bound 26-test, strict Clippy and formatting receipt. Full current-
-source qualification and protected/authentic reruns are next; no edits during
-those runs. The commit identity is captured by the qualification driver.
-Last fully qualified production remains `cab702f64898625a20b999835588cb35bc57961a`:
-all 30 selected commands, full 3,234/42 skipped, protected workflows and four
-worker restart/replay pairs passed. Its unchanged ordinary refreeze-v1 failed
-through CLI and worker on day 2 with NG-E-003 `resolved litter caloric branch`.
-That original case must be repeated against newly built binaries.
-About 402 minutes charged from 21:57Z, concurrent wall time counted once and no
-pure waits deducted; the unchanged 05:57Z ceiling leaves about 78 minutes.
-Original A–F acceptance, ordinary refreeze, public/restart phase history, the
-original 1800-second physical exact-event witness, cold two-volume/general-cover
-and broader watershed obligations remain open. Legacy Direct remains default.
-No publication or remote reproduction occurred. Required source, inputs, logs,
-binaries and the pinned environment remain retained; the reviewed relocation
-restored capacity without changing the 10 GB root/110 GB tmp admission checks.
-Runtime is nonblocking. Recovered500/750/1500/2500 microsecond completed OFE-day
-targets remain unestablished. Current failing refreeze CLI19.340s wall/19.314s
-user and worker19.424s wall/19.376s user are whole-run costs, not kernel budgets.
+Disposition, 2026-12-24 05:34Z: **INCOMPLETE / whole release HOLD**.
+Qualified source is local commit `7c3e8f398a093997d49b6a0e991973d93459a165`;
+solver SHA-256 `d35cf9cb66c12a3e1459c826555ca74ac1cd7ebc639729cd3268f57b2d88cd7b`.
+All 30 selected qualification commands passed, including full workspace
+3,238 passed / 42 existing skips, strict lint, authority checks and dependency
+policy. Protected authentic workflows and four CLI/worker/restart pairs passed.
+The unchanged ordinary refreeze-v1 still FAILS in both runners on day 2 with
+NG-E-003 `resolved litter phase publication custody`. Day-1 public bytes remain
+unchanged. The reviewed private two-event continuation does not authorize public
+phase-history publication or satisfy original A–F acceptance.
+
+Original common-node refreeze, public/restart phase history, physical exact-1800
+witness, cold two-volume/remapping/full-cover, wider forcing/vegetation/hydraulic
+and broader watershed obligations remain open. No acceptance narrowing, push,
+remote reproduction or default activation occurred. Legacy Direct stays default.
+Remaining work cannot responsibly be implemented, independently reviewed and
+fully regressed inside the unchanged 05:57Z eight-hour ceiling. Evidence custody and same-reviewer terminal verification are complete. Execution
+stops within the original ceiling with a recoverable incomplete handoff; no new
+correction cycle or allowance renewal is authorized here.
+
+Runtime is nonblocking under the kickoff. Recovered 500/750/1500/2500 microsecond
+completed-OFE-day targets remain unestablished. Current refreeze CLI cost is
+19.625s wall / 19.587s user CPU; worker 19.616s wall / 19.599s user CPU. These are
+failing whole-run costs, not kernel or completed-OFE-day performance. The terminal
+section below records evidence, review, retention and final effort consumption.
 
 ## Commissioned execution and source
 
-IN PROGRESS; no release or default-activation claim. Owner kickoff
+INCOMPLETE / HOLD; no release or default-activation claim. Owner kickoff
 `/tmp/openwepp-release-domain-qualification.md` is incorporated here as the
 execution contract. Qualify the supported native domain across standalone CLI
 and supervised worker, through bounded corrections, two independent reviews,
@@ -1877,3 +1878,209 @@ binaries. Full source identity must remain stable. No public-history projection,
 ordinary refreeze success, original exact-1800, broader release or activation
 acceptance follows from component PASS. Publish only if original A–F acceptance
 passes; it remains HOLD. No allowance reset or prospective acceptance deferral.
+
+## Terminal qualification and unchanged authentic reruns, 05:31Z
+
+**Ran:** frozen source `7c3e8f398a093997d49b6a0e991973d93459a165`.
+The unchanged `artifacts/qualify.sh` completed all 30 commands with exit 0 in
+`/home/roger/.cache/openwepp/release-domain-20261223/qualification-lower-phase-05`.
+Its source, index, driver, untracked-input and before/after identity checks passed;
+`final-build-record.json` binds all three release executables and empty production
+orchestrator features. Source stayed clean throughout result-bearing execution.
+
+- Full workspace: 3,238 passed, 42 existing profile skips; 1,610.528s test time,
+  1,684s command wall including compilation. No new R57 skip was introduced.
+- Dependency consumers: 613 passed, four existing skips; 778.114s test time,
+  802s command wall. Eight root contracts passed in 8.382s test time.
+- Strict workspace/all-target lint, formatting, doctests, admission, affected
+  binding/units, anti-evasion, auth11, phase/constitutive/consumer suites,
+  assurance, placeholder and dependency-policy checks all passed.
+- `cargo deny` retains only the existing chrono RUSTSEC-2026-0543 owner exception
+  and its existing revisit condition; no dependency migration or waiver change.
+- Default release build passed in 100s command wall (compiler reports 1m39s).
+  The whole qualification ran about 44m36s from first source capture to final
+  build record; this is validation cost, not simulation throughput.
+
+**Ran:** `protected-lower-phase-05` passed all 14 recorded stages, final source/
+build comparisons and `execution-verified.json`. This includes actual liquid
+watershed event/control production and consumption, independent water/energy/
+material/outlet reconstruction and public readback, scientific mutations,
+restart/final retry/terminal partial, late failure, receiver negatives, inventory
+and parser probes, and protected connected/dry/snow/wheat workflows. The unchanged
+outlet event-minus-control response is 0.23568598088577514 m³. Both connected-day
+comparisons and all protected daily outputs passed. This retains the prior
+bounded liquid watershed and protected hillslope domains, not frozen watershed
+or general release qualification.
+
+**Ran:** `runner-pairs-05` passed dry, snow, wheat-limited and wheat-sufficient
+CLI/worker daily-byte comparisons and uninterrupted/fresh-process restart pairs.
+Malformed checkpoint digest reached canonical child rejection; completed replay
+was rejected without mutation. Input, driver, build and binary identities stayed
+unchanged. These are ordinary protected cases, not public two-event phase history.
+
+**Ran / FAIL:** unchanged `refreeze-v1-lower-cli` and
+`refreeze-v1-lower-worker`, using archived current-source default binaries, both
+exit 1 at lane 1 day 2: NG-E-003 `resolved litter phase publication custody`.
+The worker also reports its canonical child-nonzero RUNNER-E-004. The prior
+caloric-branch failure has advanced to the explicit publication seam; it has not
+become a successful refreeze trajectory. No new day-2 publication is claimed.
+
+| Original case | Wall seconds | User CPU seconds | System CPU seconds |
+| --- | ---: | ---: | ---: |
+| CLI | 19.624895555 | 19.586978 | 0.006997 |
+| Supervised worker | 19.616388074 | 19.599322 | 0.005147 |
+
+Both input identities remain frozen: input.json
+`685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959`, case.run
+`0a0dc0fe106ffe33b785de82db66ae937f3c02d1ae387707667de2593a3b764c`.
+Both retain day-1 JSON `8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc`
+and manifest `ff29080e114bd5fd14fbb39c8ed653b0776b7dad564da47bc6eb65563798d08e`.
+Before/after executable, input, driver and build-record identities match. All
+historical failures and the retrospective baseline-RED sequencing limit remain
+visible; no failed outcome was relabeled PASS.
+
+## Terminal obligation reconciliation and continuation boundary
+
+The original A–F matrix remains acceptance authority. A retains bounded V2/V3/V4
+ordinary inputs and tested negatives; wider forcing is open. B remains blocking:
+ordinary/common-node refreeze with persistence, physical exact-1800 evidence,
+cold spatial two-volume/remapping/full cover and applicable hydraulic evidence
+are unmet. C retains protected ordinary restart/failure/rollback, but public
+two-event history and its restart custody are deliberately unsupported. D retains
+bounded crop/growth/root-water evidence; snowy vegetation breadth is unqualified
+and the explicit C3 exclusion remains. E retains connected ordinary V4 transfer
+ownership; it cannot substitute for B. F retains only the bounded liquid/zero-ice
+watershed; frozen, snow-covered and disappearance watershed support is open.
+
+Implemented improvements are the supervised-worker trusted stop/resume forwarding
+and the authority-backed private resolved-litter phase continuation, sharing the
+canonical adaptive RK4 controller. The independent frozen reference and private
+component tests support that increment; they do not support public adoption.
+No fallback solver, surrogate production physics, changed acceptance tolerance,
+fixture/date selector or default activation was introduced.
+
+Concrete next action, subject to a new owner allowance: prepare the canonical
+public two-event history/projection and restart custody against the preserved
+ordinary failure, freeze independent acceptance before implementation, then
+validate publication and rollback through both runners. Preserve the separate
+common-node/exact-boundary/two-volume/cover/hydraulic and broader watershed
+obligations. Do not simply remove the typed publication hold or promote the
+102-second private reference to the original 1800-second/public requirement.
+The current allowance is not reset by that proposed follow-on.
+
+Publication and fresh remote reproduction are **NOT RUN** because their explicit
+prerequisite, full original acceptance, failed. All commits remain local. This is
+not ready for a separate default-activation package. Legacy Direct is unchanged.
+
+Terminal documentation intent: record actual results and HOLD, update the roadmap
+and active locator, and retain original independent reviews. No source, authority,
+inputs, predicates, commands, dependency policy or executable changes follow the
+qualified source. Bind the later evidence-only commit to 7c3e8f398; do not claim
+that the full suite ran on the later documentation commit.
+
+## Durable custody and evidence-only disposition
+
+Retention owner is the executor/principal for this package. Required source,
+inputs, failed/successful evidence, binaries and environment stay retained until
+reproduction/recovery obligations are explicitly released; HOLD does not release
+them. No broad cache cleanup or deletion is implied.
+
+- Local committed source: `/home/roger/openWEPP-release-domain-20261223`.
+  Verified recovery bundle:
+  `/home/roger/.cache/openwepp/release-domain-20261223/source-through-7c3e8f398.bundle`,
+  SHA-256 `fe8ef759566eba627f25e8a1dec272afcc971b38223c9691bbe4e91e7feb62c3`,
+  requires published base `819d90cea291a38659eff50022deb0d0ca3eed24`.
+  `source-bundle-custody.json` records successful verification. This is Git-object
+  recovery, not a claim that the bundle contains hydrated LFS material.
+- Durable evidence root:
+  `/home/roger/.cache/openwepp/release-domain-20261223`, including all qualification,
+  protected, runner-pair, original refreeze, reference, development failure and
+  storage receipts named above. `qualification-lower-phase-05/compact-summary.json`
+  and `followon-05/compact-summary.json` summarize primary records, not replace them.
+- Current default CLI, worker and watershed binaries are live in
+  `protected-lower-phase-05/bin`, hash-bound by the immutable compiler record and
+  relocated execution record. Their SHA-256 values are respectively
+  `54c49e44e82b3f2bf80f376930d45022ca336e967b56a8d96326f9ad73f7692a`,
+  `d3f76ef5cc8ff19c2a73c41778ac8bf37988b39f622f98a0fd299947a42c6a75`,
+  `399bc83b7927b212e973c28aaebc476748963f75bf411a90f69640c0f691cf42`.
+- `retained-test-binaries-05/custody.json` binds two exact live binaries totaling
+  715,661,688 bytes, deduplicated by hash from 276 observed test copies. No source
+  copies were deleted. Earlier required binaries remain retained at their named
+  durable locations; `/tmp` is not their sole custody.
+- Actual frozen refreeze inputs remain committed under `inputs/refreeze-v1` and
+  byte-copied into both authentic run directories. Frozen independent references
+  remain committed and their executed raw artifacts retained. Required historical
+  receiver trees remain live through the reviewed storage-relocation-04 symlinks;
+  they were relocated, not released.
+- Package-owned Nix pin `release-domain-20261223` remains at
+  `/home/roger/.local/state/openwepp/nix/pins/release-domain-20261223`, retaining
+  environment `8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49`
+  for recovery/reproduction. No pin release is appropriate while those obligations
+  remain. The original dirty `/workdir/openWEPP` was not edited by this execution.
+
+All selected result-bearing runs are finished; there is no pending long command.
+Follow-on driver exit 0 means its planned sequence and retention completed; its
+separately recorded refreeze exits are both 1 and remain FAIL. It is not a release
+PASS receipt. No subsequent source or scientific correction is in progress.
+
+## Independent terminal review
+
+The same independent reviewers verified accepted fixes and inspected primary
+terminal evidence; neither authored or materially designed the implementation.
+Their original reports are retained verbatim:
+
+- Sol correctness, `/root/release_correctness`:
+  [terminal review](artifacts/reviews/final-correctness-05.md). No new correctness
+  defect in private Revision 57. Prior caloric detection, offset, interval ledger,
+  endpoint/rate/custody, mutation/hash and guard findings are verified fixed.
+  HIGH release findings remain the public phase-history seam and material B/F
+  obligations; wider forcing/cover/snowy vegetation remains unqualified. Runtime
+  is explicitly nonblocking under owner direction.
+- Terra QA/evidence, `/root/release_qa`:
+  [terminal review](artifacts/reviews/final-qa-05.md). All 30/14 recorded command
+  results, four worker pairs, preserved original failures, source/build/input
+  identity and two exact retained test binaries are internally consistent. No
+  new execution-custody blocker; original acceptance remains HOLD.
+
+The reports describe the frozen clean execution source. Later tracked changes
+are this evidence-only record, the roadmap/locator and retained review text.
+Full correctness and workflow runs bind 7c3e8f398, not that later evidence commit.
+Both same reviewers approved the final documentation diff without claim
+corrections. Their original verification responses remain in durable
+`reviews/final-doc-correctness-05.md` and `reviews/final-doc-qa-05.md`. This is
+approval of the evidence record, not release acceptance.
+
+## Final execution accounting and checks, 05:34:53Z
+
+Charged elapsed wall time from 21:57Z is 457.889 minutes
+(about 7h37m); 22.111 minutes remain under the unchanged
+05:57Z ceiling. All elapsed time, including pure command waits, is conservatively
+charged; no pure waits are deducted and concurrent delegation counts once.
+Delegated extraction, implementation/reference work and the two independent
+reviews are recorded at their checkpoints above. Aggregate delegated tokens and
+total CPU consumption are UNOBSERVED; no quota-saving claim is made. Measured
+command and simulation costs are retained separately and are not summed as
+concurrent active time. A new critical correction would require at least another
+28-minute full regression plus implementation/review and authentic reruns, so it
+cannot be responsibly completed inside the remaining allowance. No renewal.
+
+Final evidence-only checks: `git diff --check` PASS; affected local reference
+paths exist; copied original reviews are byte-identical; executable, authority,
+dependency and environment diff from 7c3e8f398 is empty. Pinned A0 admission with
+base 7c3e8f398 PASS (`contracts=48 science_surfaces=0`). Evidence is in
+`final-documentation-checks-01.json` and the two reviewer verification responses.
+The subsequent completion/accounting sentences add no scientific or executable
+change. Full/workflow validation is reused only for unchanged inputs and remains
+bound to qualified source 7c3e8f398; it was not rerun on the evidence-only commit.
+
+The terminal diff against the published base contains the reviewed worker
+forwarding, private solver/tests and canonical authority changes, frozen inputs/
+references, evidence drivers and package/navigation records. The terminal diff
+after the qualified source contains only the three status documents and two
+verbatim review reports. No unrelated worktree edits, branch switch, push, remote
+reproduction or default change occurred. No running job needs collection.
+
+**Final disposition: INCOMPLETE / HOLD.** Recoverable local progress and protected
+regression evidence are retained; original release-domain acceptance remains
+unmet. The next action above requires a new owner allowance and cannot be treated
+as a continuation with reset accounting.
