@@ -11055,17 +11055,30 @@ println!(
         let result = clock
             .resolved_litter_two_event_component(1.)
             .expect("two-event component");
-        let mut bad_physical = result.clone();
+        let (full_end, full_context, full_counts) = clock
+            .run_litter_clock(None)
+            .expect("full-width litter clock");
+        assert_eq!(
+            full_end.seconds, 1800.,
+            "outcome witness spans the full clock"
+        );
+        let full = clock
+            .litter_phase_result(full_end, full_context)
+            .expect("full-width litter outcome");
+        full.clone()
+            .into_outcome(full_counts)
+            .expect("clean full-width outcome is the private-mutation control");
+        let mut bad_physical = full.clone();
         bad_physical.accepted_end.litter[0] += 1.;
         assert_eq!(
-            bad_physical.into_outcome(Counts::default()),
+            bad_physical.into_outcome(full_counts),
             Err(Error::Conservation("resolved litter history assertions")),
             "physical-H custody mutation rejects during outcome construction"
         );
-        let mut bad_age = result.clone();
+        let mut bad_age = full.clone();
         bad_age.observation.mean_age_days += 1e-4;
         assert_eq!(
-            bad_age.into_outcome(Counts::default()),
+            bad_age.into_outcome(full_counts),
             Err(Error::Conservation("resolved litter history assertions")),
             "absolute-age custody mutation rejects during outcome construction"
         );

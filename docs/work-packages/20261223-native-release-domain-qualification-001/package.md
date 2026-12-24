@@ -27,11 +27,17 @@ source-stable,1712.764s wall; both original reviewers accepted the bounded fix.
 Full02 did not save RUST_MIN_STACK; verified default-stack evidence is the
 focused PASS25. The full02 pass is not current V7 development acceptance.
 
-PublicV7 and authenticated restart remain incomplete. Shared accounting is in
-development after genuine behavioral RED, preserved at local66ad14860. Sole
-writer /root/r58_actual_transaction_test supplied the actual transaction test;
-root owns recorded validation, package.md and integration. Freeze all source
-during each run. External renderer drafts remain unapplied. Original A–F bind.
+Public V7 and authenticated restart remain incomplete. Shared accounting is
+preserved at local `7ef72dc069c3d3a8eac875c9dc7d3c138d86f66f`, after genuine
+behavioral RED at66ad14860. Focused24 and strict quality passed; full regression
+on7ef72dc completed3249PASS/1FAIL/42existing skips. The failure is an old short
+private witness used for an exact1800-second public-history mutation check;
+production timing precedence is correct. The narrow test correction now passes
+the focused failed test at default stack size; successful full regression is pending. This increment is not accepted until its current checks pass.
+Sole external Rust writer is /root/v7_restart_complete; public draft03 lives at
+/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/v7-public-draft-03.
+Root owns live integration, validation and this record. Public drafts remain
+unapplied, with positive endpoint/cover custody still incomplete. Original A–F bind.
 
 Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
 remain unchanged. No push, branch change or default activation. Legacy Direct
@@ -63,7 +69,7 @@ or performance campaign. Runtime remains nonblocking; original completed-OFE-day
 500/750/1500/2500 microsecond targets are unestablished. Prior ~19.6s refreeze costs
 are failing whole-run wall/user CPU costs, not kernel throughput.
 
-Storage preflight: root 8.152GB, /tmp 90.761GB, /workdir 0.739GB available; the
+Initial continuation storage preflight: root8.152GB, /tmp90.761GB, /workdir0.739GB available; the
 unchanged qualification admission requires root 10GB and /tmp 110GB. No heavy
 qualification until reviewed capacity recovery. Inventory exact duplicated test
 executables with already retained live hash-identical copies, and root evidence
@@ -71,7 +77,7 @@ redundancy/restorable custody; do not release unique evidence, source, binaries,
 pins or entire targets. Fresh manifest, live-use/lease checks and independent
 review must precede mutation. Read-only investigation can continue meanwhile.
 
-Assignments: existing Terra implementer `/root/lower_phase_complete` maps the
+Historical initial assignments: Terra implementer `/root/lower_phase_complete` mapped the
 publication correction (read-only initial 15-minute deliverable); Luna extractor
 `/root/domain_inventory` maps persisted/public schemas and validators (read-only
 10-minute deliverable). Neither is an independent reviewer. Reuse the original
@@ -3116,3 +3122,87 @@ pin remain retained. No push or default activation.
 
 Ran: v7-reducer-admission-01, bindings-01, units-01 and anti-01 all PASS
 on the frozen substantive cut; each recorded source-stable.
+
+### Five-hour reassessment and full regression failure,14:54:41Z
+
+Charged continuation300.550minutes,179.450remain to17:54:08Z; prior458.213
+minutes remain separate, all waits conservatively charged and concurrency once.
+Internal typed two-clock rollback is a functional component milestone; no public
+V7/refreeze/fresh restart milestone exists. Original A–F release completion remains
+unestablished within the remaining allowance. Preserve original predicates,
+exclusions, performance posture and no default/push decision. Concrete next action:
+finish source-bound public endpoint/cover custody, run focused actual tests and
+strict checks, verify with the same reviewers, then corrected full regression and
+authentic runners. Missing public implementation is not an owner-permission block.
+
+Public draft02 received original Sol HOLD with five HIGH findings in
+continuation-01/v7-public-correctness-01.md: fresh-source tag unwrapping/joins,
+full mixed-old/common validation, parameter inverse/full endpoint custody,
+material/hourly reconstruction, and direct old renderer history dropping.
+External authoring moved to /root/v7_restart_complete after incomplete deliveries.
+Draft03 includes wrapper3/ExpectedV7 and recovery wiring, version guards, shared
+V4 material tail, supplied caloric-state validation and actual-record tests;
+all remain UNRUN. Root rejected a draft physical-H inverse/bitwise recalculation
+requirement and an arrival-only endpoint reconstruction; neither entered live
+source. Positive endpoint mixture and complete RightEndpoint cover still require
+correction. Existing formulas/tolerances and old-version behavior must remain.
+
+Ran: v7-reducer-full-01 on clean7ef72dc,1736.095170s command wall,
+1653.972s test execution,11930.874s userCPU/494.809972s systemCPU,
+source-stable, explicit RUST_MIN_STACK:null. FAIL:3249passed/1failed/42existing
+skips. Sole failure phase57_lower_history_publication_and_competing_guards
+expected Conservation(history assertions) but got Invalid(history timing).
+The test passes a lower+1-second private observation into the R58 public outcome;
+new history_whole correctly requires exact1800 support. Original Sol confirms
+production precedence. Preserve short witness for private guards; use a separate
+canonical full-clock clean outcome for only the physical/age mutation checks.
+Do not loosen timing, change expected Conservation, or relabel the full FAIL.
+The script stopped after full failure, so v7-reducer-docs-01 is NOT RUN.
+
+Before live test correction: root will apply only that reviewed test-witness
+change from external solver draft, format, and run the failed test at default
+stack with a recorded source diff. Public candidate integration is subsequent;
+the required successful full regression remains current and unresolved, and may
+cover the combined corrected candidate after focused/public checks. No internal
+closure or release acceptance follows from the3249 successful tests alone.
+
+### Storage scope05 execution,14:55Z
+
+Root fell below the unchanged10GB admission reserve during the long full run;
+that run had passed its initial capacity check. OriginalQA approved immutable
+artifact hardlink dedup under manifest-v2 SHA
+26ca5fb8ec3ecb0ce420dac2682c0a9620967e5ff7bc3f2ecac63fef4b149980.
+Scope is completed-command diff snapshots and completed protected restart
+full/resumed input files only. Every path and byte remains live; original inode/
+mtime/link metadata is journaled. These aliases remain immutable; future runs
+copy inputs rather than editing any retained alias. No executable/source/output
+release or pin change occurred.
+
+The initial helper was held for executable/location binding. Final exact helper
+c4259f18ca4b43b2b9f8e30fdf83692d805db9c5aaa23aafc2f55cbbe7241deb
+was executed only through the approved literal Python launcher that hashes one
+buffer and executes that same buffer, under tools/dev/develop and actual heavy
+lease. command-01 records exact argv/source/environment boundary; no direct-helper
+or mutable-launcher acceptance is claimed. Scope artifacts are under
+/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/storage-recovery-05.
+Ran:173 duplicate paths consolidated,60,383,232allocatedbytes recovered,
+protected comparison true, rootfree10,056,249,344bytes; command15.541906s,
+source-stable. All paths/content retained; originalQA execution verification PASS
+in scope05/qa-result.md:173 intent/complete pairs,228 hashes/inodes/link counts,
+protected snapshots and retained failed-full01 binary custody verified. Prior scope04 missing-lock provenance and direct-dedup process deviation
+remain recorded and are not retroactively erased by this conforming operation.
+
+### Focused full-width witness correction,15:01Z
+
+Ran: v7-reducer-focused-09 PASS1/1,12.832127s wall, source-stable at7ef72dc
+plus solver test-only diff e2202911bf5b98cb67e094c02da6f204ca115d24f23b06cbd5b91d4a5488b8c5.
+RUST_MIN_STACK is explicitly null. A full1800-second clean outcome passes before
+physical-energy and age mutations independently reject with the original
+Conservation error. The short observation still drives private guards. No
+production change, tolerance relaxation or full-suite acceptance is claimed.
+Same original Sol reviewer is verifying this correction.
+
+Static: original Sol accepted the narrow witness correction with no blocker in
+continuation-01/v7-reducer-test-fix-correctness-01.md. Freeze this internal
+candidate and run v7-reducer-full-02 plus doctests now; public drafting stays
+external. This is the required correction of full01, not release acceptance.
