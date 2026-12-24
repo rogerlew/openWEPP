@@ -8324,6 +8324,184 @@ println!(
         )
     }
 
+    fn phase58_actual_generic_fixture() -> (
+        NativeGroundConsumer,
+        NativeGroundRunRequest,
+        NativeGroundDrySnow,
+        f64,
+    ) {
+        let (owner, interval, f, reference) = phase57_actual_component_fixture();
+        let candidate = &reference["manifest"]["candidate"];
+        let (_, _, mut snow, _) = generic_cold_fixture();
+        snow = super::NativeGroundConsumer::generic_cold_store(
+            &snow,
+            frozen_f64(candidate, &["snow_tile_mass_kg_m2"]),
+            frozen_f64(candidate, &["snow_H_j_m2"]),
+            frozen_f64(candidate, &["snow_age_days"]),
+        )
+        .expect("canonical actual snow store");
+        assert_eq!(
+            snow.upper_mass().as_kg_m2(),
+            frozen_f64(candidate, &["snow_tile_mass_kg_m2"]),
+            "actual snow mass readback"
+        );
+        assert_eq!(
+            snow.upper_enthalpy().as_j_m2(),
+            frozen_f64(candidate, &["snow_H_j_m2"]),
+            "actual snow enthalpy readback"
+        );
+        assert_eq!(
+            snow.layer().settle_day_count,
+            frozen_f64(candidate, &["snow_age_days"])
+        );
+        (owner, interval, snow, f)
+    }
+
+    #[allow(
+        unreachable_patterns,
+        reason = "R58's new public outcome is intentionally absent while this behavioral RED is red."
+    )]
+    fn phase58_is_new_public_outcome(outcome: &super::GenericColdOutcome) -> bool {
+        match outcome {
+            super::GenericColdOutcome::Cold { .. }
+            | super::GenericColdOutcome::Phase(_)
+            | super::GenericColdOutcome::CommonNode { .. } => false,
+            _ => true,
+        }
+    }
+
+    /// Contract-derived R58 behavioral RED through the ordinary GenericCold
+    /// entry. Current production reaches the R57 custody hold instead.
+    #[test]
+    fn phase58_actual_two_event_clock_publication_red() {
+        let (owner, interval, snow, f) = phase58_actual_generic_fixture();
+        let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
+            f,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("actual longwave");
+        let solar = crate::native_ground::resolved::raw_optics::ColdSolarPrepared::continuous_actual_shortwave(
+            f,
+            [0.; 4],
+            None,
+        )
+        .expect("actual zero shortwave");
+        let accepted = super::generic_cold_clock(&owner, &interval, &snow, f, &prepared, &solar)
+            .expect("R58 requires accepted actual GenericCold publication result");
+        assert!(
+            phase58_is_new_public_outcome(&accepted.3),
+            "R58 public history outcome"
+        );
+        let reference_path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../docs/work-packages/20261223-native-release-domain-qualification-001/artifacts/reference-full-clock-v2/result.json"
+        );
+        let bytes = std::fs::read(reference_path).expect("full-clock reference bytes");
+        assert_eq!(
+            format!("{:x}", Sha256::digest(&bytes)),
+            "fb7b7b541c6742ec7f8748da1fef0f3cc1334ae133ab7c780cc39d7f8344664c",
+            "full-clock reference identity"
+        );
+        let reference: serde_json::Value =
+            serde_json::from_slice(&bytes).expect("full-clock reference JSON");
+        for arm in reference["arms"].as_array().expect("full-clock arms") {
+            let endpoint = arm["cold_endpoint_state"]
+                .as_array()
+                .expect("43 endpoint values");
+            for (label, actual, expected, tolerance) in [
+                (
+                    "snow mass",
+                    accepted.1,
+                    endpoint[0].as_f64().expect("snow M"),
+                    1e-9,
+                ),
+                (
+                    "snow enthalpy",
+                    accepted.2,
+                    endpoint[1].as_f64().expect("snow H"),
+                    1e-6,
+                ),
+                (
+                    "litter mass",
+                    accepted.0.litter.total_water.as_kg_m2(),
+                    endpoint[2].as_f64().expect("litter M"),
+                    1e-9,
+                ),
+                (
+                    "litter enthalpy",
+                    accepted.0.litter.enthalpy.as_j_m2(),
+                    endpoint[3].as_f64().expect("litter H"),
+                    1e-6,
+                ),
+            ] {
+                assert!(
+                    (actual - expected).abs() <= tolerance,
+                    "{label}: {actual} != {expected}"
+                );
+            }
+            for (index, soil) in accepted.0.soil.iter().enumerate() {
+                let expected = endpoint[index + 4].as_f64().expect("soil H");
+                assert!(
+                    (soil.enthalpy.as_j_m2() - expected).abs() <= 1e-6,
+                    "soil {index}"
+                );
+            }
+        }
+    }
+
+    /// Contract-derived R58 admission RED.  These are valid persisted
+    /// plateau/cold litter states and must enter the one existing GenericCold
+    /// controller; current production refuses them before a candidate.
+    fn phase58_initial_phase_admission_red(cold: bool) {
+        let (owner, interval, snow, fraction) = phase58_actual_generic_fixture();
+        let prepared = crate::ColdThermalPrepared::continuous_actual_longwave(
+            fraction,
+            interval.forcing.lw_down_w_m2,
+        )
+        .expect("prepared");
+        let solar = crate::native_ground::resolved::raw_optics::ColdSolarPrepared::continuous_actual_shortwave(
+            fraction,
+            [0.; 4],
+            None,
+        )
+        .expect("actual zero shortwave");
+        let mut admitted = owner.clone();
+        let mass = admitted.state.litter.total_water.as_kg_m2();
+        assert!(mass > 0. && mass < 1000. * 0.12 * admitted.parameters.litter_depth_m);
+        let enthalpy = if cold { -1. } else { LF * mass / 2. };
+        let (temperature, liquid, ice) =
+            super::litter_inverse(enthalpy, mass, 0., &admitted.parameters)
+                .expect("canonical R58 litter inverse");
+        admitted.state.litter.enthalpy = AreaEnergy::try_new(enthalpy).expect("canonical H");
+        admitted.state.litter.temperature =
+            TemperatureKelvin::try_new(temperature).expect("canonical T");
+        admitted.state.litter.liquid = AreaMass::try_new(liquid).expect("canonical W");
+        admitted.state.litter.ice = AreaMass::try_new(ice).expect("canonical I");
+        admitted
+            .state
+            .validate(&admitted.parameters)
+            .expect("valid persisted phase state");
+        let outcome =
+            super::generic_cold_clock(&admitted, &interval, &snow, fraction, &prepared, &solar)
+                .unwrap_or_else(|error| panic!("R58 initial regime must be admitted: {error:?}"));
+        assert!(
+            phase58_is_new_public_outcome(&outcome.3),
+            "R58 public history outcome"
+        );
+        assert!(outcome.0.litter.enthalpy.as_j_m2().is_finite());
+        assert!(outcome.1.is_finite() && outcome.2.is_finite());
+    }
+
+    #[test]
+    fn phase58_valid_initial_plateau_admission_red() {
+        phase58_initial_phase_admission_red(false);
+    }
+
+    #[test]
+    fn phase58_valid_initial_cold_admission_red() {
+        phase58_initial_phase_admission_red(true);
+    }
+
     #[test]
     fn phase57_actual_two_event_component_matches_reference() {
         let (owner, interval, f, reference) = phase57_actual_component_fixture();

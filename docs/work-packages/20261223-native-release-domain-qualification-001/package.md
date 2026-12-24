@@ -2351,3 +2351,39 @@ Implementation writer will add intended-success behavioral REDs through existing
 APIs, not tests asserting the current refusal. The full-clock reference run is
 complete, so source test editing can resume after root assignment; production
 changes still follow recorded RED. Selected scope/checks are unchanged.
+
+### One-hour reassessment and behavioral RED admission
+
+Both same reviewers accepted executed full-clock component evidence, including
+independent raw reconstruction (Sol result-correctness; QA run review). This is
+concrete component progress, not ordinary release completion. Revision58 authority
+and independent numerical target are ready; production still has the original
+public hold. Continue through the planned coherent implementation within the
+unchanged17:54:08Z deadline. No elapsed waits are deducted or allowance reset.
+
+Storage retirement stopped safely on a directory-ordering bug after6230 files
+and2464 directories: slash-count depth tied '.' with immediate child directories.
+Exactly80 directories, no regular files, remain. Archive and restored recovery
+are intact; failed journal37fce12fbfa6bb6dc3b0db3bf7da1dde99a40fcb0239806eb1a96cc9f810bda6
+and reconciliation/exit1 are preserved. Root available10,118,373,376 bytes and
+/tmp187,366,670,336 now satisfy unchanged qualification reserves. Resume only the
+reviewed fresh remaining-directory set; do not replay the old manifest/journal.
+No full retirement PASS is claimed before final protected/parent reconciliation.
+
+The test-only author prepared three intended-success REDs through the actual
+GenericCold entry. Root corrected invalid cold-cache and unrelated-fixture edits
+before execution. Sol independently required canonical snow-cache reconstruction
+and rejection of all old outcomes; the same reviewer verified both fixes on
+solver SHA0615cf737f7b27372bc288d13eca813b7f6967c82f84f83b49be45779b389258.
+The178-line insertion-only diff is inside cfg(test); production is unchanged.
+Full-clock test binds both frozen reference endpoints; separate valid plateau
+and cold tests use canonical inversion and validation. Execute exactly these
+three tests with no-fail-fast under the pinned heavy wrapper; preserve actual
+failures and distinguish fixture/compiler failures from intended guard RED.
+
+Next implementation owner is /root/phase_chart_implementation, which completed
+read-only controller/type/reducer/public/restart mapping and found no authority
+or API blocker. Prior author owns no further source writes. Root releases
+production edits only after actual targeted RED, with one source writer and
+same independent reviewers. This reallocation keeps kernel and end-to-end public
+custody under one coherent implementer, rather than repeated test-draft fixes.
