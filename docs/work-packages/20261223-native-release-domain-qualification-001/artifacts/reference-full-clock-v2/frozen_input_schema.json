@@ -1,0 +1,13 @@
+{
+  "role": "DIAGNOSTIC_ONLY_ACTUAL_IMMUTABLE_OWNER_NOT_ORDINARY_REFREEZE",
+  "source": "/home/roger/.cache/openwepp/release-domain-20261223/caloric-diagnostic-01/extracted_initial.json",
+  "required": {
+    "input_sha256": "685663645a80f6441a2d3c3b5422ef0da32109d1d3d4eea24bb192b6814d6959",
+    "raw_stderr_sha256": "523d4478e6b4115a9844ed1d7058f0013115e4b8038d60ef6ab7fe2c74536d23",
+    "request": {"interval_id": 1104, "start_time_s": 93600.0, "duration_s": 1800.0},
+    "state": ["snow.mass", "snow.enthalpy", "snow.age_days", "cover", "litter.total_water", "litter.enthalpy", "soil[10].total_water", "soil[10].enthalpy"],
+    "parameters": "exactly initial.native_parameters",
+    "low_thermal_sha256": "80197440a658770f9eba59adedcfea6715803787bf967628b20d4deaaeb2c6eb"
+  },
+  "result_contract": {"state_coordinates": 43, "mass_tolerance_kg_m2": 1e-9, "energy_tolerance_j_m2": 1e-6, "event_tolerance_s": 1e-6, "cold_tail_s": 1.0}
+}

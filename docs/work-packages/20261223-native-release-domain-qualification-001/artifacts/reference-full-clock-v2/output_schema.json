@@ -1,0 +1,9 @@
+{
+  "arm_type": "object",
+  "required": ["initial_owner_43", "upper_event_s", "lower_event_s", "cold_end_s", "requested_elapsed_s", "achieved_elapsed_s", "upper_event_state", "lower_event_state", "cold_endpoint_state", "intervals", "zero_shortwave_w_m2", "caloric_physical_discrepancy_j_m2", "audits", "age_days", "upper_endpoint_record_transformed", "lower_endpoint_record_transformed", "initial_gdot_j_m2_s"],
+  "array_cardinality": {"initial_owner_43": 43, "upper_event_state": 43, "lower_event_state": 43, "cold_endpoint_state": 43, "intervals.*.start_43": 43, "intervals.*.end_43": 43, "intervals.*.delta_43": 43},
+  "intervals": ["warm", "plateau", "cold"],
+  "numeric_discrepancy": ["H_caloric_j_m2", "H_physical_reconstructed_j_m2", "H_caloric_minus_physical_j_m2", "whole_H_caloric", "whole_H_physical_reconstructed", "whole_H_caloric_minus_physical"],
+  "thresholds": {"mass_kg_m2": 1e-9, "energy_j_m2": 1e-6, "time_s": 1e-6, "age_day": 1e-9},
+  "representation": "43 coordinates are inherited caloric state and ledger coordinates; H_physical_reconstructed derives from raw integrated litter-energy terms and is not a new RHS coordinate."
+}

@@ -2324,3 +2324,30 @@ binds helper412ee46548545bb62ecd2299279d16763466bc9cd49621dd924be1bac9dfa4f1,
 original/restored source/metadata, compressed/decompressed archive,2088 protected
 paths, exact parents and privileged before/after live-user checks with no users
 or denials, under heavy lock inode2910929. No originals retired.
+
+### Full-clock numerical reference milestone, 10:39Z
+
+Ran: single frozen invocation exited0 with unchanged transitive custody on
+29667fbc14bcfe43f81b98c3b3d84e8ff5163a1e (production still7c3). Both .5/.25
+physical-time arms land exactly at1800 seconds. Upper/lower event times are
+14.969062220199591/101.08651387884251 seconds (arm0); endpoint ice-only litter
+H=-13636.426752961102 J/m2, snow mass0.01990080637508169 kg/m2 and
+age0.3082857944288476 day. Maximum interval/whole energy residual across arms
+is1.0963458407786675e-7 J/m2; mass1.1460016963171782e-16 kg/m2; maximum
+reported coordinate refinement difference1.1175870895385742e-7 (energy
+coordinate), within unchanged predicates. Named directional ice-vapor stage
+controls passed. Result SHA256
+fb7b7b541c6742ec7f8748da1fef0f3cc1334ae133ab7c780cc39d7f8344664c.
+
+Cost18.9153s wall /20.5464s user CPU /0.368845s system CPU is independent
+reference execution, not production throughput or deployability. Complete raw
+stdout/stderr/arms/custody/execution remain in continuation-01/reference-full-clock-run-01;
+source/inputs/protocol/schema and primary result copies are committed under
+artifacts/reference-full-clock-v2 for derived regression expectations. The old
++1-second reference is unchanged. Both same reviewers are inspecting actual
+results; no ordinary/refreeze/publication/restart or A–F release PASS follows.
+
+Implementation writer will add intended-success behavioral REDs through existing
+APIs, not tests asserting the current refusal. The full-clock reference run is
+complete, so source test editing can resume after root assignment; production
+changes still follow recorded RED. Selected scope/checks are unchanged.
