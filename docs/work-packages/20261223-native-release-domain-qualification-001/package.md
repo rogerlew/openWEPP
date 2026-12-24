@@ -37,8 +37,12 @@ public V7 or release acceptance.
 The public V7 candidate is now integrated after that commit. Focused04 passes
 91tests and quality04 passes strict workspace/all-target Clippy and formatting,
 both source-stable; original Sol review06 accepts the live fixes. Root owns live
-source; external writers are finished. Current candidate is preserved by this
-local commit. Full public-candidate regression, genuine V7 day, fresh restart and
+source; external writers are finished. Current public candidate is local `657501a7d7e2e07c627099e7df870776d0c600c5`.
+Its release build passes; actual unchanged refreeze CLI/worker both fail day2 with
+`resolved litter competing boundary`. Public full01 is FAIL3256/1/42skips,
+solely the old unknown-wrapper test treating now-supported version3 as unknown.
+The reviewed test-only correction passes focused/strict/authority checks and is
+preserved with this record; fresh full02 is next. Genuine V7 day, fresh restart and
 original A–F release qualification remain open. Legacy Direct remains default.
 
 Prior actual refreeze-v1 CLI/worker failures and all passing protected evidence
@@ -46,16 +50,13 @@ remain unchanged. No push, branch change or default activation. Legacy Direct
 remains default; C3 remains excluded; original A–F obligations and publication/
 remote reproduction prerequisites are unchanged.
 
-First correction target: canonical public representation, independent validation
-and atomic publication/restart custody for accepted resolved-litter phase history.
-Start with read-only solver/outcome/receipt/state/restart consumer and authority
-mapping. Amend canonical authority before contract-derived tests, retain genuine
-pre-implementation behavioral RED, then implement the minimum coherent correction.
-Do not remove the typed hold without complete replacement custody, fabricate gross
-phase transfers from endpoints, change physical equations or replay an accepted
-prefix. The existing shared RK4/controller and budgets remain canonical. Detailed
-write scope and operand lineage will be recorded after investigation and before
-production edits. Follow-on required gaps remain part of this same release goal.
+Current scientific blocker: the actual clock54 active-litter stage crosses the
+covered-snow suspension threshold while snow remains cold. SC58 requires the
+present typed hold. Complete the reviewed unknown-version test correction's
+full02, then use the bounded internal suspension-composition preparation to define
+phase-aware localization, raw accounting and ownership/history obligations. The
+external protocol is UNADOPTED CONTRACT PROPOSAL, not operative science authority;
+no guard removal, new physics, input retune or public transition is admitted here.
 
 Selected checks retain touched invariants, A0/A1/A3, typed guard/rollback/restart
 negatives, independent owner water/energy/material reconstruction, authentic CLI
@@ -3357,3 +3358,205 @@ are protected and must compare unchanged. Independent review precedes any unlink
 actual ancestor heavy lease, privileged read-only live-user checks, per-action
 identity/hash/custody checks and fsynced journals remain mandatory. No reserve
 reduction, source deletion, broad target cleanup or pin release is authorized.
+
+
+### Six-hour reassessment and current V7 execution, 2026-12-24 16:26Z
+
+At15:54:04.711Z,359.945 additional charged minutes were consumed and120.055
+remained; prior458.213minutes remain separate. No wait deduction or concurrent
+double charge. Deadline remains17:54:08Z. Functional component delivery exists,
+but wholeA–F acceptance is unestablished. The concrete next action was exact
+release build, unchanged authentic runs, current full regression and diagnosis
+of the first downstream failure, without input retuning or predicate changes.
+The primary reassessment receipt is
+/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/reassessment-six-hour.json.
+
+Ran storage06 preparation33.515843s and reviewed cleanup67.378668s, source-stable.
+Exactly138 completed internal-full02 duplicate test executables were released,
+50,223,943,680allocated bytes;5681protected objects were unchanged. Exact executable
+c14ac2c178f1fd0bc2abee1ff105be9f02e098564ecfdbdb6d79e575ed6f15ba remains
+live under /workdir/.cache/openwepp/retained-release-domain-r58-reducer-01.
+Original QA independently verified both preparation and terminal custody.
+Scope06 raw records/reviews are under the external v7-drafts root.
+
+Ran v7-public-build-01 PASS101.518314s command wall on clean657501a7d, stable source,
+observed empty orchestrator release features. Three exact executables are live in
+/workdir/.cache/openwepp/release-domain-v7-drafts-20261224/v7-public-build-01/bin,
+with compiler/source record and binary-custody.json. CLI SHA
+f8b662daca3b5bdb4730b09f28f9cc48532db3c653ce89875cca6c2f56687cce;
+worker54e8a8ba36c2ed128c94748e5b77d74dd1ae50b6b9b05e614514eec292f44bd1.
+Build success is not workflow qualification.
+
+Ran unchanged original refreeze CLI and worker: both FAIL day2,
+NG-E-003 `resolved litter competing boundary`; worker retains its canonical
+RUNNER-E-004 child failure. CLI20.241644s wall/20.219011userCPU/.011996systemCPU;
+worker20.273401s wall/20.253841userCPU/.006998systemCPU. These are failed whole
+attempt costs, not completed two-day throughput. Exact original input/runfile,
+source/build/driver/binary identities remained stable. Day1 sink hash
+8c04f59c5ad14ba133f033e45f1a2d05620bb4e9980eec793ad05ee674e78ddc and
+manifestff29080e114bd5fd14fbb39c8ed653b0776b7dad564da47bc6eb65563798d08e
+match across runners; no day2 publication exists. Original QA build/refreeze05
+accepts only build/failure custody. Raw evidence: externalv7-original-refreeze-01.
+The prepared three-day case has identical first two physical days, so its
+uninterrupted/restart arms remain NOT RUN/BLOCKED; no case was retuned. A new
+first-arm driver draft was corrected for timing/build custody but its fixed-byte
+launcher review finding remains open because it is unexecuted. Its selfcheck
+attempt was blocked by the active develop task lease, not a model result.
+
+Ran public full01 on clean657501a7d: FAIL3256passed/1failed/42existing skips,
+225binaries, explicit default stack, stable source,1717.549782s command wall,
+1630.292s tests. Sole failure:
+`authentic_r8_v4_a_unknown_version_and_incomplete_v2_are_typed_and_atomic`.
+It calls wrapper3 unknown, although R58 now recognizes3; the actual incomplete
+V3 body rejects typed checkpoint.deserialize. Full01 remains FAIL. Its dependent
+do tests did not run because the script stops on full failure.
+
+### Reviewed correction and diagnostic intent
+
+Apply ONLY the external v7-unknown-version-test-fix-01 test patch: unknown wrapper
+challenges use4; separately retain recognized-but-incomplete V3 rejection with
+checkpoint.deserialize and full atomicity. No parser or production behavior is
+changed. Original Sol correctness review598720c9f9ef5a6f4f6372f3b7038c89bcfc9e096a1d5f45bde71d5c0db2ea02
+accepts this correction, pending execution. Run focused failing test, formatting,
+strict workspace/all-target lint, docs and a fresh exact-source full02. Do not
+convert full01 into PASS or weaken unknown/malformed precedence.
+
+A separate TEMPORARY diagnostic uses exact original refreeze input and existing
+opt-in test-instrumentation only. External competing-boundary-diagnostic-01 patch
+32159dd00db233f234d8fb6fcc4c02e38bf18db465e4b799897540e2389435a8
+adds guard/clock trace and one ordinary runner replay test requiring EXACT
+Unsupported("resolved litter competing boundary"), day1 committed/day2 absent.
+Original Sol corrected a too-broad prefix assertion and now accepts one bounded
+run. Required evidence is actual guard row plus clock ordinal/times/forcing;
+competing snow-H versus covered-mass causes are hypotheses until captured.
+SC58 scope/physical admission keeps competing, snow-phase and suspension outside
+this qualified litter-phase regime. Do not remove a guard or change physics.
+Save exact three-file pre-diagnostic source, apply/replay, retain patch/base/log,
+then restore/hash-verify those three files (including the reviewed test correction)
+before freezing the full02 candidate. No permanent trace code is intended.
+
+### Storage08 and compatibility selection
+
+Fresh storage08 preparation32.939467s is complete with NO DELETION. Manifest
+62d4fae02accd85f1cea6ecfc9725c295ffe2f4563ddf847117676adefc17a95
+selects135 exact duplicate native-test-binary files ONLY in completed public-full01
+scratch/tmp/owc.QGuJvU,49,209,548,800allocated bytes. Exact364,510,944-byte0755
+executable ae6d7370253f8dbb99d15d123869e5e40df4f6f7fc28437efb18f57f600ae691
+is already retained live under
+/workdir/.cache/openwepp/retained-release-domain-v7-public-full01,
+with source657, package-root owner and release-after-recovery/reproduction condition.
+Retain this failed-run executable while its reproduction obligation remains open.
+Independent review of fresh manifest/helper/literal verified-buffer launcher must
+precede unlink. Preserve every other input/output/symlink; actual heavy lease,
+privileged read-only live-user checks, per-action stat/hash/custody verification,
+fsynced journal and identical protected snapshots remain required. All earlier
+failed scratch and retained binaries stay untouched. Full02 admission stays
+root10GB/tmp110GB; no floor change. Scope07 was only a readonly duplicate inventory
+of completed old receiver artifacts: zero groups, zero mutations; no cleanup ran.
+
+The proposed full14stage compatibility campaign did not run: direct durable
+capacity was insufficient, and archive capacity could not rely on guessed gzip
+compression. A fixed selected-controls script/verified-buffer command03 was then
+reviewed with a hard250MB parent-only preallocated reserve,550MB output budget,
+actual capacity/terminal receipts and child reaping before reserve release.
+Its scoped review is externalv7-selected-controls-qa-01.md. That selection is ALSO
+NOT RUN: retaining the mandatory full01 failure executable reduces available
+workdir space below its unchanged800MB admission. Mandatory corrected full02 and
+actual guard diagnosis take priority. Receiver-negative, late, inventory/parser,
+full14stage campaign and even this unexecuted subset are not implicitly passed
+by component tests or full workspace. No original acceptance is waived.
+
+
+### Clock54 observation and bounded harness correction, 16:35Z
+
+Storage08 Ran PASS64.417648s,135exact duplicates/49,209,548,800allocated bytes,
+protected snapshots identical, failed full01 binary/custody stable; original QA
+terminal review85d853e6 independently verifies. Scoped source was stable but not
+clean (pending reviewed test correction/temporary instrumentation), as recorded.
+The first launcher assert-based digest check was rejected; execution used reviewed
+command02 with an explicit if/raise check. Old command/review remain preserved.
+
+Diagnostic01 Ran266.569112s, source-stable: corrected unknown-version test PASS
+2.437s; authentic replay FAIL236.005s on its test assertion after capturing the
+actual guard. The runtime returns DirectDayExecutionFailure with zero-based
+lane/day0/1 and exact detail `native-ground initial-column admission failed:
+NG-E-003 resolved litter competing boundary`, rather than a direct inner enum.
+This is a diagnostic assertion defect, not a changed model result. Preserve its
+failed primary result, executed three-file source and trace-observed.json.
+
+Observed rejected stage: active-competing, clock54,97200–99000s,
+elapsed545.3880663961172s, snowH=-160.85390526052285J/m²,
+snowM=0.01936782706392333kg/m², fraction=0.019367890952278866. Thus the
+covered-snow mass test is below1kg/m² while snow enthalpy is still negative.
+Forcing: air273.5K,q0.0025763040625000006,LW223.1W/m², four shortwave bands0.
+This is a rejected RK stage, NOT an independently localized physical event time
+or evidence of a completed suspension/common-node transition. Original acceptance
+remains FAIL. No guard deletion, input retune or physics correction is justified.
+
+Reassessment after the two test-oracle findings: retain both failures and perform
+one narrowly corrected diagnostic replay. Original Sol review2ba68e8d093d5860925b67f71227272f77d403718b214a1f51afd27c0b90fea8
+accepts exact outer wrapper+lane/day+full detail equality; no broad prefix match.
+Then restore all three exact saved pre-diagnostic files, retaining the permanent
+reviewed unknown-version test correction, and execute quality/authority/full02.
+The current source/patch and process executable identity are retained; defer any
+live diagnostic-binary preservation until heavy validation is finished so its
+allocation cannot silently bypass the next full admission. Release and failed
+full01 binaries already remain in durable live custody.
+
+A bounded readonly science-advisor assignment now maps existing cold_v2 suspension/
+common-node ownership and SC58 history constraints for this demonstrated gap.
+It may recommend a coherent follow-on, not edit authority/physics or qualify its
+own design. Original A–F and common-node surviving-snow refreeze remain mandatory.
+Deadline17:54:08Z and recorded consumption are unchanged; next milestone is a
+clean corrected regression and an evidence-bound disposition of the suspension
+blocker, not a narrowed release PASS.
+
+
+### Corrected diagnostic, restoration and candidate freeze, 16:44Z
+
+Diagnostic02 Ran PASS2/2,251.705815s command wall, source-stable. The corrected
+unknown-version test passes2.091s; the replay requires exact outer day wrapper,
+lane/day0/1 and full NG-E-003 detail, plus day1 publication/day2 absence. It
+reproduces exactly one guard and one clock trace with the same clock54 support
+failure. The initial diagnostic01 remains FAIL. Original Sol accepted the narrow
+assertion fix; primary result/log/trace.json are in continuation-01.
+
+All three temporary instrumentation files were restored byte-exact from the saved
+pre-diagnostic base, including the permanent reviewed version-test correction.
+External competing-boundary-diagnostic-01/integration-01 retains executed01/02
+source, base hashes and restoration.json. Current production code equals657;
+only the unknown-wrapper test changes. Executable SHA
+ a2d04edec6c9242e7c3b51694dee2a41c7beaefa6f5ee0a51c99a1b5852ad9ff
+(355,695,712bytes) is frozen at /tmp/openwepp-v7-diagnostic-retain-01 under that
+hash. It is TEMPORARY pending exact live durable preservation after heavy checks
+and before disposition; source/base/patch/log are already durable. The restoration
+console accidentally labeled the last restored-source hash as the binary hash;
+executed-02.json was correct and console-metadata-correction.json rehashes/corrects
+that display. Do not use the erroneous console field as binary identity.
+
+Ran restored candidate formatting PASS1.821668s and strict workspace/all-target
+Clippy PASS14.089006s, both source-stable. Explicit authority selection all PASS:
+admission, affectedSC-NATIVEGROUND strictbinding/units, anti-evasion, auth11
+(3passed), cargo-deny advisories/bans/licenses/sources and assurance generation.
+Only the existing MIT-0 unused-license-allowance warning appears in deny output;
+no dependency graph/policy migration or waiver expansion occurred. The existing
+chrono RUSTSEC-2026-0543 owner exception/revisit condition remains unchanged.
+Exact command/source receipts are externalv7-public-authority-01; these selected
+checks do not substitute for required fresh full02 or authentic V7 workflows.
+
+Principal adopts PREPARATION ONLY for the advisor-described internal active-litter
+suspension composition. External suspension-follow-on-01/assessment.md and
+protocol-draft.md identify existing r19/r45–49 physics, phase-aware mass-coordinate
+localization, full raw-ledger/physical-caloric preservation, separate/projection/
+joint ownership and the contingent live-common-node/restart gap. They explicitly
+exclude operative authority, actual accepted event time, an initial-phase claim
+from trace flags, and public/release acceptance. Source657 is local/unpublished;
+the advisor removed an unverified GitHub-tree link. Original reviewers are
+checking the prospective protocol independently. No SC or production change is
+adopted from this advice. Exact-original refreeze/A–F remain mandatory and FAIL.
+
+Freeze this reviewed test-only correction plus maintained evidence in a local
+commit, run fresh full02/default stack and dependent doctests without edits, then
+obtain same-reviewer terminal verification. Full01 and all earlier failures stay
+retained. No publication/default activation is justified; deadline remains
+17:54:08Z, with concurrent wall time charged once and no wait deduction.

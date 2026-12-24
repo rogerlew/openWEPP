@@ -12657,7 +12657,7 @@ mod tests {
         let unknown_source =
             String::from_utf8(fs::read(r8_checkpoint(&unknown_dir, 2)).expect("checkpoint"))
                 .expect("checkpoint UTF-8");
-        let unknown = unknown_source.replacen("\"version\":2", "\"version\":3", 1);
+        let unknown = unknown_source.replacen("\"version\":2", "\"version\":4", 1);
         let unknown_checkpoint = rebind_r8_checkpoint_bytes(&unknown_dir, 2, unknown.as_bytes());
         assert_r8_atomic_direct_rejection(
             &unknown_dir,
@@ -12666,12 +12666,28 @@ mod tests {
             false,
         );
 
+        // Wrapper V3 is recognized by R58, but an old V2 body cannot masquerade
+        // as V3 without the required authenticated litter-phase fields.
+        let incomplete_v3_dir = copied_r8_fixture("r8-v4-incomplete-v3", R8_CHAIN_A);
+        let incomplete_v3_source =
+            String::from_utf8(fs::read(r8_checkpoint(&incomplete_v3_dir, 2)).expect("checkpoint"))
+                .expect("checkpoint UTF-8");
+        let incomplete_v3 = incomplete_v3_source.replacen("\"version\":2", "\"version\":3", 1);
+        let incomplete_v3_checkpoint =
+            rebind_r8_checkpoint_bytes(&incomplete_v3_dir, 2, incomplete_v3.as_bytes());
+        assert_r8_atomic_direct_rejection(
+            &incomplete_v3_dir,
+            &incomplete_v3_checkpoint,
+            "supplied_native_v2.checkpoint.deserialize",
+            false,
+        );
+
         let malformed_dir = copied_r8_fixture("r8-v4-unknown-malformed-body", R8_CHAIN_A);
         let mut malformed: serde_json::Value = serde_json::from_slice(
             &fs::read(r8_checkpoint(&malformed_dir, 2)).expect("checkpoint"),
         )
         .expect("checkpoint JSON");
-        malformed["version"] = serde_json::json!(3);
+        malformed["version"] = serde_json::json!(4);
         malformed["consumer_checkpoint"] = serde_json::json!([]);
         let malformed_checkpoint = rebind_r8_checkpoint_bytes(
             &malformed_dir,
